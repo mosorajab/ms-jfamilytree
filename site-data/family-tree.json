@@ -751,7 +751,7 @@
     },
     {
       "id": "aslam",
-      "display_name": "Aslam Kassim",
+      "display_name": "Aslam Cassim",
       "aliases": "",
       "maiden_name": "",
       "birth_date": "",
@@ -760,7 +760,9 @@
       "death_precision": "",
       "life_status": "unknown",
       "record_status": "family_reported",
-      "notes": ""
+      "notes": "",
+      "occupation": "",
+      "source": ""
     },
     {
       "id": "maryam",
