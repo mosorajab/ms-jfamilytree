@@ -1,7 +1,7 @@
 import {centered,fit,resize,anchored,constrain,scrollDelta} from './camera.mjs?v=canvas1';
 import {statuses,types,label,uncertain,indexing,parentEdge,visibleRelationships,kinship,relatives,searchPeople,formatDate,years,validate,redact,familyConnection,stepLabel} from './model.mjs';
 import {layoutGraph,connectionGeometry,CARD_W,CARD_H,PORTRAIT,collapseBranches} from './layout.mjs?v=canvas1';
-import {archiveApi as api} from './storage.mjs?v=kader-name';
+import {legacyCopies,legacyExport,login,logout,isAdmin,publish,readArchive} from './storage.mjs?v=publish1';
 const $=selector=>document.querySelector(selector);
 const html=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={tree:'<path d="M12 3v5m-7 8v-5h14v5M12 8v3"/><rect x="9" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/>',people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m5 9v-2a5 5 0 0 0-4-5"/>',link:'<path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-2 2m3 6a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l2-2"/>',book:'<path d="M12 5v15M3 5c4-2 6-1 9 1 3-2 5-3 9-1v14c-4-2-6-1-9 1-3-2-5-3-9-1z"/>',research:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5m-10-8h.01M9 8a2 2 0 1 1 3 2c-1 .7-1 1-1 1.5"/>',database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',fit:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',chevron:'<path d="m9 18 6-6-6-6"/>',down:'<path d="m6 9 6 6 6-6"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',edit:'<path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14z"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',check:'<path d="m5 12 4 4L19 6"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 17v4h16v-4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',camera:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="m7 6 2-3h6l2 3"/><circle cx="12" cy="13" r="4"/>',arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',collapse:'<path d="M5 12h14M12 5v.01M12 19v.01"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',heart:'<path d="M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 4 0 9 8 14 8-5 12-10 8-14z"/>'};
@@ -13,7 +13,7 @@ let record, data, people, graphLayout, toastTimer;
 const name=id=>people.get(id)?.display_name||'Unknown person';
 const initials=p=>p?.display_name?.split(/\s+/).filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase()||'?';
 const badge=status=>`<span class="badge ${uncertain(status)?'tentative':status==='placeholder'?'placeholder':''}">${html(label(status))}</span>`;
-const btn=(action,content,extra='',className='button')=>`<button type="button" class="${className}" data-action="${action}" ${extra}>${content}</button>`;
+const btn=(action,content,extra='',className='button')=>!isAdmin()&&/^(new|edit|delete)-/.test(action)?'':`<button type="button" class="${className}" data-action="${action}" ${extra}>${content}</button>`;
 const personLink=id=>btn('person',html(name(id)),`data-id="${html(id)}"`,'text-link');
 const avatar=(p,cls='')=>`<span class="avatar ${cls}">${p?.photo?`<img src="${html(p.photo)}" alt="">`:html(initials(p))}</span>`;
 const options=(values,selected)=>values.map(v=>`<option value="${html(v)}" ${String(v)===String(selected)?'selected':''}>${html(label(v))}</option>`).join('');
@@ -22,9 +22,97 @@ const personOptions=(selected,empty=false)=>`${empty?'<option value="">Choose a 
 function toast(message,error=false){const el=$('#toast');el.textContent=message;el.className=error?'visible error':'visible';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='',5500);}
 function defaultPair(){const first=data.focus_ids[0]||data.people[0]?.id;return [first,data.focus_ids[1]||data.people.find(p=>p.id!==first)?.id||first];}
 function setRecord(next){record=next;data=record.data;people=indexing(data);if(!people.has(state.selected))state.selected=data.focus_ids[0]||data.people[0]?.id;const fallback=defaultPair();state.compare=fallback.map((id,i)=>people.has(state.compare[i])?state.compare[i]:id);if(!people.has(state.branch))state.branch=state.selected;}
-async function persist(next){const errors=validate(next);if(errors.length)throw new Error(errors.join('\n'));setRecord(await api('archive','PUT',{data:next,revision:record.revision}));beforeProfile=null;if(state.view!=='tree')savedView=null;else if(inspector)jumpTarget=state.selected;render();toast('Saved in this browser.');}
+let publishing=false,expiryTimer;
+function adminButton(){
+  return isAdmin()?btn('logout',icon('lock')+' Sign out of admin'):btn('login',icon('lock')+' Admin sign in');
+}
+function openLogin(){
+  const dialog=$('#record-dialog');
+  dialog.innerHTML=`<form id="admin-login" method="dialog">
+    <div class="dialog-head"><h2 id="dialog-title">Admin sign in</h2>${btn('close-dialog',icon('close'),'aria-label="Close"','icon-button')}</div>
+    <div class="form-body"><p>Changes you publish will be public on GitHub and visible to everyone who visits this archive.</p>
+    <input type="text" name="username" autocomplete="username" value="MS & J Archive" hidden>
+    <label class="form-field wide"><span>Admin password</span><input required type="password" name="password" autocomplete="current-password" autofocus maxlength="160"></label>
+    <p class="muted">You’ll stay signed in for 30 minutes or until you reload this page.</p>
+    <div id="form-error" role="alert" hidden></div></div>
+    <div class="dialog-footer">${btn('close-dialog','Cancel')}<button class="button primary" type="submit">Sign in</button></div>
+  </form>`;
+  dialog.showModal();
+}
+async function signIn(event){
+  event.preventDefault();
+  const form=event.target,error=$('#form-error'),submit=form.querySelector('[type=submit]');
+  if(submit.disabled)return;
+  submit.disabled=true;submit.textContent='Signing in…';
+  try{
+    const fresh=await login(form.elements.password.value);
+    if(!form.isConnected||!$('#record-dialog').open){logout();return;}
+    setRecord(fresh);
+    $('#record-dialog').close();
+    render();
+    toast('Admin mode on. Published changes are public.');
+    clearTimeout(expiryTimer);
+    expiryTimer=setTimeout(()=>signOut('Session ended. Sign in again to publish.'),1800000);
+  }catch(e){
+    error.textContent=e.message;error.hidden=false;
+    submit.disabled=false;submit.textContent='Sign in';
+    form.elements.password.focus();
+  }finally{form.elements.password.value='';}
+}
+function signOut(message='Signed out.'){
+  logout();clearTimeout(expiryTimer);
+  render();toast(message);
+}
+async function persist(next,change){
+  if(publishing)throw Error('A change is already being published.');
+  const errors=validate(next);
+  if(errors.length)throw Error(errors.join('\n'));
+  publishing=true;
+  const dialog=$('#record-dialog'),submit=dialog.querySelector('[type=submit]');
+  const buttons=Array.from(dialog.querySelectorAll('button'));
+  for(const button of buttons)button.disabled=true;
+  dialog.setAttribute('aria-busy','true');
+  if(submit)submit.textContent='Publishing…';
+  try{
+    const result=await publish(record.revision,change);
+    setRecord({...result,data:next});
+    beforeProfile=null;
+    if(state.view!=='tree')savedView=null;
+    else if(inspector)jumpTarget=state.selected;
+    render();
+    toast('Published to GitHub. Other visitors will see the update shortly.');
+  }finally{
+    publishing=false;
+    dialog.removeAttribute('aria-busy');
+    for(const button of buttons)button.disabled=false;
+    if(submit)submit.textContent='Publish changes';
+  }
+}
+let checking=false;
+function busy(){
+  return publishing||isAdmin()||document.hidden||$('#record-dialog').open||
+    !!document.querySelector('.field.dragging,#tree-menu:not([hidden]),.searching')||
+    document.activeElement?.matches('input,textarea,select');
+}
+async function refresh(){
+  if(!record||checking||busy())return;
+  checking=true;
+  const old=record;
+  try{
+    const fresh=await readArchive(old);
+    if(busy()||old!==record||fresh===old)return;
+    setRecord(fresh);
+    if(fresh.revision!==old.revision){
+      render();
+      toast('The family archive has been updated.');
+    }
+  }finally{checking=false;}
+}
+document.addEventListener('visibilitychange',refresh);
+window.addEventListener('pageshow',e=>{if(e.persisted)refresh();});
+setInterval(refresh,45000);
 const nav=[['tree','tree','Family tree'],['people','people','Family members'],['compare','link','Relationships'],['stories','book','Stories & events'],['research','research','Research queue'],['storage','database','Archive & backups']];
-function shell(content){const focus=data.focus_ids.map(id=>people.get(id)).filter(Boolean);return `<header class="topbar"><button type="button" class="mobile-toggle icon-button" data-action="mobile-menu" aria-label="Open navigation">${icon('menu',23)}</button><a class="brand" href="#tree" data-action="navigate" data-view="tree"><span class="brand-icon">${icon('tree',25)}</span><span><strong>MS &amp; J</strong><small>FAMILY ARCHIVE</small></span></a><div class="global-search"><div class="search-box">${icon('search')}<input id="global-search" autocomplete="off" placeholder="Find a family member…" aria-label="Find a family member"><kbd>⌘ K</kbd></div><div id="search-results" class="search-results" hidden></div></div><div class="topbar-right"><span class="private-label">Public archive</span>${btn('new-person',icon('plus',18)+'<span>Add person</span>','aria-label="Add person"','button primary top-add')}</div></header><div class="workspace"><aside class="sidebar ${state.mobileMenu?'mobile-open':''}"><div class="side-label">EXPLORE</div><nav aria-label="Archive">${nav.map(([view,i,title])=>`<button class="nav-item ${state.view===view?'active':''}" data-action="navigate" data-view="${view}" ${state.view===view?'aria-current="page"':''}>${icon(i,19)}<span>${title}</span>${view==='research'?`<small>${data.open_questions.filter(q=>q.status==='open').length}</small>`:''}</button>`).join('')}</nav><div class="side-separator"></div><div class="side-label">FOCAL COUPLE</div><div class="focus-card"><div class="focus-avatars">${focus.map(p=>avatar(p,'focus-avatar')).join('')}</div>${focus.map(p=>personLink(p.id)).join('<span class="couple-amp">&</span>')}${btn('focus-ancestry','View shared ancestry '+icon('arrow',15),'','focus-link')}</div><div class="sidebar-bottom"><div class="local-indicator"><span></span> Stored in this browser</div><div class="archive-count">${data.people.length} records · ${data.relationships.length} links</div></div></aside><main id="main">${content}</main></div>`;}
+function shell(content){const focus=data.focus_ids.map(id=>people.get(id)).filter(Boolean);return `<header class="topbar"><button type="button" class="mobile-toggle icon-button" data-action="mobile-menu" aria-label="Open navigation">${icon('menu',23)}</button><a class="brand" href="#tree" data-action="navigate" data-view="tree"><span class="brand-icon">${icon('tree',25)}</span><span><strong>MS &amp; J</strong><small>FAMILY ARCHIVE</small></span></a><div class="global-search"><div class="search-box">${icon('search')}<input id="global-search" autocomplete="off" placeholder="Find a family member…" aria-label="Find a family member"><kbd>⌘ K</kbd></div><div id="search-results" class="search-results" hidden></div></div><div class="topbar-right">${adminButton()}${btn('new-person',icon('plus',18)+'<span>Add person</span>','aria-label="Add person"','button primary top-add')}</div></header><div class="workspace"><aside class="sidebar ${state.mobileMenu?'mobile-open':''}"><div class="side-label">EXPLORE</div><nav aria-label="Archive">${nav.map(([view,i,title])=>`<button class="nav-item ${state.view===view?'active':''}" data-action="navigate" data-view="${view}" ${state.view===view?'aria-current="page"':''}>${icon(i,19)}<span>${title}</span>${view==='research'?`<small>${data.open_questions.filter(q=>q.status==='open').length}</small>`:''}</button>`).join('')}</nav><div class="side-separator"></div><div class="side-label">FOCAL COUPLE</div><div class="focus-card"><div class="focus-avatars">${focus.map(p=>avatar(p,'focus-avatar')).join('')}</div>${focus.map(p=>personLink(p.id)).join('<span class="couple-amp">&</span>')}${btn('focus-ancestry','View shared ancestry '+icon('arrow',15),'','focus-link')}</div><div class="sidebar-bottom"><div class="local-indicator"><span></span> Published on GitHub</div><div class="archive-count">${data.people.length} records · ${data.relationships.length} links</div></div></aside><main id="main">${content}</main></div>`;}
 function heading(title,subtitle,actions=''){return `<div class="page-heading"><div><h1>${title}</h1><p>${subtitle}</p></div><div class="heading-actions">${actions}</div></div>`;}
 function relationText(result){return html(result.label.replace(/^3rd cousins/,'Third cousins').replace(/^2nd cousins/,'Second cousins').replace(/^1st cousins/,'First cousins'));}
 function graphSubset(){
@@ -75,9 +163,10 @@ function canvasMenu(){
     </details>
     <h3>Explore</h3>
     ${nav.slice(1).map(([view,i,title])=>btn('navigate',icon(i)+title,`data-view="${view}"`)).join('')}
-    <h3>Edit</h3>
+    <h3>${isAdmin()?'Admin mode':'Administration'}</h3>
+    ${adminButton()}
     ${btn('new-person',icon('plus')+'Add person')}${btn('new-relationship',icon('link')+'Add relationship')}
-    <p>Public archive · Edits stay in this browser.</p></nav>`;
+    <p>${isAdmin()?'You are editing the public archive.':'Public archive · Read only'}</p></nav>`;
 }
 function graphView(){
   const {list,edges,result}=graphSubset();
@@ -110,6 +199,7 @@ function graphView(){
       ${canvasMenu()}
     </header>
     <div class="flags">
+      ${isAdmin()?btn('logout','Admin · Sign out','','paper admin-flag'):''}
       ${state.mode!=='all'?btn('focus-couple',html(branch)+icon('close',15),'title="Return to full tree"','paper'):''}
       ${state.showTentative?btn('research-off','Research on'+icon('close',15),'','paper'):''}
       ${state.collapsed.size?btn('clear-collapse','Expand all'+icon('plus',15),'','paper'):''}
@@ -144,8 +234,23 @@ function eventCard(e){return `<article class="record-card"><div class="record-to
 function noteCard(n){return `<article class="record-card"><div class="record-top"><span class="record-type">${html(label(n.kind))}</span>${btn('edit-note',icon('edit',15),`data-id="${html(n.id)}" aria-label="Edit note"`,'icon-button flat')}</div>${badge(n.status)}<p class="note-text">${html(n.text)}</p>${n.source?`<div class="source-text">Source · ${html(n.source)}</div>`:''}<div class="linked-people">${n.person_ids.map(personLink).join(' · ')}</div></article>`;}
 function storiesPage(){return heading('Stories & events','Preserve the memories, milestones and sources behind the family records.',btn('new-note',icon('plus')+' Add note','','button primary')+btn('new-event',icon('plus')+' Add event','','button'))+`<div class="story-grid"><section class="surface story-section"><div class="section-heading"><h2>Life events</h2><span class="muted">${data.events.length} records</span></div>${[...data.events].sort((a,b)=>a.date.localeCompare(b.date)).map(eventCard).join('')||'<p class="muted">No events recorded.</p>'}</section><section class="surface story-section"><div class="section-heading"><h2>Family notes</h2><span class="muted">${data.notes.length} records</span></div>${data.notes.map(noteCard).join('')||'<p class="muted">No notes recorded.</p>'}</section></div>`;}
 function researchPage(){const candidates=data.people.filter(p=>uncertain(p.record_status)||p.record_status==='placeholder'), links=data.relationships.filter(r=>uncertain(r.status));return heading('Research queue','Track unresolved questions and the evidence behind provisional relationships.',btn('new-question',icon('plus')+' Add question','','button primary'))+`<section class="surface research-section"><div class="section-heading"><h2>Open questions</h2><span class="muted">${data.open_questions.filter(q=>q.status==='open').length} open</span></div>${data.open_questions.map(q=>`<div class="question"><div><div class="record-top"><h3>${html(q.topic)}</h3><span class="badge ${q.status==='open'?'tentative':''}">${html(label(q.status))}</span></div><p>${html(q.detail)}</p></div>${btn('edit-question',icon('edit',16),`data-id="${html(q.id)}" aria-label="Edit question"`,'icon-button flat')}</div>`).join('')}</section><div class="story-grid research-lists"><section class="surface story-section"><h2>Incomplete and archival identities</h2>${candidates.map(p=>`<div class="candidate-row">${avatar(p)}<div>${personLink(p.id)}${badge(p.record_status)}${p.notes?`<p>${html(p.notes)}</p>`:''}</div></div>`).join('')}</section><section class="surface story-section"><h2>Unconfirmed links</h2>${links.map(r=>`<article class="record-card"><div class="record-top">${badge(r.status)}${btn('edit-relationship',icon('edit',15),`data-id="${html(r.id)}" aria-label="Edit unconfirmed relationship"`,'icon-button flat')}</div><div>${personLink(r.source_id)} <span class="muted">${html(label(r.type))} →</span> ${personLink(r.target_id)}</div>${r.notes?`<p>${html(r.notes)}</p>`:''}</article>`).join('')}</section></div>`;}
-function storagePage(){return heading('Archive & backups','The published family records load automatically. Manage local edits, backups and JSON exports.')+`<div class="storage-grid"><section class="surface storage-section"><div class="storage-icon">${icon('database',25)}</div><h2>Archive data</h2><p>The complete archive includes people, links, events, notes, research questions and photographs. Export local changes to preserve them outside this browser.</p><div class="storage-stats"><div><strong>${data.people.length}</strong><span>People</span></div><div><strong>${data.relationships.length}</strong><span>Relationships</span></div><div><strong>${data.notes.length}</strong><span>Notes</span></div></div>${btn('export',icon('download')+' Export complete archive','','button primary full')}${btn('redacted-export',icon('download')+' Export redacted graph','','button full')}<p class="tiny muted">Redacted export replaces identities, removes dates, notes and photos, and retains relationship structure.</p></section><section class="surface storage-section"><div class="storage-icon">${icon('upload',25)}</div><h2>Import archive</h2><p>Restore from a full JSON export, including the original canonical seed. The current archive is backed up before replacement.</p><label class="file-label">${icon('upload')} Choose JSON file<input type="file" id="import-file" accept="application/json,.json"></label><p class="tiny muted">Data is validated for stable IDs, references, duplicates and biological ancestry cycles before saving.</p></section><section class="surface storage-section backup-section"><div class="section-heading"><div><h2>Automatic backups</h2><p>Every successful edit keeps the previous archive version in this browser.</p></div>${btn('refresh-backups',icon('clock')+' Refresh','','button')}</div>${state.backups.length?state.backups.map(n=>`<div class="backup-row"><div>${icon('clock')} <span>${html(n.slice(0,10))} · ${html(n.slice(11,19).replaceAll('-',':'))} UTC</span></div>${btn('restore', 'Restore',`data-name="${html(n)}"`,'button small')}</div>`).join(''):'<div class="empty-state">Backups will appear after the first saved change.</div>'}</section></div>`;}
-function welcomePage(){return heading('Your family archive','Explore the Ismail–Rajab family and its shared heritage.')+`<section class="surface welcome-panel"><div class="welcome-icon">${icon('tree',36)}</div><h2>Open your family archive</h2><p>Restore an archive export or reload the published family records. Imported edits stay in this browser.</p><label class="file-label welcome-import">${icon('upload',20)} Import family archive<input type="file" id="import-file" accept="application/json,.json"></label>${btn('navigate','Start with an empty archive',`data-view="people"`,'button')}<p class="welcome-tip">The published family archive is available to all visitors. Local edits and backups are saved in each browser.</p></section>`;}
+function storagePage(){
+  return heading('Archive & backups','The family tree is public. Only an administrator can publish changes.',adminButton())+`<div class="storage-grid">
+  <section class="surface storage-section"><h2>Published archive</h2>
+    <p>Download the current archive with family records, links, events, notes and photographs.</p>
+    <div class="storage-stats"><div><strong>${data.people.length}</strong><span>People</span></div><div><strong>${data.relationships.length}</strong><span>Relationships</span></div><div><strong>${data.notes.length}</strong><span>Notes</span></div></div>
+    ${btn('export',icon('download')+' Export complete archive','','button primary full')}
+    ${btn('redacted-export',icon('download')+' Export redacted graph','','button full')}
+  </section>
+  <section class="surface storage-section"><h2>Version history</h2>
+    <p>Each published change creates a commit in GitHub. The repository owner can review changes or revert a commit to recover a previous version.</p>
+    <a class="button" href="https://github.com/mosorajab/ms-jfamilytree/commits/main/site-data/family-tree.json" target="_blank" rel="noopener">View history on GitHub</a>
+  </section>
+  <section class="surface storage-section backup-section"><h2>Earlier copies on this device</h2>
+    <p>These copies may contain unpublished edits. Download a copy to keep it. Nothing here is automatically shared.</p>
+    ${state.backups.map(n=>`<div class="backup-row"><span>${n==='current'?'Last browser-only archive':html(n.slice(0,10)+' · '+n.slice(11,19).replaceAll('-',':')+' UTC')}</span>${btn('legacy','Download',`data-name="${html(n)}"`,'button small')}</div>`).join('')||'<p>No earlier copies on this device.</p>'}
+  </section></div>`;
+}
 let savedView, beforeProfile, showMap=false, hintSeen=false, fitted=false, frame, recoverTimer;
 try{hintSeen=!!localStorage.getItem('tree-explored');}catch{}
 function render(){
@@ -157,7 +262,7 @@ function render(){
   cancelAnimationFrame(frame);
   const tree=state.view==='tree'&&data.people.length;
   document.body.classList.toggle('exploring',!!tree);
-  const views={tree:welcomePage,people:peoplePage,compare:comparePage,stories:storiesPage,research:researchPage,storage:storagePage};
+  const views={tree:peoplePage,people:peoplePage,compare:comparePage,stories:storiesPage,research:researchPage,storage:storagePage};
   $('#app').innerHTML=tree?graphView():shell(views[state.view]());
   if(tree){
     initGraph();
@@ -189,7 +294,7 @@ function go(view,reset=false){
   render();
   window.scrollTo(0,0);
 }
-async function loadBackups(){try{state.backups=await api('backups');if(state.view==='storage')render();}catch(e){toast(e.message,true);}}
+async function loadBackups(){try{state.backups=await legacyCopies();if(state.view==='storage')render();}catch(e){toast(e.message,true);}}
 function needsResearch(id){
   const p=people.get(id);
   return uncertain(p?.record_status)||p?.record_status==='placeholder'&&!visibleRelationships(data,false).some(r=>[r.source_id,r.target_id].includes(id));
@@ -540,7 +645,7 @@ function fieldMarkup([key,title,type,required],entry){const value=entry[key]??''
   return `<label class="form-field ${type==='textarea'||type==='people'?'wide':''}"><span>${title}${required?' *':''}</span>${control}</label>`;
 }
 let editing=null;
-function openEditor(kind,id){const dialog=$('#record-dialog'), collection=collections[kind], original=id?data[collection].find(i=>i.id===id):null;const entry=original||blank(kind);editing={kind,collection,original};dialog.innerHTML=`<form id="editor-form"><div class="dialog-head"><div><div class="eyebrow">ARCHIVE RECORD</div><h2 id="dialog-title">${original?'Edit':'Add'} ${kind==='question'?'research question':kind}</h2></div>${btn('close-dialog',icon('close',22),'aria-label="Close editor"','icon-button flat')}</div><div class="form-body">${kind==='relationship'?'<p class="form-hint">For biological and adoptive links, choose parent first and child second. Marriage and sibling links are symmetric.</p>':''}<div class="form-grid">${fields[kind].map(f=>fieldMarkup(f,entry)).join('')}${kind==='person'?`<div class="form-field wide"><span>Photograph</span><div class="photo-editor">${entry.photo?avatar(entry,'profile-avatar'):icon('camera',28)}<div><input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp"><small>Optional local image, max 3 MB. Included in backups.</small>${entry.photo?'<label class="checkbox-label"><input type="checkbox" name="remove_photo"> Remove photograph</label>':''}</div></div></div>`:''}</div><div id="form-error" role="alert" class="form-error" hidden></div></div><div class="dialog-footer">${original?btn('delete-record','Delete record','','button danger'):''}<div class="dialog-actions">${btn('close-dialog','Cancel')}<button class="button primary" type="submit">${icon('check',17)} Save record</button></div></div></form>`;dialog.showModal();}
+function openEditor(kind,id){if(!isAdmin())return openLogin();const dialog=$('#record-dialog'), collection=collections[kind], original=id?data[collection].find(i=>i.id===id):null;const entry=original||blank(kind);editing={kind,collection,original};dialog.innerHTML=`<form id="editor-form"><div class="dialog-head"><div><div class="eyebrow">ARCHIVE RECORD</div><h2 id="dialog-title">${original?'Edit':'Add'} ${kind==='question'?'research question':kind}</h2></div>${btn('close-dialog',icon('close',22),'aria-label="Close editor"','icon-button flat')}</div><div class="form-body"><p class="form-hint">Publishing makes these details and any photograph public on the family site and in GitHub history.</p>${kind==='relationship'?'<p class="form-hint">For biological and adoptive links, choose parent first and child second. Marriage and sibling links are symmetric.</p>':''}<div class="form-grid">${fields[kind].map(f=>fieldMarkup(f,entry)).join('')}${kind==='person'?`<div class="form-field wide"><span>Photograph</span><div class="photo-editor">${entry.photo?avatar(entry,'profile-avatar'):icon('camera',28)}<div><input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp"><small>Public image, max 3 MB. Included in backups.</small>${entry.photo?'<label class="checkbox-label"><input type="checkbox" name="remove_photo"> Remove photograph</label>':''}</div></div></div>`:''}</div><div id="form-error" role="alert" class="form-error" hidden></div></div><div class="dialog-footer">${original?btn('delete-record','Delete record','','button danger'):''}<div class="dialog-actions">${btn('close-dialog','Cancel')}<button class="button primary" type="submit">${icon('check',17)} Publish changes</button></div></div></form>`;dialog.showModal();}
 async function saveEditor(event){event.preventDefault();const form=event.target, {kind,collection,original}=editing, entry={...(original||blank(kind)),id:original?.id||crypto.randomUUID()};const values=new FormData(form);for(const [key,,type] of fields[kind])entry[key]=type==='people'?values.getAll(key):String(values.get(key)||'').trim();const error=$('#form-error');error.hidden=true;const save=form.querySelector('button[type="submit"]');save.disabled=true;
   try{
     if(kind==='person'){
@@ -549,15 +654,17 @@ async function saveEditor(event){event.preventDefault();const form=event.target,
       const file=$('#photo-file').files[0];if(file){if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>3*1024*1024)throw new Error('Choose a JPEG, PNG or WebP image under 3 MB.');entry.photo=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});}
     }
     const next=structuredClone(data);if(original)next[collection][next[collection].findIndex(i=>i.id===original.id)]=entry;else next[collection].push(entry);
-    await persist(next);$('#record-dialog').close();if(kind==='person'){state.selected=entry.id;state.profileTab='overview';go('people');}
+    await persist(next,{collection,id:entry.id,entry});$('#record-dialog').close();if(kind==='person'&&!original){state.selected=entry.id;state.profileTab='overview';go('people');}
   }catch(e){error.textContent=e.message||'Unable to save record.';error.hidden=false;}finally{save.disabled=false;}
 }
-async function deleteRecord(){const {kind,collection,original}=editing;if(!original)return;const error=$('#form-error');if(kind==='person'&&(data.focus_ids.includes(original.id)||data.relationships.some(r=>r.source_id===original.id||r.target_id===original.id)||[...data.notes,...data.events].some(n=>n.person_ids.includes(original.id)))){error.textContent='This person is linked to other records or is a focal person. Remove those references before deleting.';error.hidden=false;return;}if(!confirm('Delete this record? The current version will be saved in a backup.'))return;try{const next=structuredClone(data);next[collection]=next[collection].filter(r=>r.id!==original.id);await persist(next);$('#record-dialog').close();}catch(e){error.textContent=e.message;error.hidden=false;}}
+async function deleteRecord(){const {kind,collection,original}=editing;if(!original)return;const error=$('#form-error');if(kind==='person'&&(data.focus_ids.includes(original.id)||data.relationships.some(r=>r.source_id===original.id||r.target_id===original.id)||[...data.notes,...data.events].some(n=>n.person_ids.includes(original.id)))){error.textContent='This person is linked to other records or is a focal person. Remove those references before deleting.';error.hidden=false;return;}if(!confirm('Delete this record from the public archive? Previous versions remain in GitHub history.'))return;try{const next=structuredClone(data);next[collection]=next[collection].filter(r=>r.id!==original.id);await persist(next,{collection,id:original.id,entry:null});$('#record-dialog').close();}catch(e){error.textContent=e.message;error.hidden=false;}}
 function download(content,file){const url=URL.createObjectURL(new Blob([JSON.stringify(content,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-async function importFile(file){if(!file)return;try{const incoming=JSON.parse(await file.text()),next=incoming.data&&incoming.revision?incoming.data:incoming;const errors=validate(next);if(errors.length)throw new Error(errors.join('\n'));if(data.people.length&&!confirm(`Replace current archive with ${next.people.length} people and ${next.relationships.length} relationships? The current version will be backed up.`))return;await persist(next);state.mode='all';state.collapsed.clear();state.compare=defaultPair();loadBackups();}catch(e){toast(e.message,true);}}
-async function restoreBackup(backup){if(!confirm('Restore this backup? The current archive will be backed up first.'))return;try{setRecord(await api('restore','POST',{name:backup,revision:record.revision}));savedView=null;state.mode='all';state.collapsed.clear();state.compare=defaultPair();state.camera=null;render();loadBackups();toast('Backup restored.');}catch(e){toast(e.message,true);}}
+$('#record-dialog').addEventListener('cancel',e=>{if(publishing)e.preventDefault();});
 document.addEventListener('click',event=>{const b=event.target.closest('[data-action]');if(!b){if(!event.target.closest('.global-search')&&$('#search-results'))$('#search-results').hidden=true;return;}const action=b.dataset.action;if(action!=='menu')menu(false);if(b.tagName==='A')event.preventDefault();if(action.startsWith('new-'))return openEditor(action.slice(4));if(action.startsWith('edit-'))return openEditor(action.slice(5),b.dataset.id);
   switch(action){
+    case 'login':openLogin();break;
+    case 'logout':signOut();break;
+    case 'legacy':legacyExport(b.dataset.name).then(copy=>download(copy,'family-archive-local.json')).catch(e=>toast(e.message,true));break;
     case 'fullscreen':setExpanded(!expanded);render();break;
     case 'dismiss-panel':dismiss();break;
     case 'open-search':openSearch();break;
@@ -586,8 +693,7 @@ document.addEventListener('click',event=>{const b=event.target.closest('[data-ac
     case'delete-record':deleteRecord();break;
     case'export':download(data,`ismail-rajab-archive-${new Date().toISOString().slice(0,10)}.json`);toast('Complete archive exported.');break;
     case'redacted-export':download(redact(data),'family-graph-redacted.json');toast('Redacted graph exported.');break;
-    case'refresh-backups':loadBackups();break;
-    case'restore':restoreBackup(b.dataset.name);break;}
+    }
 });
 document.addEventListener('input',event=>{const t=event.target;if(t.id==='global-search')searchDropdown(t.value);if(t.id==='person-query'){state.personQuery=t.value;$('#directory-results').innerHTML=directoryResults();}});
 document.addEventListener('change',event=>{const t=event.target;if(t.matches('.mobile-mode'))return selectMode(t.value);switch(t.id){case'tentative':state.showTentative=t.checked;beforeProfile=null;if(state.view==='tree'&&!t.checked&&needsResearch(state.selected))return showFocus();if(inspector)jumpTarget=state.selected;state.camera=null;render();break;
@@ -596,6 +702,6 @@ document.addEventListener('change',event=>{const t=event.target;if(t.matches('.m
     case'status-filter':state.personStatus=t.value;$('#directory-results').innerHTML=directoryResults();break;
     case'compare-a':state.compare[0]=t.value;render();break;
     case'compare-b':state.compare[1]=t.value;render();break;
-    case'import-file':importFile(t.files[0]);t.value='';break;}});
-document.addEventListener('submit',event=>{if(event.target.id==='editor-form')saveEditor(event);});
-try{setRecord(await api('archive'));state.compare=defaultPair();state.selected=state.compare[0];state.branch=state.selected;render();}catch(e){$('#app').innerHTML=`<div class="loading"><h1>Unable to open archive</h1><p>${html(e.message)}</p><a href="./" class="button">Try again</a></div>`;}
+    }});
+document.addEventListener('submit',event=>{if(event.target.id==='admin-login')signIn(event);else if(event.target.id==='editor-form')saveEditor(event);});
+try{setRecord(await readArchive());state.compare=defaultPair();state.selected=state.compare[0];state.branch=state.selected;render();}catch(e){$('#app').innerHTML=`<div class="loading"><h1>Unable to open archive</h1><p>${html(e.message)}</p><a href="./" class="button">Try again</a></div>`;}

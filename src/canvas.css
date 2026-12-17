@@ -138,3 +138,15 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
 @media (max-height:520px) and (orientation:portrait){
   .canvas .profile-panel{width:auto;max-height:40dvh;top:auto}
 }
+#record-dialog:has(#admin-login){width:min(440px,94vw)}
+#admin-login .form-body{display:grid;gap:16px}
+#admin-login input[type=password]{font-size:16px;min-height:46px}
+#admin-login p{margin:0}
+.canvas .flags .admin-flag{color:white;background:#245d4d}
+.canvas .flags{flex-wrap:wrap}
+.canvas .flags button{max-width:100%}
+@media(max-width:760px){
+  .topbar-right [data-action=login],.topbar-right [data-action=logout]{min-width:44px;font-size:0;gap:0;padding:0}
+  #editor-form :is(input,select,textarea){font-size:16px}
+  #editor-form .dialog-footer{flex-wrap:wrap;gap:6px}
+}

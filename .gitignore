@@ -9,3 +9,8 @@ archive.json
 *-archive-*.json
 node_modules/
 .DS_Store
+.env*
+.vercel/
+*.pem
+*.key
+Family-Archive-Admin.txt

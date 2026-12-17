@@ -8,16 +8,26 @@ Visit [the live family archive](https://mosorajab.github.io/ms-jfamilytree/). Th
 
 Drag or scroll to explore. Pinch or use the zoom buttons to change scale. Fit tree shows the visible branches. Back to MS & J returns to the couple. Select a portrait to open a profile, press / to search, or use Menu for research, the minimap and other sections.
 
-Use the Family tree, Family members, Relationships, Stories & events and Research queue pages to explore the family history. Under Archive & backups, export the complete archive, make a redacted graph, import a snapshot and restore earlier browser-local versions.
+## Publish from a phone
 
-The app initializes the browser database from `site-data/family-tree.json`. Individual edits, imports, photos and backups are saved to that browser. GitHub Pages is a static host, so browser edits do not automatically update the published JSON or sync across devices. To publish an updated family archive, replace `site-data/family-tree.json` with an updated full export, run the validation and commit/push the change. New visitors receive the updated dataset; returning visitors can import the updated full export, or export local edits before clearing their browser copy. Local runtime backups and exports are excluded from source control.
+Choose **Menu → Admin sign in** and enter the archive password. Select a person and use the pencil to edit them. Add people and relationships from Menu. **Publish changes** saves a single record to the public repository. Notes and photos will be publicly visible, including in earlier commits. Sign out when done. Sessions last 30 minutes and end when you reload.
+
+The publisher checks the current version before every write. If another editor saved first, copy your draft, reload, sign back in and review the latest version before retrying. GitHub Pages rebuilds from main. Readers load the current GitHub snapshot and check for updates every 45 seconds while active. If the service is unavailable, the site can still open its deployed snapshot.
+
+Archive & backups includes full and redacted exports and a link to the [change history](https://github.com/mosorajab/ms-jfamilytree/commits/main/site-data/family-tree.json). Older browser-only edits are available for download on the original browser. They remain separate from published data. To recover a published change, review and revert the relevant commit on GitHub.
 
 ## Development
 
-The site uses plain HTML, CSS and ES modules with no build dependencies. Serve the repository root with any local static HTTP server to develop it. For example:
+The site uses plain HTML, CSS and ES modules. Run `npm ci --prefix admin` to install publisher dependencies for testing. Serve the repository root with any local static HTTP server to develop it. For example:
 
 ```sh
 python3 -m http.server 4175 --bind 127.0.0.1
 ```
 
 Run `npm run build` to verify syntax and `npm test` to validate the published dataset and run model tests. GitHub Pages publishes the `main` branch root.
+
+## Publisher maintenance
+
+The Vercel project ms-jfamilytree-publisher is deployed separately from Pages. Stage only api/archive.mjs, admin/*.mjs and src/model.mjs with their original relative paths, copy admin/package*.json to the staging root and create a public directory with an index.html. Set the function duration to 60 seconds. Deploy the staging directory to the existing project after testing. Keep production secrets out of the source tree.
+
+ARCHIVE_KEY holds a repository-specific SSH deploy key. ARCHIVE_PASSWORD_HASH holds a random hex salt and a hex scrypt hash separated by a colon (N=131072, r=8, p=1, 32 bytes). Store both as sensitive production settings. To revoke publishing immediately remove the key in GitHub repository settings. When rotating credentials, retire obsolete Vercel deployments as well as updating production. The browser only holds a short-lived session in memory.

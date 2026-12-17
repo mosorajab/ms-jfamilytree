@@ -32,65 +32,76 @@ async function transaction(names,mode,operation){
   }
 }
 function assertValid(data){const problems=validate(data);if(problems.length)throw new Error(problems.join('\n'));}
-function backupName(revision){return new Date().toISOString().replaceAll(':','-').replace('.','-')+'-'+revision+'.json';}
-async function loadPublishedArchive(){
-  const response=await fetch(new URL('../site-data/family-tree.json',import.meta.url));
-  if(!response.ok)throw new Error('The published family archive could not be loaded. Please try again.');
-  const data=await response.json();
-  assertValid(data);
-  return data;
-}
 export function applyNameCorrections(data) {
   const person=data.people.find(p=>p.id==='abdul_qadir' && p.display_name==='Abdul Qadir Rajab');
   if (!person) return data;
   return {...data,people:data.people.map(p=>p===person?{...p,display_name:'Abdul Kader Rajab'}:p)};
 }
 
-async function readArchive(){
-  const existing=await transaction(['archive'],'readonly',tx=>requestResult(tx.objectStore('archive').get('current')));
-  const alreadyLoaded=existing?.data?.people?.length;
-  if(alreadyLoaded && applyNameCorrections(existing.data)===existing.data)return existing;
-  const data=alreadyLoaded?null:applyNameCorrections(await loadPublishedArchive());
-  const updated=await transaction(['archive','backups'],'readwrite',async tx=>{
-    const store=tx.objectStore('archive');
-    const current=await requestResult(store.get('current'));
-    let next;
-    if (current?.data?.people?.length) {
-      next=applyNameCorrections(current.data);
-      if(next===current.data)return current;
-      await requestResult(tx.objectStore('backups').put(current,backupName(current.revision)));
-    } else {
-      if(!data)return null;
-      next=data;
-    }
-    const record={revision:crypto.randomUUID(),data:next};
-    await requestResult(store.put(record,'current'));
-    return record;
-  });
-  return updated??readArchive();
-}
-async function replaceArchive(data,revision,backup){
-  if(!backup)assertValid(data);
-  return transaction(['archive','backups'],'readwrite',async tx=>{
-    const archive=tx.objectStore('archive'),backups=tx.objectStore('backups');
-    const current=await requestResult(archive.get('current'));
-    if(!current||current.revision!==revision)throw new Error('This archive changed in another window. Reload before saving.');
-    if(backup){
-      const restored=await requestResult(backups.get(backup));
-      if(!restored)throw new Error('This backup could not be found.');
-      data=restored.data;assertValid(data);
-    }
-    await requestResult(backups.put(current,backupName(current.revision)));
-    const next={revision:crypto.randomUUID(),data:applyNameCorrections(data)};
-    await requestResult(archive.put(next,'current'));
-    return next;
+// Never merge old local edits into a public save. Keep these records exportable.
+export async function legacyCopies(){
+  return transaction(['archive','backups'],'readonly',async tx=>{
+    const current=await requestResult(tx.objectStore('archive').getKey('current'));
+    const keys=await requestResult(tx.objectStore('backups').getAllKeys());
+    return [...(current?['current']:[]),...keys.reverse()];
   });
 }
-/** Load the published family dataset once; subsequent edits and backups are browser-local. */
-export async function archiveApi(path,method='GET',payload){
-  if(path==='archive'&&method==='GET')return readArchive();
-  if(path==='archive'&&method==='PUT')return replaceArchive(payload.data,payload.revision);
-  if(path==='backups'&&method==='GET')return transaction(['backups'],'readonly',async tx=>(await requestResult(tx.objectStore('backups').getAllKeys())).sort().reverse());
-  if(path==='restore'&&method==='POST')return replaceArchive(null,payload.revision,payload.name);
-  throw new Error('Unknown archive operation.');
+export async function legacyExport(name){
+  const store=name==='current'?'archive':'backups';
+  const result=await transaction([store],'readonly',tx=>requestResult(tx.objectStore(store).get(name)));
+  if(!result?.data)throw Error('This copy is no longer available.');
+  return result.data;
+}
+
+const endpoint='https://ms-jfamilytree-publisher.vercel.app/api/archive';
+let session;
+export const isAdmin=()=>!!session&&session.expires>Date.now();
+export function logout(){session=null;}
+
+async function request(payload){
+  const response=await fetch(endpoint,{
+    method:payload?'POST':'GET',cache:'no-store',credentials:'omit',redirect:'error',
+    headers:payload?{'Content-Type':'application/json',...(isAdmin()?{Authorization:'Bearer '+session.token}:{})}:{},
+    body:payload?JSON.stringify(payload):undefined,signal:AbortSignal.timeout(payload?55000:9000)
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(result.error||'Unable to reach the publisher. Please try again.');
+  return result;
+}
+async function snapshot(head){
+  if(!/^[0-9a-f]{40}$/.test(head))throw Error('Invalid version.');
+  const response=await fetch('https://raw.githubusercontent.com/mosorajab/ms-jfamilytree/'+head+'/site-data/family-tree.json',{signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw Error('Could not load the latest archive.');
+  const bytes=await response.arrayBuffer();
+  const revision=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+  const data=JSON.parse(new TextDecoder().decode(bytes));
+  assertValid(data);
+  return {data,revision,head};
+}
+export async function readArchive(previous){
+  try{
+    const {head}=await request();
+    if(head===previous?.head)return previous;
+    return await snapshot(head);
+  }catch{
+    if(previous)return previous;
+    const r=await fetch(new URL('../site-data/family-tree.json',import.meta.url),{cache:'no-store'});
+    if(!r.ok)throw Error('The published archive could not be loaded.');
+    const data=await r.json();
+    assertValid(data);
+    return {data};
+  }
+}
+export async function login(password){
+  const {token,expires,revision,head}=await request({action:'login',password});
+  const latest=await snapshot(head);
+  if(!token||latest.revision!==revision)throw Error('The archive changed. Please try again.');
+  session={token,expires};
+  return latest;
+}
+export async function publish(revision,change){
+  if(!isAdmin())throw Error('Session expired. Sign in again to publish.');
+  const result=await request({action:'publish',revision,change});
+  if(!result.head||!result.revision)throw Error('Publication not confirmed. Reload to check the archive.');
+  return result;
 }
