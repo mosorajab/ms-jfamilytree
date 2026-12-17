@@ -705,7 +705,7 @@
     },
     {
       "id": "zakia",
-      "display_name": "Zakia Rajab",
+      "display_name": "Zakhiya Rajab",
       "aliases": "",
       "maiden_name": "",
       "birth_date": "",
@@ -714,7 +714,9 @@
       "death_precision": "",
       "life_status": "unknown",
       "record_status": "family_reported",
-      "notes": ""
+      "notes": "",
+      "occupation": "",
+      "source": ""
     },
     {
       "id": "fahim",
