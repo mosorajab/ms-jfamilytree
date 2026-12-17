@@ -40,19 +40,34 @@ async function loadPublishedArchive(){
   assertValid(data);
   return data;
 }
+export function applyNameCorrections(data) {
+  const person=data.people.find(p=>p.id==='abdul_qadir' && p.display_name==='Abdul Qadir Rajab');
+  if (!person) return data;
+  return {...data,people:data.people.map(p=>p===person?{...p,display_name:'Abdul Kader Rajab'}:p)};
+}
+
 async function readArchive(){
   const existing=await transaction(['archive'],'readonly',tx=>requestResult(tx.objectStore('archive').get('current')));
-  if(existing?.data?.people?.length)return existing;
-  // Fetch the published family records before opening a write transaction.
-  const data=await loadPublishedArchive();
-  return transaction(['archive'],'readwrite',async tx=>{
+  const alreadyLoaded=existing?.data?.people?.length;
+  if(alreadyLoaded && applyNameCorrections(existing.data)===existing.data)return existing;
+  const data=alreadyLoaded?null:applyNameCorrections(await loadPublishedArchive());
+  const updated=await transaction(['archive','backups'],'readwrite',async tx=>{
     const store=tx.objectStore('archive');
     const current=await requestResult(store.get('current'));
-    if(current?.data?.people?.length)return current;
-    const record={revision:crypto.randomUUID(),data};
+    let next;
+    if (current?.data?.people?.length) {
+      next=applyNameCorrections(current.data);
+      if(next===current.data)return current;
+      await requestResult(tx.objectStore('backups').put(current,backupName(current.revision)));
+    } else {
+      if(!data)return null;
+      next=data;
+    }
+    const record={revision:crypto.randomUUID(),data:next};
     await requestResult(store.put(record,'current'));
     return record;
   });
+  return updated??readArchive();
 }
 async function replaceArchive(data,revision,backup){
   if(!backup)assertValid(data);
@@ -66,7 +81,7 @@ async function replaceArchive(data,revision,backup){
       data=restored.data;assertValid(data);
     }
     await requestResult(backups.put(current,backupName(current.revision)));
-    const next={revision:crypto.randomUUID(),data};
+    const next={revision:crypto.randomUUID(),data:applyNameCorrections(data)};
     await requestResult(archive.put(next,'current'));
     return next;
   });

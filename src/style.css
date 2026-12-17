@@ -84,3 +84,20 @@
  .expanded .graph-toolbar .expand-button { padding:6px }
  .graph-viewport .collapse-node { width:28px; height:28px; bottom:-14px; left:calc(50% - 14px) }
 }
+/* Family connectors use separate styles for ancestry, marriage and sibling reports. */
+.edge {stroke:#8da99b;stroke-width:1.9}
+.edge.sibling {stroke:#758e80;stroke-width:1.7;stroke-dasharray:2 4}
+.legend-line.sibling {border-top:2px dotted #758e80}
+
+/* Keep the canvas and navigation controls within the opening screen. */
+body:not(.expanded) .graph-viewport {
+  height:clamp(300px,calc(100dvh - 350px),900px);
+  min-height:300px;
+}
+body:not(.expanded) .tree-layout {min-height:0}
+.graph-section {container-type:inline-size}
+@container (max-width:750px) {
+  .graph-toolbar .segmented {display:none}
+  .graph-toolbar .mobile-mode {display:block; min-width:0; max-width:48%; flex:1; padding:8px; color:var(--green); font-size:12px; font-weight:600}
+  .graph-toolbar .expand-button {margin-left:0}
+}
