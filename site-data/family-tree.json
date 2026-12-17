@@ -753,7 +753,9 @@
       "death_precision": "year",
       "life_status": "deceased",
       "record_status": "family_reported",
-      "notes": ""
+      "notes": "",
+      "occupation": "",
+      "source": ""
     },
     {
       "id": "aslam",
