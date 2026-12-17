@@ -1048,6 +1048,21 @@
       "life_status": "unknown",
       "record_status": "archival_candidate",
       "notes": ""
+    },
+    {
+      "display_name": "Sulaiman Idrees Rajab",
+      "aliases": "Solly Rajab / Aicha",
+      "maiden_name": "",
+      "occupation": "",
+      "life_status": "living",
+      "record_status": "family_reported",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "notes": "",
+      "source": "",
+      "id": "ac6a1950-a155-4a63-b1e6-e0fb71389bb3"
     }
   ],
   "relationships": [
