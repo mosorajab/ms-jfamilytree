@@ -105,3 +105,8 @@ export async function publish(revision,change){
   if(!result.head||!result.revision)throw Error('Publication not confirmed. Reload to check the archive.');
   return result;
 }
+
+export async function publishPhoto(revision,id,photo){
+  const result=await request({action:'photo',revision,id,photo,self:true});
+  return snapshot(result.head);
+}

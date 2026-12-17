@@ -86,7 +86,13 @@ function push(parent,commit,pack){
   });
 }
 
-export async function publish({revision,change}){
+export function changePhoto(current,id,photo){
+  const person=current.people.find(p=>p.id===id);
+  if(!person||person.life_status==='deceased'||typeof photo!=='string'||!photo)throw new Invalid();
+  return changeArchive(current,{collection:'people',id,entry:{...person,photo}});
+}
+
+export async function publish({revision,change},photoUpdate){
   const dir=await fs.promises.mkdtemp(join(tmpdir(),'family-'));
   const opts={fs,dir};
   try{
@@ -95,12 +101,13 @@ export async function publish({revision,change}){
     const file=join(dir,filepath);
     const previous=await fs.promises.readFile(file);
     if(revision!==digest(previous))throw new Conflict();
-    const data=changeArchive(JSON.parse(previous),change);
+    const current=JSON.parse(previous);
+    const data=photoUpdate?changePhoto(current,photoUpdate.id,photoUpdate.photo):changeArchive(current,change);
     const text=JSON.stringify(data,null,2)+'\n';
     if(digest(text)===revision)return {revision,head:parent};
     await fs.promises.writeFile(file,text);
     await git.add({...opts,filepath});
-    const head=await git.commit({...opts,message:'Update family archive from admin editor',author:{name:'MS & J Archive',email:'mosorajab@users.noreply.github.com'}});
+    const head=await git.commit({...opts,message:photoUpdate?'Update family member portrait':'Update family archive from admin editor',author:{name:'MS & J Archive',email:'mosorajab@users.noreply.github.com'}});
     const root=(await git.readCommit({...opts,oid:head})).commit.tree;
     const subtree=(await git.readTree({...opts,oid:root})).tree.find(e=>e.path==='site-data').oid;
     const blob=(await git.readTree({...opts,oid:subtree})).tree.find(e=>e.path==='family-tree.json').oid;

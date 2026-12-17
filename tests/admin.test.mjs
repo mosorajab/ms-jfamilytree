@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {scryptSync} from 'node:crypto';
+import {createRequire} from 'node:module';
 import {login,authorized} from '../admin/auth.mjs';
 import {changeArchive,Invalid} from '../admin/repository.mjs';
 import handler from '../api/archive.mjs';
@@ -63,4 +64,40 @@ test('a stale publication cannot change the active client record',async t=>{
   assert.equal(await readArchive(record),record);
   logout();
   await assert.rejects(publish(record.revision,{}),/expired/);
+});
+
+test('visitor uploads can only replace the selected existing portrait',async()=>{
+  const {changePhoto}=await import('../admin/repository.mjs');
+  const {normalizePhoto}=await import('../admin/photo.mjs');
+  const sharp=createRequire(new URL('../admin/package.json',import.meta.url))('sharp');
+  const jpeg=await sharp({create:{width:512,height:512,channels:3,background:'#123456'}}).jpeg().toBuffer();
+  const photo=await normalizePhoto('data:image/jpeg;base64,'+jpeg.toString('base64'));
+  assert.ok(photo);
+  const person=data.people.find(p=>p.life_status!=='deceased');
+  const next=changePhoto(data,person.id,photo);
+  assert.deepEqual(next.people.find(p=>p.id===person.id),{...person,photo});
+  assert.deepEqual(next,{...data,people:data.people.map(p=>p.id===person.id?{...p,photo}:p)});
+  assert.throws(()=>changePhoto(data,'missing',photo),Invalid);
+  assert.throws(()=>changePhoto(data,data.people.find(p=>p.life_status==='deceased').id,photo),Invalid);
+  assert.equal(await normalizePhoto('data:image/jpeg;base64,AAAA'),null);
+  assert.equal(await normalizePhoto('data:image/png;base64,'+jpeg.toString('base64')),null);
+  assert.equal(await normalizePhoto('data:image/jpeg;base64,'+Buffer.alloc(3*1024*1024+1).toString('base64')),null);
+});
+
+test('visitor photo requests require self-confirmation and a valid image',async()=>{
+  process.env.ARCHIVE_PASSWORD_HASH=secret;
+  process.env.ARCHIVE_KEY='fixture';
+  const res={setHeader(){},status(code){this.code=code;return this;},json(){},end(){}};
+  const request={method:'POST',headers:{'content-type':'application/json'},body:{action:'photo',id:'ms',revision:'a'.repeat(64),photo:'invalid'}};
+  await handler(request,res);
+  assert.equal(res.code,400);
+  request.body.self=true;
+  await handler(request,res);
+  assert.equal(res.code,422);
+});
+
+test('portrait cropping keeps the 512 pixel square within the image',async()=>{
+  const {cropGeometry}=await import('../src/photo.mjs');
+  assert.deepEqual(cropGeometry(1200,800,1,.5,.5),{sx:200,sy:0,side:800,size:512});
+  assert.deepEqual(cropGeometry(800,1200,2,1,1),{sx:400,sy:800,side:400,size:512});
 });

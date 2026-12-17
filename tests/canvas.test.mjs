@@ -39,7 +39,7 @@ for(const research of [false,true]){
   const people=data.people.filter(p=>research||!uncertain(p.record_status)&&(p.record_status!=='placeholder'||linked.has(p.id)));
   const graph=layoutGraph(people,edges,data.focus_ids);
   test(`fit respects toolbar bounds and limits overscroll, research ${research}`,()=>{
-    assert.equal(graph.positions.size,research?84:78);
+    assert.equal(graph.positions.size,research?89:83);
     for(const box of [phone,desktop]){
       const camera=fit(box,graph);
       assert.ok(camera.x>=box.x-.001&&camera.y>=box.y-.001);

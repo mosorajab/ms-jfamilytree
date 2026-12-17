@@ -213,3 +213,9 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
 @media(max-width:850px) and (max-height:520px){
   .canvas .profile-panel{max-height:none}
 }
+
+.portrait-crop {display:grid;gap:8px;margin:14px 0}
+.portrait-crop[hidden]{display:none}
+.portrait-crop canvas{touch-action:none;cursor:grab;width:min(240px,100%);aspect-ratio:1;justify-self:center;border-radius:50%;border:3px solid var(--pine)}
+.portrait-crop label{display:grid;grid-template-columns:108px 1fr;align-items:center;gap:10px;font-size:13px}
+.portrait-crop input{width:100%;accent-color:var(--pine)}

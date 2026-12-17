@@ -1,3 +1,4 @@
+import {normalizePhoto} from '../admin/photo.mjs';
 import {authorized,login} from '../admin/auth.mjs';
 import {latestHead,latest,publish,Conflict,Invalid} from '../admin/repository.mjs';
 
@@ -24,6 +25,13 @@ export default async function handler(req,res){
       if(session===false)return fail(429,'Too many attempts. Try again in ten minutes.');
       if(!session)return fail(401,'Incorrect password.');
       return res.json({...session,...await latest()});
+    }
+    if(req.body?.action==='photo'){
+      const {id,revision,photo,self}=req.body;
+      if(self!==true||typeof id!=='string'||!id||typeof revision!=='string'||!/^([a-f0-9]{64})$/.test(revision))return fail(400,'Confirm your own profile and reload the archive.');
+      const cropped=await normalizePhoto(photo);
+      if(!cropped)return fail(422,'Choose a square JPEG photo under 3 MB.');
+      return res.json(await publish({revision}, {id,photo:cropped}));
     }
     if(!authorized(req.headers.authorization?.replace(/^Bearer /,''),secret))return fail(401,'Sign in again before publishing.');
     if(req.body?.action!=='publish')return fail(400,'Unknown action.');
