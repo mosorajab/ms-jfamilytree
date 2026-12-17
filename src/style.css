@@ -8,3 +8,79 @@
 @media(max-width:760px){.graph-viewport{height:510px;min-height:420px}.page-heading{margin-bottom:17px}.global-search .search-box{background:#f5f7f2}.node-info strong{font-size:14px}}
 .legend-line.adoptive{border:0;height:2px;background:repeating-linear-gradient(to right,#6d879e 0 7px,transparent 7px 10px,#6d879e 10px 11px,transparent 11px 15px)}
 .welcome-panel{max-width:670px;padding:46px 38px;text-align:center;margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:17px}.welcome-icon{width:78px;height:78px;display:grid;place-items:center;border-radius:18px;background:#ecf2e9;color:#305a45}.welcome-panel h2{font-size:30px;color:#304c3c}.welcome-panel p{max-width:430px;line-height:1.65;color:#6a796c}.welcome-import{width:min(100%,350px);background:#e9f1e7;border:1px dashed #a5bca4;padding:20px}.welcome-panel .welcome-tip{font-size:11px;color:#879084;margin-top:4px}.welcome-panel .button{font-size:12px}@media(max-width:760px){.welcome-panel{padding:32px 20px}.welcome-panel h2{font-size:26px}}
+
+/* Interactive tree workspace */
+.mobile-mode { display:none }
+.expanded main { margin:0 }
+.graph-toolbar { gap:10px; padding:12px 14px }
+.expand-button { order:3; margin-left:auto; min-height:38px }
+.graph-toolbar .segment { font-size:12px; padding:7px 9px }
+.graph-viewport { user-select:none; -webkit-user-select:none; overscroll-behavior:contain }
+.graph-stage img { pointer-events:none }
+.graph-viewport.dragging * { cursor:grabbing }
+.zoom-tools { bottom:12px; left:12px; overflow:hidden }
+.zoom-tools .icon-button { width:auto; min-width:42px; height:42px; padding:0 11px; gap:6px }
+.zoom-tools .icon-button:hover { background:#eaf1e7 }
+.zoom-tools .icon-button span { min-width:0; padding:0; color:var(--green); font-size:12px }
+.graph-help { bottom:24px; color:#627061; font-size:11px }
+.overview-map { position:absolute; right:14px; bottom:65px; width:176px; height:88px; background:#ffffffef; border:1px solid #d2ddd1; border-radius:9px; box-shadow:0 2px 8px #193c2515; cursor:crosshair; touch-action:none }
+.overview-map * { pointer-events:none }
+.expanded { overflow:hidden; --topbar:60px }
+.expanded .sidebar,.expanded .page-heading,.expanded .topbar-right,.expanded .mobile-toggle { display:none }
+.expanded .global-search { margin:auto 0 auto auto }
+.expanded .workspace { display:block }
+.expanded main { padding:0; max-width:none }
+.expanded .tree-layout { display:block; height:calc(100dvh - var(--topbar)); min-height:0 }
+.expanded .graph-section { height:100%; border:none; border-radius:0 }
+.expanded .graph-viewport { flex:1; min-height:0; max-height:none; height:auto }
+.expanded .profile-panel { display:none }
+.tree-layout.inspecting .profile-panel { display:flex; position:fixed; right:14px; top:calc(var(--topbar) + 12px); max-height:calc(100dvh - var(--topbar) - 26px); width:min(320px,calc(100vw - 28px)); box-shadow:0 10px 45px #193c2530; z-index:19 }
+.inspecting .profile-content { min-height:40px; max-height:none }
+.inspecting .profile-kicker button:first-child { order:3 }
+.inspecting .profile-kicker button:last-child { margin-left:auto; margin-right:10px }
+@media(max-width:1030px){
+ .tree-layout:not(.inspecting) .profile-panel { display:none }
+ .tree-layout .profile-top { display:block }
+ .tree-layout .profile-footer { grid-template-columns:1fr }
+ .tree-layout .profile-top h2 { margin-bottom:8px }
+}
+@media(max-width:760px){
+ .graph-toolbar { padding:8px; gap:7px }
+ .graph-toolbar .segmented { display:none }
+ .graph-toolbar .mobile-mode { display:block; min-width:0; flex:1; padding:8px 4px; color:var(--green); font-weight:600; font-size:12px }
+ .graph-toolbar .switch-label { order:4; font-size:11px }
+ .graph-toolbar .expand-button { padding:6px 8px; gap:4px }
+ .graph-toolbar .switch-label { padding-left:4px }
+ .expand-button { font-size:12px; min-height:36px; padding:7px 10px }
+ .graph-help,.zoom-tools .locate-button span { display:none }
+ .overview-map { width:112px; height:58px; bottom:68px; right:8px }
+ .expanded .legend { display:none }
+ .expanded .global-search { max-width:55% }
+ .expanded .graph-meta { padding:4px 10px }
+ .tree-layout.inspecting .profile-panel { top:auto; bottom:10px; max-height:65dvh; width:calc(100% - 28px) }
+ .inspecting .profile-top { padding:12px 16px }
+ .inspecting .profile-avatar { float:left; margin-right:12px }
+ .inspecting .profile-footer { grid-template-columns:1fr 1fr; gap:4px; padding:8px }
+ .inspecting .profile-footer .button { font-size:11px; white-space:normal }
+}
+@media(max-height:520px) {
+ .expanded .graph-meta,.expanded .legend,.expanded .overview-map { display:none }
+ .expanded .graph-toolbar { padding:4px; flex-wrap:nowrap }
+ .expanded .segmented { width:auto; overflow:auto; flex-wrap:nowrap }
+ .expanded .segment { white-space:nowrap }
+ .inspecting .profile-panel { overflow:auto }
+ .inspecting .profile-content { flex:none }
+}
+
+@media(max-width:490px) {
+ .graph-toolbar .switch-label { order:2 }
+ .graph-toolbar .mobile-mode { flex-basis:90px; max-width:60% }
+ .graph-toolbar .switch-label { margin-left:auto }
+ .graph-toolbar .mobile-mode { order:0 }
+ .graph-toolbar .expand-button { order:3 }
+ .graph-toolbar .switch-label { gap:4px }
+ .graph-toolbar .expand-button { font-size:11px }
+ .expanded .graph-toolbar .mobile-mode { max-width:42% }
+ .expanded .graph-toolbar .expand-button { padding:6px }
+ .graph-viewport .collapse-node { width:28px; height:28px; bottom:-14px; left:calc(50% - 14px) }
+}
