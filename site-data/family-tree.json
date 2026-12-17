@@ -777,7 +777,7 @@
     },
     {
       "id": "parzana",
-      "display_name": "Parzana Kassim",
+      "display_name": "Furzana Cassim",
       "aliases": "",
       "maiden_name": "",
       "birth_date": "",
@@ -786,7 +786,9 @@
       "death_precision": "",
       "life_status": "unknown",
       "record_status": "family_reported",
-      "notes": ""
+      "notes": "",
+      "occupation": "",
+      "source": ""
     },
     {
       "id": "yo",
