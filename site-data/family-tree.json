@@ -678,7 +678,7 @@
     },
     {
       "id": "layla",
-      "display_name": "Rehana Rajab",
+      "display_name": "Lailah Rajab",
       "aliases": "Layla; Laila",
       "maiden_name": "",
       "birth_date": "",
@@ -1222,6 +1222,21 @@
       "notes": "",
       "source": "",
       "id": "87090cfb-b95c-4771-9142-ef74422df440"
+    },
+    {
+      "id": "ebrahuim_shaik",
+      "display_name": "Ebrahuim Shaik",
+      "aliases": "",
+      "maiden_name": "",
+      "occupation": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "notes": "",
+      "source": "Family report from Mohamed Sohail Rajab"
     }
   ],
   "relationships": [
@@ -2675,6 +2690,26 @@
       "child_order": "",
       "notes": "",
       "source": "Mohamed Sohail Rajab confirmed that Sulaiman Idrees and Yasin Omar share both biological parents."
+    },
+    {
+      "id": "18d82af9-d82f-48e0-b8ea-6e323198043d",
+      "source_id": "ebrahuim_shaik",
+      "target_id": "najmunnisa_layla",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "",
+      "source": "Family report from Mohamed Sohail Rajab"
+    },
+    {
+      "id": "ae57afea-522a-4d97-8afb-47a37750facc",
+      "source_id": "ebrahuim_shaik",
+      "target_id": "layla",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "",
+      "source": "Family report from Mohamed Sohail Rajab"
     }
   ],
   "events": [
@@ -2836,7 +2871,7 @@
       ],
       "kind": "relationship",
       "status": "family_reported",
-      "text": "Third cousins once removed through parents of Ismail Badrudeen and Sakina. Ismail and Sakina siblings; Najma and Najmunnisa first cousins; Shameema and Rehana second cousins; Jahaan and Shakeel third cousins. Couple learned of shared ancestry later.",
+      "text": "Third cousins once removed through parents of Ismail Badrudeen and Sakina. Ismail and Sakina siblings; Najma and Najmunnisa first cousins; Shameema and Lailah second cousins; Jahaan and Shakeel third cousins. Couple learned of shared ancestry later.",
       "source": "Family oral history, supplied by Jahaan, 16–17 Dec 2026"
     },
     {
