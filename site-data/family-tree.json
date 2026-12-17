@@ -2647,6 +2647,26 @@
       "notes": "",
       "source": "",
       "id": "f10cd0cf-b60d-405d-93a7-2e9cd2f5712e"
+    },
+    {
+      "id": "25a54491-2b42-4a03-b4d6-7c1f4a1dc98e",
+      "source_id": "rosendeen_hajee",
+      "target_id": "ac6a1950-a155-4a63-b1e6-e0fb71389bb3",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "",
+      "source": "Mohamed Sohail Rajab confirmed that Sulaiman Idrees and Yasin Omar share both biological parents."
+    },
+    {
+      "id": "709b2db9-7ec9-49d6-a7bc-735ab19a3730",
+      "source_id": "rajab_hafijaan",
+      "target_id": "ac6a1950-a155-4a63-b1e6-e0fb71389bb3",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "",
+      "source": "Mohamed Sohail Rajab confirmed that Sulaiman Idrees and Yasin Omar share both biological parents."
     }
   ],
   "events": [
@@ -2857,11 +2877,12 @@
         "rajab_akbar",
         "rajab_mohamed",
         "rajab_hawa",
-        "rajab_sogra"
+        "rajab_sogra",
+        "ac6a1950-a155-4a63-b1e6-e0fb71389bb3"
       ],
       "kind": "family_history",
       "status": "family_reported",
-      "text": "Mohamed Sohail Rajab identifies Yasin Omar as his great-grandfather and supplies the founding-generation parents and seven named siblings. Earlier archival records also list Suleman Idris and an unnamed daughter, whose identities remain under investigation.",
+      "text": "Mohamed Sohail Rajab identifies Yasin Omar as his great-grandfather and supplies the founding-generation parents and seven named siblings. He later confirmed that Sulaiman Idrees Rajab shares both parents with Yasin Omar and the other Rajab brothers. Earlier archival records also list Suleman Idris and an unnamed daughter, whose identities remain under investigation.",
       "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
     }
   ],
