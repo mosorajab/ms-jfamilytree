@@ -237,9 +237,11 @@
       "birth_precision": "",
       "death_date": "",
       "death_precision": "",
-      "life_status": "unknown",
+      "life_status": "living",
       "record_status": "family_reported",
-      "notes": ""
+      "notes": "",
+      "occupation": "",
+      "source": ""
     },
     {
       "id": "iqbal",
