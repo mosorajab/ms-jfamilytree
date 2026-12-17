@@ -1,7 +1,7 @@
 import {MAX_PHOTO_BYTES,drawPhoto} from './photo.mjs?v=photo1';
 import {centered,fit,resize,anchored,constrain,scrollDelta,reveal,reanchor} from './camera.mjs?v=explore1';
 import {statuses,types,label,uncertain,indexing,parentEdge,visibleRelationships,kinship,relatives,searchPeople,formatDate,years,validate,redact,familyConnection,stepLabel} from './model.mjs';
-import {layoutGraph,connectionGeometry,CARD_W,CARD_H,PORTRAIT,collapseBranches} from './layout.mjs?v=glass1';
+import {layoutGraph,connectionGeometry,CARD_W,CARD_H,PORTRAIT,collapseBranches} from './layout.mjs?v=siblings2';
 import {legacyCopies,legacyExport,login,logout,isAdmin,publish,readArchive,publishPhoto} from './storage.mjs?v=photo1';
 const $=selector=>document.querySelector(selector);
 const html=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -184,7 +184,7 @@ function canvasMenu(){
     <label class="switch-label"><input id="tentative" type="checkbox" ${state.showTentative?'checked':''}><span class="switch"></span> Include research</label>
     <details><summary>Help &amp; legend</summary>
       <p>Drag or scroll in any direction. Pinch or use + and − to zoom. Back retraces your visits. Press / to search, arrows to move and Home to return to the couple.</p>
-      <p>Follow one colour from parents to children. Dots mark junctions and gaps show where lines cross. Select a person to see how their relatives connect. A diamond marks marriage and dotted brackets show siblings. Dashed lines with ? indicate uncertain research. A star marks a shared ancestor.</p>
+      <p>Follow one colour from parents to children. Dots mark junctions and gaps show where lines cross. Select a person to see how their relatives connect. A diamond marks marriage and dotted brackets link siblings when no shared parent is visible. Dashed lines with ? indicate uncertain research. A star marks a shared ancestor.</p>
     </details>
     <h3>Explore</h3>
     ${nav.slice(1).map(([view,i,title])=>btn('navigate',icon(i)+title,`data-view="${view}"`)).join('')}

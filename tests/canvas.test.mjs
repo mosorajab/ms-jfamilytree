@@ -131,3 +131,16 @@ test('the actual family stays anchored while research is shown and hidden',()=>{
     close(hidden.y,camera.y);
   }
 });
+
+test('sibling brackets only connect pairs without a shared parent in view',()=>{
+  const edges=[
+    ['a','b','sibling'], ['a','c','sibling'],
+    ['p','a','biological_parent'], ['p','b','adoptive_parent']
+  ].map(([source_id,target_id,type])=>({source_id,target_id,type}));
+  const positions=new Map(['a','b','c','p'].map((id,i)=>[id,{x:i*180,y:id==='p'?0:240}]));
+  const brackets=()=>connectionGeometry(edges,positions).paths
+    .filter(path=>path.relationship.type==='sibling').map(path=>path.ids);
+  assert.deepEqual(brackets(),[['a','c']]);
+  positions.delete('p');
+  assert.deepEqual(brackets(),[['a','b','c']]);
+});

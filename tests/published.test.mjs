@@ -51,8 +51,14 @@ test('confirmed and research views keep siblings and spouse pairs on the same ge
       assert.ok(a.y!==b.y||Math.abs(a.x-b.x)>=CARD_W-.01,'cards must not overlap');
     }
     const {paths}=connectionGeometry(edges,positions);
-    const sibling=paths.find(p=>p.relationship.type==='sibling'&&p.relationship.source_id==='abdul_qadir');
-    assert.ok(sibling?.d.includes('H'),'sibling report uses a horizontal rail');
+    const siblingPaths=paths.filter(p=>p.relationship.type==='sibling');
+    for(const link of edges.filter(r=>r.type==='sibling')){
+      const {source_id:a,target_id:b}=link;
+      const shared=[...families.values()].some(children=>
+        children.some(r=>r.target_id===a)&&children.some(r=>r.target_id===b));
+      const dotted=siblingPaths.some(p=>p.relationship.source_id===a&&p.ids.includes(b));
+      assert.equal(dotted,!shared,link.id);
+    }
     assert.equal(position('abdul_qadir').y-position('yo').y,CARD_H+Y_GAP);
   }
 });

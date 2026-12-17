@@ -395,12 +395,19 @@ export function connectionGeometry(edges,positions) {
   let branch;
   const addPath=(d,r,ids=[r.source_id,r.target_id])=>paths.push({d,relationship:r,ids,branch});
   const visible=edges.filter(r=>positions.has(r.source_id)&&positions.has(r.target_id));
+  // Index only the parents drawn in this view, regardless of record order.
+  for(const r of visible){
+    if(parentEdge(r))addTo(parentsByChild,r.target_id,r);
+  }
+  function shareParent(a,b){
+    const first=parentsByChild.get(a);
+    const second=parentsByChild.get(b);
+    return first?.some(parent=>second?.some(other=>other.source_id===parent.source_id));
+  }
   for (const r of visible) {
+    if(parentEdge(r))continue;
+    if(r.type==='sibling'&&shareParent(r.source_id,r.target_id))continue;
     const a=positions.get(r.source_id), b=positions.get(r.target_id);
-    if (parentEdge(r)) {
-      addTo(parentsByChild,r.target_id,r);
-      continue;
-    }
     if (r.type==='spouse') spouses.add(pairKey(r.source_id,r.target_id));
     if (r.type==='sibling' && a.y===b.y) {
       const key=JSON.stringify([r.source_id,r.status]);
@@ -492,8 +499,7 @@ export function connectionGeometry(edges,positions) {
   }
 
   branch=undefined;
-  // Direct sibling reports have their own dotted rail, even when the
-  // siblings' parentage is unknown or only inferred.
+  // Draw the remaining sibling links as dotted brackets.
   for (const links of siblingGroups.values()) {
     const ids=[links[0].source_id,...links.map(r=>r.target_id)];
     const points=ids.map(id=>positions.get(id));
