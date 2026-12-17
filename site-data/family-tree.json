@@ -2159,25 +2159,27 @@
       "type": "sibling",
       "status": "family_reported",
       "child_order": "",
-      "notes": "Placed with Dada based on later explicit correction; original account began with Shakeel being one of five. Verify generation for all siblings."
+      "notes": "Mohamed Sohail Rajab confirmed that Abdul Kader Rajab and all four siblings share both biological parents."
     },
     {
       "id": "r105",
       "source_id": "yo",
       "target_id": "razia",
       "type": "biological_parent",
-      "status": "inferred",
+      "status": "family_reported",
       "child_order": "",
-      "notes": "Inferred from Dada sibling placement; full sibling parentage and generation need verification."
+      "notes": "Originally inferred from the sibling group, subsequently confirmed by the family.",
+      "source": "Mohamed Sohail Rajab confirmed that Abdul Kader Rajab and all four siblings share both biological parents."
     },
     {
       "id": "r106",
       "source_id": "aisha_yo",
       "target_id": "razia",
       "type": "biological_parent",
-      "status": "inferred",
+      "status": "family_reported",
       "child_order": "",
-      "notes": "Inferred from Dada sibling placement; full sibling parentage and generation need verification."
+      "notes": "Originally inferred from the sibling group, subsequently confirmed by the family.",
+      "source": "Mohamed Sohail Rajab confirmed that Abdul Kader Rajab and all four siblings share both biological parents."
     },
     {
       "id": "r107",
@@ -2186,25 +2188,27 @@
       "type": "sibling",
       "status": "family_reported",
       "child_order": "",
-      "notes": "Placed with Dada based on later explicit correction; original account began with Shakeel being one of five. Verify generation for all siblings."
+      "notes": "Mohamed Sohail Rajab confirmed that Abdul Kader Rajab and all four siblings share both biological parents."
     },
     {
       "id": "r108",
       "source_id": "yo",
       "target_id": "fauzia",
       "type": "biological_parent",
-      "status": "inferred",
+      "status": "family_reported",
       "child_order": "",
-      "notes": "Inferred from Dada sibling placement; full sibling parentage and generation need verification."
+      "notes": "Originally inferred from the sibling group, subsequently confirmed by the family.",
+      "source": "Mohamed Sohail Rajab confirmed that Abdul Kader Rajab and all four siblings share both biological parents."
     },
     {
       "id": "r109",
       "source_id": "aisha_yo",
       "target_id": "fauzia",
       "type": "biological_parent",
-      "status": "inferred",
+      "status": "family_reported",
       "child_order": "",
-      "notes": "Inferred from Dada sibling placement; full sibling parentage and generation need verification."
+      "notes": "Originally inferred from the sibling group, subsequently confirmed by the family.",
+      "source": "Mohamed Sohail Rajab confirmed that Abdul Kader Rajab and all four siblings share both biological parents."
     },
     {
       "id": "r110",
@@ -2213,25 +2217,27 @@
       "type": "sibling",
       "status": "family_reported",
       "child_order": "",
-      "notes": "Placed with Dada based on later explicit correction; original account began with Shakeel being one of five. Verify generation for all siblings."
+      "notes": "Mohamed Sohail Rajab confirmed that Abdul Kader Rajab and all four siblings share both biological parents."
     },
     {
       "id": "r111",
       "source_id": "yo",
       "target_id": "mumtaz",
       "type": "biological_parent",
-      "status": "inferred",
+      "status": "family_reported",
       "child_order": "",
-      "notes": "Inferred from Dada sibling placement; full sibling parentage and generation need verification."
+      "notes": "Originally inferred from the sibling group, subsequently confirmed by the family.",
+      "source": "Mohamed Sohail Rajab confirmed that Abdul Kader Rajab and all four siblings share both biological parents."
     },
     {
       "id": "r112",
       "source_id": "aisha_yo",
       "target_id": "mumtaz",
       "type": "biological_parent",
-      "status": "inferred",
+      "status": "family_reported",
       "child_order": "",
-      "notes": "Inferred from Dada sibling placement; full sibling parentage and generation need verification."
+      "notes": "Originally inferred from the sibling group, subsequently confirmed by the family.",
+      "source": "Mohamed Sohail Rajab confirmed that Abdul Kader Rajab and all four siblings share both biological parents."
     },
     {
       "id": "r113",
@@ -2240,25 +2246,27 @@
       "type": "sibling",
       "status": "family_reported",
       "child_order": "",
-      "notes": "Placed with Dada based on later explicit correction; original account began with Shakeel being one of five. Verify generation for all siblings."
+      "notes": "Mohamed Sohail Rajab confirmed that Abdul Kader Rajab and all four siblings share both biological parents."
     },
     {
       "id": "r114",
       "source_id": "yo",
       "target_id": "riyaz",
       "type": "biological_parent",
-      "status": "inferred",
+      "status": "family_reported",
       "child_order": "",
-      "notes": "Inferred from Dada sibling placement; full sibling parentage and generation need verification."
+      "notes": "Originally inferred from the sibling group, subsequently confirmed by the family.",
+      "source": "Mohamed Sohail Rajab confirmed that Abdul Kader Rajab and all four siblings share both biological parents."
     },
     {
       "id": "r115",
       "source_id": "aisha_yo",
       "target_id": "riyaz",
       "type": "biological_parent",
-      "status": "inferred",
+      "status": "family_reported",
       "child_order": "",
-      "notes": "Inferred from Dada sibling placement; full sibling parentage and generation need verification."
+      "notes": "Originally inferred from the sibling group, subsequently confirmed by the family.",
+      "source": "Mohamed Sohail Rajab confirmed that Abdul Kader Rajab and all four siblings share both biological parents."
     },
     {
       "id": "r116",
@@ -2925,8 +2933,8 @@
     },
     {
       "id": "q07",
-      "topic": "Rajab sibling generation",
-      "detail": "Original narration first referred to Shakeel as one of five, then attributed Riyaz, Razia, Fauzia and Mumtaz to Dada. Later correction explicitly called Mumtaz Dada’s sister. Current graph follows Dada placement; verify all four and birth order, Riyaz youngest.",
+      "topic": "Rajab sibling birth order",
+      "detail": "Original narration first referred to Shakeel as one of five, then attributed Riyaz, Razia, Fauzia and Mumtaz to Dada. Later correction explicitly called Mumtaz Dada’s sister. Mohamed Sohail Rajab confirmed that Abdul Kader Rajab and all four siblings share both biological parents. Their parents are Yasin Omar Rajab and Aisha. Verify the birth order only. Riaaz was reported as the youngest.",
       "status": "open"
     },
     {
