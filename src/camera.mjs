@@ -23,3 +23,36 @@ export function scrollDelta(event,box) {
   const unit=event.deltaMode===1?16:event.deltaMode===2?box.h:1;
   return event.shiftKey&&!event.deltaX?[event.deltaY*unit,0]:[event.deltaX*unit,event.deltaY*unit];
 }
+
+// Reveal only what a panel or the edge of the viewport would cover.
+// If a card is larger than the available area, prioritise its portrait.
+export function reveal(camera,box,card,portrait) {
+  function shift(start,size,low,space,focus) {
+    if(size>space)return low+space/2-start-focus;
+    return Math.max(low-start,Math.min(0,low+space-start-size));
+  }
+  const {x,y,scale:s}=camera;
+  return {...camera,
+    x:x+shift(x+s*card.x,s*card.w,box.x,box.w,s*card.w/2),
+    y:y+shift(y+s*card.y,s*card.h,box.y,box.h,s*portrait)};
+}
+
+// A re-layout can move an entire generation. Keep a surviving, visible
+// person in place, preferring the branch being operated on.
+export function reanchor(camera,box,previous,next,preferred,offset={x:0,y:0}) {
+  const {x,y,scale}=camera;
+  let anchor,nearest=Infinity;
+  for(const [id,p] of previous) {
+    if(!next.has(id))continue;
+    const dx=x+(p.x+offset.x)*scale-box.x-box.w/2,dy=y+(p.y+offset.y)*scale-box.y-box.h/2;
+    const distance=Math.hypot(dx,dy);
+    if(id===preferred&&Math.abs(dx)<=box.w/2&&Math.abs(dy)<=box.h/2){
+      anchor=id;
+      break;
+    }
+    if(distance<nearest){nearest=distance;anchor=id;}
+  }
+  if(anchor==null)return camera;
+  const a=previous.get(anchor), b=next.get(anchor);
+  return {scale,x:x+(a.x-b.x)*scale,y:y+(a.y-b.y)*scale};
+}

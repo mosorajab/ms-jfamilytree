@@ -1,5 +1,5 @@
 import {MAX_PHOTO_BYTES,drawPhoto} from './photo.mjs?v=photo1';
-import {centered,fit,resize,anchored,constrain,scrollDelta} from './camera.mjs?v=canvas1';
+import {centered,fit,resize,anchored,constrain,scrollDelta,reveal,reanchor} from './camera.mjs?v=explore1';
 import {statuses,types,label,uncertain,indexing,parentEdge,visibleRelationships,kinship,relatives,searchPeople,formatDate,years,validate,redact,familyConnection,stepLabel} from './model.mjs';
 import {layoutGraph,connectionGeometry,CARD_W,CARD_H,PORTRAIT,collapseBranches} from './layout.mjs?v=family2';
 import {legacyCopies,legacyExport,login,logout,isAdmin,publish,readArchive,publishPhoto} from './storage.mjs?v=photo1';
@@ -7,10 +7,11 @@ const $=selector=>document.querySelector(selector);
 const html=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={tree:'<path d="M12 3v5m-7 8v-5h14v5M12 8v3"/><rect x="9" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/>',people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m5 9v-2a5 5 0 0 0-4-5"/>',link:'<path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-2 2m3 6a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l2-2"/>',book:'<path d="M12 5v15M3 5c4-2 6-1 9 1 3-2 5-3 9-1v14c-4-2-6-1-9 1-3-2-5-3-9-1z"/>',research:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5m-10-8h.01M9 8a2 2 0 1 1 3 2c-1 .7-1 1-1 1.5"/>',database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',fit:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',chevron:'<path d="m9 18 6-6-6-6"/>',down:'<path d="m6 9 6 6 6-6"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',edit:'<path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14z"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',check:'<path d="m5 12 4 4L19 6"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 17v4h16v-4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',camera:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="m7 6 2-3h6l2 3"/><circle cx="12" cy="13" r="4"/>',arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',collapse:'<path d="M5 12h14M12 5v.01M12 19v.01"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',heart:'<path d="M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 4 0 9 8 14 8-5 12-10 8-14z"/>'};
 const icon=(name,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]||''}</svg>`;
+icons.back='<path d="M10 6l-6 6 6 6M4 12h16"/>';
 icons.expand='<path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M3 3l6 6m6 6 6 6M3 21l6-6m6-6 6-6"/>';
 icons.locate='<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>';
 const state={view:'tree',mode:'all',showTentative:false,selected:null,branch:null,collapsed:new Set(),camera:null,personQuery:'',life:'all',personStatus:'all',profileTab:'overview',compare:[],backups:[],mobileMenu:false};
-let record, data, people, graphLayout, toastTimer;
+let record, data, people, graphLayout, layoutSource, layoutKey, toastTimer;
 const name=id=>people.get(id)?.display_name||'Unknown person';
 const initials=p=>p?.display_name?.split(/\s+/).filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase()||'?';
 const badge=status=>`<span class="badge ${uncertain(status)?'tentative':status==='placeholder'?'placeholder':''}">${html(label(status))}</span>`;
@@ -77,9 +78,6 @@ async function persist(next,change){
   try{
     const result=await publish(record.revision,change);
     setRecord({...result,data:next});
-    beforeProfile=null;
-    if(state.view!=='tree')savedView=null;
-    else if(inspector)jumpTarget=state.selected;
     render();
     toast('Published to GitHub. Other visitors will see the update shortly.');
   }finally{
@@ -129,8 +127,17 @@ function graphSubset(){
 }
 function edgeMarkup(edges,positions){
   const {paths,rings,dots}=connectionGeometry(edges,positions);
+  const subject=inspector?state.selected:state.mode==='family'?state.branch:null;
+  const parents=new Set(edges.filter(r=>parentEdge(r)&&r.target_id===subject&&!uncertain(r.status)).map(r=>r.source_id));
+  function active({relationship:r,ids}){
+    if(!subject)return false;
+    if(ids.includes(subject))return true;
+    return parentEdge(r)&&!uncertain(r.status)&&ids.some(id=>parents.has(id))&&parents.has(r.source_id);
+  }
+  // Draw selected paths last so unrelated crossings cannot interrupt them.
+  paths.sort((a,b)=>Number(active(a))-Number(active(b)));
   const markup=paths.map(({d,relationship:r,ids,branch})=>{
-    const classes=['edge',branch==null?'':'rail-'+branch,r.type,uncertain(r.status)?'uncertain':'',state.mode==='shared'?'highlight':'',(inspector||state.mode==='family')&&ids.includes(inspector?state.selected:state.branch)?'active':''].join(' ');
+    const classes=['edge',branch==null?'':'rail-'+branch,r.type,uncertain(r.status)?'uncertain':'',state.mode==='shared'?'highlight':'',active({relationship:r,ids})?'active':''].join(' ');
     const path=`<path d="${d}" class="${classes}" data-members="${html(JSON.stringify(ids))}"><title>${html(label(r.type))} · ${html(label(r.status))}</title></path>`;
     const [,x,y]=d.match(/^M([\d.]+) ([\d.]+)/)||[];
     const halo=parentEdge(r)?`<path d="${d}" class="rail-clearance"/>`:'';
@@ -143,8 +150,8 @@ function edgeMarkup(edges,positions){
 }
 const treeModes=[['shared','Shared ancestry'],['all','Full tree'],['family','Immediate family'],['ancestors','Ancestors'],['descendants','Descendants']];
 function selectMode(mode){
+  rememberView();
   inspector=false;
-  beforeProfile=null;
   state.mode=mode;
   state.branch=state.selected;
   state.collapsed.clear();
@@ -160,7 +167,7 @@ function canvasMenu(){
     ${btn('fullscreen',icon('expand')+(expanded?'Exit full screen':'Full screen'))}
     <label class="switch-label"><input id="tentative" type="checkbox" ${state.showTentative?'checked':''}><span class="switch"></span> Include research</label>
     <details><summary>Help &amp; legend</summary>
-      <p>Drag or scroll in any direction. Pinch or use + and − to zoom. Press / to search, arrows to move and Home to return to the couple.</p>
+      <p>Drag or scroll in any direction. Pinch or use + and − to zoom. Back retraces your visits. Press / to search, arrows to move and Home to return to the couple.</p>
       <p>Follow one colour from parents to children. Dots mark junctions and gaps show where lines cross. Select a person to see how their relatives connect. A diamond marks marriage, dotted brackets show siblings and double lines show adoption. Dashed lines with ? indicate uncertain research. A star marks a shared ancestor.</p>
     </details>
     <h3>Explore</h3>
@@ -210,7 +217,13 @@ function parentCaption(id,edges){
 
 function graphView(){
   const {list,edges,result}=graphSubset();
-  graphLayout=layoutGraph(list,edges,data.focus_ids);
+  // Selecting a portrait or changing profile tabs does not change topology.
+  const key=JSON.stringify([list.map(p=>p.id),edges.map(r=>r.id)]);
+  if(layoutSource!==data||layoutKey!==key){
+    graphLayout=layoutGraph(list,edges,data.focus_ids);
+    layoutSource=data;
+    layoutKey=key;
+  }
   const shared=new Set(result.common.map(c=>c.id)), focus=new Set(data.focus_ids);
   const subject=inspector?state.selected:state.mode==='family'?state.branch:null;
   const roles=familyLabels(edges,subject);
@@ -244,12 +257,14 @@ function graphView(){
     </header>
     <div class="flags">
       ${isAdmin()?btn('logout','Admin · Sign out','','paper admin-flag'):''}
-      ${state.mode!=='all'?btn('focus-couple',html(branch)+icon('close',15),'title="Return to full tree"','paper'):''}
+      ${state.mode!=='all'?btn('full-tree',html(branch)+icon('close',15),'title="Return to full tree"','paper'):''}
       ${state.showTentative?btn('research-off','Research on'+icon('close',15),'','paper'):''}
       ${state.collapsed.size?btn('clear-collapse','Expand all'+icon('plus',15),'','paper'):''}
     </div>
     ${showMap?overviewMap():''}
+    <button type="button" data-action="nearest" class="paper nearby" hidden>${icon('locate',17)} Show nearest person</button>
     <div class="dock paper">
+      ${tool('previous','back','Previous view','<span>Back</span>')}
       ${tool('zoom-out','minus','Zoom out')}${tool('zoom-in','plus','Zoom in')}
       ${tool('focus-couple','locate','Back to MS & J','<span><em>Back to </em>MS &amp; J</span>')}
       ${tool('fit','fit','Fit tree','<span>Fit tree</span>')}
@@ -272,12 +287,14 @@ function profileHandle(person){
   if(!inspector)return '';
   const title=profileFolded?'Expand profile':'Collapse profile';
   return `<div class="sheet-bar">
+    <strong class="panel-name">${html(person.display_name)}</strong>
     <button type="button" data-action="fold-profile" aria-label="${title}" aria-expanded="${!profileFolded}">
       <span class="sheet-grip"></span>
       <span class="sheet-name">${html(person.display_name)}</span>
       <span class="sheet-command">${profileFolded?'Profile':'Collapse'}</span>
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6l6 6 6-6" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>
     </button>
+    ${tool('locate-person','locate','Centre on this person')}
     ${btn('dismiss-panel',icon('close',19),'aria-label="Close profile"','icon-button flat')}
   </div>`;
 }
@@ -294,6 +311,8 @@ function foldProfile(folded){
   button.setAttribute('aria-label',folded?'Expand profile':'Collapse profile');
   bar.querySelector('.sheet-command').textContent=folded?'Profile':'Collapse';
   if(folded)panel.scrollTop=0;
+  viewBox=box();
+  paint();
   button.focus({preventScroll:true});
 }
 
@@ -336,9 +355,18 @@ function bindProfileSwipe(){
 
 function profile(){const p=people.get(state.selected);if(!p)return '<aside class="profile-panel"><p>Select a family member.</p></aside>';
   const links=data.relationships.filter(r=>r.source_id===p.id||r.target_id===p.id), notes=data.notes.filter(n=>n.person_ids.includes(p.id)), events=data.events.filter(e=>e.person_ids.includes(p.id));
+  const linkedIds=new Set(links.flatMap(r=>[r.source_id,r.target_id]));
+  // Show derived siblings as navigation links, never editable records.
+  const siblings=[...familyLabels(visibleRelationships(data,false),p.id)]
+    .filter(([id,role])=>role==='Sibling'&&!linkedIds.has(id))
+    .map(([id])=>`<div class="connection-row">${avatar(people.get(id),'small-avatar')}<div><span class="muted tiny">Sibling · shared parent</span>${personLink(id)}</div></div>`);
+  const group=r=>parentEdge(r)?(r.target_id===p.id?0:3):r.type==='spouse'?1:2;
+  links.sort((a,b)=>group(a)-group(b));
   const connected=links.map(r=>{const other=r.source_id===p.id?r.target_id:r.source_id;const title=parentEdge(r)?`${r.type==='adoptive_parent'?'Adoptive ':''}${r.target_id===p.id?'Parent':'Child'}`:label(r.type);return `<div class="connection-row">${avatar(people.get(other),'small-avatar')}<div><span class="muted tiny">${html(title)}${uncertain(r.status)?' · '+html(label(r.status)):''}</span>${personLink(other)}</div>${btn('edit-relationship',icon('edit',15),`data-id="${html(r.id)}" aria-label="Edit ${html(title)} link"`,'icon-button flat')}</div>`;});
-  const overview=`<div class="profile-section"><h3>Personal details</h3><dl><dt>Life status</dt><dd>${html(label(p.life_status))}</dd><dt>Born</dt><dd>${html(formatDate(p.birth_date,p.birth_precision))}</dd>${p.death_date||p.life_status==='deceased'?`<dt>Died</dt><dd>${html(formatDate(p.death_date,p.death_precision))}</dd>`:''}${p.aliases?`<dt>Also known as</dt><dd>${html(p.aliases)}</dd>`:''}${p.maiden_name?`<dt>Maiden name</dt><dd>${html(p.maiden_name)}</dd>`:''}${p.occupation?`<dt>Occupation</dt><dd>${html(p.occupation)}</dd>`:''}${p.source?`<dt>Source</dt><dd>${html(p.source)}</dd>`:''}</dl>${p.notes?`<p class="bio">${html(p.notes)}</p>`:''}</div><div class="profile-section"><div class="section-heading"><h3>Family connections</h3><button class="text-link" data-action="profile-tab" data-tab="connections">${links.length} links ${icon('chevron',14)}</button></div>${connected.slice(0,4).join('')||'<p class="muted">No recorded links.</p>'}${links.length>4?btn('profile-tab','See all connections',`data-tab="connections"`,'text-link'):''}</div>`;
-  return `<aside class="profile-panel ${inspector&&profileFolded?'folded':''}">${profileHandle(p)}<div class="profile-top"><div class="profile-kicker">SELECTED PERSON ${inspector?btn('dismiss-panel',icon('close',20),'aria-label="Close profile"','icon-button flat'):''} ${btn('edit-person',icon('edit',16),`data-id="${html(p.id)}" aria-label="Edit person"`,'icon-button flat')}</div>${avatar(p,'profile-avatar')}<h2>${html(p.display_name)}</h2>${p.life_status!=='deceased'?btn('upload-photo',icon('camera',17)+(p.photo?' Update my photo':' Add my photo'),`data-id="${html(p.id)}"`,'button pale family-shortcut'):''}${inspector?btn('branch-selected',icon('tree',16)+' Immediate family','','button pale family-shortcut'):''}${badge(p.record_status)}${data.focus_ids.includes(p.id)?'<span class="focal-badge">Focal person</span>':''}</div><div class="profile-tabs" role="tablist">${[['overview','Overview'],['connections','Links'],['records','Records']].map(([id,t])=>`<button role="tab" aria-selected="${state.profileTab===id}" data-action="profile-tab" data-tab="${id}" class="${state.profileTab===id?'active':''}">${t}</button>`).join('')}</div><div class="profile-content">${state.profileTab==='overview'?overview:state.profileTab==='connections'?`<div class="profile-section"><div class="section-heading"><h3>Relationships</h3>${btn('new-relationship',icon('plus',15),'aria-label="Add relationship"','icon-button flat')}</div>${connected.join('')||'<p class="muted">No recorded links.</p>'}</div>`:`<div class="profile-section"><div class="section-heading"><h3>Life events</h3>${btn('new-event',icon('plus',15),'aria-label="Add event"','icon-button flat')}</div>${events.map(eventCard).join('')||'<p class="muted">No life events recorded.</p>'}</div><div class="profile-section"><div class="section-heading"><h3>Notes & sources</h3>${btn('new-note',icon('plus',15),'aria-label="Add note"','icon-button flat')}</div>${notes.map(noteCard).join('')||'<p class="muted">No linked notes.</p>'}</div>`}</div>${branchActions(p.id)}<div class="profile-footer">${inspector?'':btn('branch-selected',icon('tree',16)+' View family branch','','button full')}${btn('compare-selected',icon('link',16)+' Compare relationship','','button full pale')}</div></aside>`;
+  connected.push(...siblings);
+  const overview=`<div class="profile-section"><h3>Personal details</h3><dl><dt>Life status</dt><dd>${html(label(p.life_status))}</dd><dt>Born</dt><dd>${html(formatDate(p.birth_date,p.birth_precision))}</dd>${p.death_date||p.life_status==='deceased'?`<dt>Died</dt><dd>${html(formatDate(p.death_date,p.death_precision))}</dd>`:''}${p.aliases?`<dt>Also known as</dt><dd>${html(p.aliases)}</dd>`:''}${p.maiden_name?`<dt>Maiden name</dt><dd>${html(p.maiden_name)}</dd>`:''}${p.occupation?`<dt>Occupation</dt><dd>${html(p.occupation)}</dd>`:''}${p.source?`<dt>Source</dt><dd>${html(p.source)}</dd>`:''}</dl>${p.notes?`<p class="bio">${html(p.notes)}</p>`:''}</div><div class="profile-section"><div class="section-heading"><h3>Family connections</h3><button class="text-link" data-action="profile-tab" data-tab="connections">${connected.length} links ${icon('chevron',14)}</button></div>${connected.slice(0,4).join('')||'<p class="muted">No recorded links.</p>'}${connected.length>4?btn('profile-tab','See all connections',`data-tab="connections"`,'text-link'):''}</div>`;
+  return `<aside class="profile-panel ${inspector&&profileFolded?'folded':''}">${profileHandle(p)}<div class="profile-top"><div class="profile-kicker">${inspector?'':'SELECTED PERSON'} ${btn('edit-person',icon('edit',16),`data-id="${html(p.id)}" aria-label="Edit person"`,'icon-button flat')}</div>${avatar(p,'profile-avatar')}${inspector?'':`<h2>${html(p.display_name)}</h2>`}${badge(p.record_status)}${data.focus_ids.includes(p.id)?'<span class="focal-badge">Focal person</span>':''}
+    <div class="person-actions">${inspector?btn('branch-selected',icon('tree',16)+' Immediate family','','button pale family-shortcut'):''}${p.life_status!=='deceased'?btn('upload-photo',icon('camera',17)+(p.photo?' Update my photo':' Add my photo'),`data-id="${html(p.id)}"`,'button pale family-shortcut'):''}</div></div><div class="profile-tabs" role="tablist">${[['overview','Overview'],['connections','Links'],['records','Records']].map(([id,t])=>`<button role="tab" aria-selected="${state.profileTab===id}" data-action="profile-tab" data-tab="${id}" class="${state.profileTab===id?'active':''}">${t}</button>`).join('')}</div><div class="profile-content">${state.profileTab==='overview'?overview:state.profileTab==='connections'?`<div class="profile-section"><div class="section-heading"><h3>Relationships</h3>${btn('new-relationship',icon('plus',15),'aria-label="Add relationship"','icon-button flat')}</div>${connected.join('')||'<p class="muted">No recorded links.</p>'}</div>`:`<div class="profile-section"><div class="section-heading"><h3>Life events</h3>${btn('new-event',icon('plus',15),'aria-label="Add event"','icon-button flat')}</div>${events.map(eventCard).join('')||'<p class="muted">No life events recorded.</p>'}</div><div class="profile-section"><div class="section-heading"><h3>Notes & sources</h3>${btn('new-note',icon('plus',15),'aria-label="Add note"','icon-button flat')}</div>${notes.map(noteCard).join('')||'<p class="muted">No linked notes.</p>'}</div>`}</div>${branchActions(p.id)}<div class="profile-footer">${inspector?'':btn('branch-selected',icon('tree',16)+' View family branch','','button full')}${btn('compare-selected',icon('link',16)+' Compare relationship','','button full pale')}</div></aside>`;
 }
 function peoplePage(){return heading('Family members','Browse, search and maintain individual records.',btn('new-person',icon('plus')+' Add person','','button primary'))+`<div class="directory-layout"><section class="surface directory"><div class="directory-controls"><div class="search-box">${icon('search')}<input id="person-query" placeholder="Search names or aliases" value="${html(state.personQuery)}" aria-label="Search people"></div><label>Life status <select id="life-filter">${options(['all','living','deceased','unknown'],state.life)}</select></label><label>Record status <select id="status-filter">${options(['all',...statuses],state.personStatus)}</select></label></div><div id="directory-results">${directoryResults()}</div></section>${profile()}</div>`;}
 function directoryResults(){const list=searchPeople(data,state.personQuery).filter(p=>(state.life==='all'||p.life_status===state.life)&&(state.personStatus==='all'||p.record_status===state.personStatus)).sort((a,b)=>a.display_name.localeCompare(b.display_name));return `<div class="directory-count">${list.length} family records</div><div class="directory-table"><div class="table-head"><span>Name</span><span>Life status</span><span>Record status</span><span></span></div>${list.map(p=>`<div class="table-row ${p.id===state.selected?'row-selected':''}"><button data-action="person" data-id="${html(p.id)}" class="table-person">${avatar(p)}<span><strong>${html(p.display_name)}</strong><small>${html(p.aliases||years(p))}</small></span></button><span>${html(label(p.life_status))}</span><span>${badge(p.record_status)}</span>${btn('edit-person',icon('edit',16),`data-id="${html(p.id)}" aria-label="Edit ${html(p.display_name)}"`,'icon-button flat')}</div>`).join('')||'<div class="empty-state">No matching family members.</div>'}</div>`;}
@@ -364,44 +392,86 @@ function storagePage(){
     ${state.backups.map(n=>`<div class="backup-row"><span>${n==='current'?'Last browser-only archive':html(n.slice(0,10)+' · '+n.slice(11,19).replaceAll('-',':')+' UTC')}</span>${btn('legacy','Download',`data-name="${html(n)}"`,'button small')}</div>`).join('')||'<p>No earlier copies on this device.</p>'}
   </section></div>`;
 }
-let savedView, beforeProfile, showMap=false, hintSeen=false, fitted=false, frame, recoverTimer;
+let savedView, showMap=false, hintSeen=false, fitted=false, frame, viewBox;
+const trail=[];
 try{hintSeen=!!localStorage.getItem('tree-explored');}catch{}
-function render(){
+
+// Store the graph context with its camera. Directory navigation and Back
+// should restore the same branch even if a comparison changed elsewhere.
+function snapshot(){
+  const {mode,selected,branch,collapsed,camera,showTentative,profileTab,compare}=state;
+  return {
+    tree:{mode,selected,branch,collapsed:new Set(collapsed),camera:{...camera},showTentative,profileTab,compare:[...compare]},
+    inspector,profileFolded,bounds:box(),positions:graphLayout.positions,
+    scroll:$('.canvas .profile-panel')?.scrollTop||0
+  };
+}
+function rememberView(){
+  const visit=state.view==='tree'?snapshot():savedView;
+  if(!visit)return;
+  trail.push(visit);
+  if(trail.length>30)trail.shift();
+  const button=$('.dock [data-action=previous]');
+  if(button)button.disabled=false;
+}
+function restore(visit){
+  Object.assign(state,visit.tree);
+  if(!people.has(state.selected))state.selected=defaultPair()[0];
+  if(!people.has(state.branch))state.branch=state.selected;
+  if(state.compare.some(id=>!people.has(id)))state.compare=defaultPair();
+  inspector=visit.inspector;
+  profileFolded=visit.profileFolded;
+  focusCentered=fitted=false;
+  render({visit});
+}
+function render({visit,target,locate=false,anchor}={}){
   if(!data)return;
   const previous=$('#graph-stage')?.style.transform;
-  const glide=jumpTarget;
+  const oldPositions=visit?.positions||graphLayout?.positions;
+  const scroll=visit?.scroll??(target?0:$('.canvas .profile-panel')?.scrollTop);
   resizeObserver?.disconnect();
-  clearTimeout(recoverTimer);
   cancelAnimationFrame(frame);
   const tree=state.view==='tree'&&data.people.length;
   document.body.classList.toggle('exploring',!!tree);
   const views={tree:peoplePage,people:peoplePage,compare:comparePage,stories:storiesPage,research:researchPage,storage:storagePage};
   $('#app').innerHTML=tree?graphView():shell(views[state.view]());
-  if(tree){
-    initGraph();
-    if(previous&&glide&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      const stage=$('#graph-stage');
-      stage.animate([{transform:previous},{transform:stage.style.transform}],{duration:220,easing:'ease-out'});
+  if(!tree)return;
+  const panel=$('.canvas .profile-panel');
+  if(panel&&scroll)panel.scrollTop=scroll;
+  const b=box();
+  if(state.camera&&oldPositions){
+    const bounds=visit?.bounds||b;
+    if(oldPositions!==graphLayout.positions){
+      const centre={x:CARD_W/2,y:PORTRAIT};
+      state.camera=reanchor(state.camera,bounds,oldPositions,graphLayout.positions,anchor||(inspector?state.selected:null),centre);
     }
+    if(visit)state.camera=resize(state.camera,bounds,b);
+  }
+  initGraph(target,locate);
+  $('.dock [data-action=previous]').disabled=!trail.length;
+  const stage=$('#graph-stage');
+  if(previous&&target&&previous!==stage.style.transform&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    stage.animate([{transform:previous},{transform:stage.style.transform}],{duration:190,easing:'ease-out'});
   }
 }
-function go(view,reset=false){
+function go(view,reset=false,comparison){
   if(view!=='tree'&&state.view==='tree'){
-    savedView={camera:beforeProfile?.camera||state.camera,selected:state.selected,focusCentered,fitted};
+    savedView=snapshot();
     if(expanded)setExpanded(false);
   }
   inspector=false;
-  beforeProfile=null;
+  if(comparison)state.compare=comparison;
   state.view=view;
   state.mobileMenu=false;
   if(view==='tree'){
-    if(savedView&&!reset){
-      state.camera=savedView.camera;
-      state.selected=savedView.selected;
-      focusCentered=savedView.focusCentered;
-      fitted=savedView.fitted;
-    }else state.camera=null;
+    const visit=savedView;
     savedView=null;
+    if(visit&&!reset){
+      restore(visit);
+      window.scrollTo(0,0);
+      return;
+    }
+    if(reset)state.camera=null;
   }
   if(view==='storage')loadBackups();
   render();
@@ -412,58 +482,69 @@ function needsResearch(id){
   const p=people.get(id);
   return uncertain(p?.record_status)||p?.record_status==='placeholder'&&!visibleRelationships(data,false).some(r=>[r.source_id,r.target_id].includes(id));
 }
-function choosePerson(id){
+function choosePerson(id,locate=false){
   if(state.view==='tree'){
-    if(!graphLayout.positions.has(id)){
-      if(!state.showTentative&&needsResearch(id)){
-        if(!confirm('This person is part of unconfirmed research. Show research links?'))return;
-        state.showTentative=true;
-      }
+    const hidden=!graphLayout.positions.has(id);
+    const research=hidden&&!state.showTentative&&needsResearch(id);
+    if(research&&!confirm('This person is part of unconfirmed research. Show research links?'))return;
+    if(!inspector||id!==state.selected||locate)rememberView();
+    if(hidden){
+      if(research)state.showTentative=true;
       state.mode='all';
       state.collapsed.clear();
-      beforeProfile=null;
-    }else if(!inspector)beforeProfile={camera:{...state.camera},focusCentered,fitted};
+    }
+    if(!inspector||locate||!mobileProfile.matches)profileFolded=false;
     inspector=true;
-    profileFolded=false;
-    jumpTarget=id;
+    moved();
   }
   state.selected=id;
   state.profileTab='overview';
   if(state.view!=='tree'&&state.view!=='people')go('people');
-  else render();
-  const focusControl=mobileProfile.matches?'.sheet-bar button':'.canvas .profile-kicker [data-action="dismiss-panel"]';
+  else render({target:id,locate});
+  const focusControl=mobileProfile.matches?'.sheet-bar button':'.canvas .sheet-bar [data-action="dismiss-panel"]';
   $(focusControl)?.focus({preventScroll:true});
 }
 function dismiss(){
   inspector=false;
-  if(beforeProfile&&!mobileProfile.matches){
-    state.camera=beforeProfile.camera;
-    focusCentered=beforeProfile.focusCentered;
-    fitted=beforeProfile.fitted;
-  }
-  beforeProfile=null;
   render();
-  if(mobileProfile.matches){
-    $('#graph-viewport').focus({preventScroll:true});
-    return;
+  $('#graph-viewport').focus({preventScroll:true});
+}
+function fullTree(){
+  rememberView();
+  state.mode='all';
+  state.collapsed.clear();
+  focusCentered=fitted=false;
+  render({anchor:inspector?state.selected:state.branch});
+}
+function toggleResearch(enabled){
+  if(state.view==='tree')rememberView();
+  state.showTentative=enabled;
+  if(!enabled){
+    if(needsResearch(state.selected)){
+      inspector=false;
+      state.selected=defaultPair()[0];
+    }
+    if(needsResearch(state.branch)||state.mode==='shared'&&state.compare.some(needsResearch)){
+      state.mode='all';
+      state.branch=state.selected;
+    }
   }
-  const node=$('.portrait[data-id="'+CSS.escape(state.selected)+'"]');
-  const r=node?.getBoundingClientRect();
-  (r&&r.left>0&&r.right<innerWidth&&r.top>60&&r.bottom<innerHeight-60?node:$('#graph-viewport')).focus({preventScroll:true});
+  focusCentered=fitted=false;
+  render();
 }
 function showFocus(mode='all'){
+  rememberView();
   state.compare=defaultPair();state.mode=mode;state.collapsed.clear();state.selected=state.compare[0];state.profileTab='overview';go('tree',true);
 }
 function showBranch(){
-  if(!state.showTentative&&needsResearch(state.selected)){
-    if(!confirm('Show unconfirmed research for this branch?'))return;
-    state.showTentative=true;
-  }
+  const research=!state.showTentative&&needsResearch(state.selected);
+  if(research&&!confirm('Show unconfirmed research for this branch?'))return;
+  rememberView();
+  if(research)state.showTentative=true;
   state.branch=state.selected;state.mode='family';state.collapsed.clear();go('tree',true);
 }
 let expanded = false;
 let inspector = false;
-let jumpTarget;
 let focusCentered=false;
 let resizeObserver;
 
@@ -545,7 +626,7 @@ function overviewMap() {
 
 function box(){
   const v=$('#graph-viewport'),panel=$('.canvas .profile-panel');
-  const top=Math.max($('.floating').getBoundingClientRect().bottom,$('.flags').getBoundingClientRect().bottom)+6;
+  const top=Math.max($('.floating').getBoundingClientRect().bottom,$('.flags').getBoundingClientRect().bottom)+12;
   const bottom=$('.dock').getBoundingClientRect().top-10;
   const rect=panel?.getBoundingClientRect(),sheet=rect&&rect.width>v.clientWidth*.75;
   return {x:10,y:top,w:Math.max(60,(rect&&!sheet?rect.left:v.clientWidth)-20),h:Math.max(60,(sheet?rect.top-8:bottom)-top)};
@@ -573,38 +654,47 @@ function fitGraph(){
 function moved(){
   $('#graph-stage').getAnimations().forEach(a=>a.cancel());
   focusCentered=fitted=false;
-  beforeProfile=null;
   if(!hintSeen){
     hintSeen=true;
     $('.hint')?.remove();
     try{localStorage.setItem('tree-explored','1');}catch{}
   }
 }
-function recover(){
-  if(!$('.canvas'))return;
-  const b=box(),c=state.camera;
-  let nearest,dist=Infinity;
-  for(const [id,p] of graphLayout.positions){
-    const x=c.x+(p.x+CARD_W/2)*c.scale-b.x,y=c.y+(p.y+PORTRAIT)*c.scale-b.y;
-    if(x>=0&&x<=b.w&&y>=0&&y<=b.h)return;
-    const d=Math.hypot(x-b.w/2,y-b.h/2);
-    if(d<dist){dist=d;nearest=id;}
+function revealPerson(id,locate=false){
+  const p=graphLayout.positions.get(id);
+  if(!p)return applyCamera();
+  if(state.camera.scale<.47)return centerPerson(id);
+  const b=box();
+  if(locate){
+    state.camera=centered(b,{x:p.x+CARD_W/2,y:p.y+CARD_H/2},state.camera.scale);
   }
-  if(nearest){
-    const p=graphLayout.positions.get(nearest);
-    state.camera=centered(b,{x:p.x+CARD_W/2,y:p.y+PORTRAIT},c.scale);
-    applyCamera(true);
-  }
+  state.camera=reveal(state.camera,b,{...p,w:CARD_W,h:CARD_H},PORTRAIT);
+  applyCamera();
 }
 function paint(){
   const stage=$('#graph-stage');
   if(!stage)return;
-  const b=box(),c=state.camera=constrain(state.camera,b,graphLayout);
+  const b=box(),c=state.camera;
   stage.style.transform=`translate(${c.x}px,${c.y}px) scale(${c.scale})`;
   stage.classList.toggle('overview',c.scale<.47);
   stage.classList.toggle('compact',c.scale>=.47&&c.scale<.76);
   stage.classList.toggle('tiny',c.scale<.27);
 
+  // Empty space can be intentional. Offer a way back without moving the tree.
+  const nearby=$('[data-action=nearest]');
+  let nearest,dist=Infinity,visible=false;
+  for(const [id,p] of graphLayout.positions){
+    const x=c.x+p.x*c.scale-b.x,y=c.y+p.y*c.scale-b.y;
+    if(x<b.w&&x+CARD_W*c.scale>0&&y<b.h&&y+CARD_H*c.scale>0){visible=true;break;}
+    const d=Math.hypot(x+CARD_W*c.scale/2-b.w/2,y+PORTRAIT*c.scale-b.h/2);
+    if(d<dist){dist=d;nearest=id;}
+  }
+  nearby.hidden=visible||!nearest;
+  if(!nearby.hidden){
+    nearby.dataset.id=nearest;
+    nearby.style.left=b.x+b.w/2+'px';
+    nearby.style.top=b.y+b.h/2+'px';
+  }
   const map=$('.overview-map');
   if(map){
     for(const [key,value] of Object.entries({x:(b.x-c.x)/c.scale,y:(b.y-c.y)/c.scale,width:b.w/c.scale,height:b.h/c.scale}))$('#map-window').setAttribute(key,value);
@@ -619,9 +709,10 @@ function pan(){
   moved();
   $('#graph-stage').classList.remove('glide');
   cancelAnimationFrame(frame);
-  frame=requestAnimationFrame(paint);
-  clearTimeout(recoverTimer);
-  if(!$('.field.dragging'))recoverTimer=setTimeout(recover,240);
+  frame=requestAnimationFrame(()=>{
+    state.camera=constrain(state.camera,box(),graphLayout);
+    paint();
+  });
 }
 function zoom(factor,x,y){
   const b=box(),c=state.camera;
@@ -629,9 +720,9 @@ function zoom(factor,x,y){
   state.camera=anchored(c,x??b.x+b.w/2,y??b.y+b.h/2,scale);
   pan();
 }
-function initGraph(){
+function initGraph(target,locate){
   const v=$('#graph-viewport');
-  if(jumpTarget)centerPerson(jumpTarget);
+  if(target&&state.camera)revealPerson(target,locate);
   else if(state.camera)applyCamera();
   else if(state.mode==='all')centerFocus();
   else if(state.mode==='family'){
@@ -645,18 +736,16 @@ function initGraph(){
     }
   }
   else fitGraph();
-  jumpTarget=null;
   if(inspector)bindProfileSwipe();
-  let prev=box();
+  viewBox=box();
   resizeObserver=new ResizeObserver(()=>{
     if(!v.isConnected)return;
-    const next=box();
+    const prev=viewBox,next=box();
     if(['x','y','w','h'].every(k=>prev[k]===next[k]))return;
-    beforeProfile=null;
     if(focusCentered)centerFocus();
     else if(fitted)fitGraph();
     else {state.camera=resize(state.camera,prev,next);applyCamera();}
-    prev=next;
+    viewBox=next;
   });
   resizeObserver.observe(v);
   const map=$('.overview-map');
@@ -670,9 +759,9 @@ function initGraph(){
     map.onpointermove=e=>{if(map.hasPointerCapture(e.pointerId))moveMap(e);};
   }
   v.onfocusin=e=>{
-    if(!e.target.matches('.portrait:focus-visible'))return;
+    if(pointers.size||!e.target.matches('.portrait:focus-visible'))return;
     const r=e.target.getBoundingClientRect(),b=box();
-    if(r.left<b.x||r.right>b.x+b.w||r.top<b.y||r.bottom>b.y+b.h||state.camera.scale<.67)centerPerson(e.target.dataset.id);
+    if(r.left<b.x||r.right>b.x+b.w||r.top<b.y||r.bottom>b.y+b.h||state.camera.scale<.47){moved();revealPerson(e.target.dataset.id);}
     for(const line of v.querySelectorAll('.edge'))line.classList.toggle('lit',JSON.parse(line.dataset.members).includes(e.target.dataset.id));
   };
   v.onfocusout=()=>v.querySelectorAll('.lit').forEach(el=>el.classList.remove('lit'));
@@ -693,7 +782,6 @@ function initGraph(){
   }
   v.onpointerdown = event => {
     if (event.button !== 0) return;
-    clearTimeout(recoverTimer);
     const target = event.target.closest('button') || v;
     target.setPointerCapture(event.pointerId);
     if (!pointers.size) dragging = false;
@@ -719,7 +807,7 @@ function initGraph(){
   };
   v.onpointerup = v.onpointercancel = v.onlostpointercapture = event => {
     if(!pointers.delete(event.pointerId))return;
-    if (!pointers.size) {v.classList.remove('dragging');if(dragging)recover();}
+    if (!pointers.size) v.classList.remove('dragging');
   };
   v.addEventListener('click', event => {
     if(dragging&&event.detail){event.stopPropagation();return;}
@@ -749,7 +837,7 @@ function initGraph(){
       pan();
     } else if (['+','=','-','0'].includes(event.key)) {
       event.preventDefault();
-      if (event.key==='0') {moved();fitGraph();}
+      if (event.key==='0') {rememberView();moved();fitGraph();}
       else zoom(event.key==='-' ? .8 : 1.25);
     }
   };
@@ -879,24 +967,41 @@ document.addEventListener('click',event=>{const b=event.target.closest('[data-ac
     case 'close-search':hideSearch();break;
     case 'menu':menu($('#tree-menu').hidden);break;
     case 'map':showMap=!showMap;render();break;
-    case 'research-off':state.showTentative=false;showFocus();break;
+    case 'research-off':toggleResearch(false);break;
+    case 'previous':if(trail.length)restore(trail.pop());break;
+    case 'full-tree':fullTree();break;
+    case 'nearest':rememberView();moved();revealPerson(b.dataset.id,true);break;
+    case 'locate-person':rememberView();moved();revealPerson(state.selected,true);break;
     case 'navigate':go(b.dataset.view);break;
     case'mobile-menu':state.mobileMenu=!state.mobileMenu;render();break;
     case'person':choosePerson(b.dataset.id);break;
-    case'search-select':if(state.view==='tree')choosePerson(b.dataset.id);else{state.selected=b.dataset.id;go('people');}break;
+    case'search-select':if(state.view==='tree')choosePerson(b.dataset.id,true);else{state.selected=b.dataset.id;go('people');}break;
     case'focus-couple':showFocus();break;
     case'focus-ancestry':showFocus('shared');break;
     case'branch-selected':showBranch();break;
-    case'compare-selected':state.compare=[state.selected,data.focus_ids.find(id=>id!==state.selected)||data.people.find(p=>p.id!==state.selected)?.id||state.selected];go('compare');break;
-    case'profile-tab':state.profileTab=b.dataset.tab;render();
+    case'compare-selected':{
+      const other=data.focus_ids.find(id=>id!==state.selected)||data.people.find(p=>p.id!==state.selected)?.id||state.selected;
+      go('compare',false,[state.selected,other]);
+      break;
+    }
+    case'profile-tab':state.profileTab=b.dataset.tab;
+      if(inspector)$('.canvas .profile-panel').scrollTop=0;
+      render();
       document.querySelector('[role="tab"][aria-selected="true"]')?.focus({preventScroll:true});break;
     case'mode':selectMode(b.dataset.mode);break;
-    case'collapse':beforeProfile=null;jumpTarget=b.dataset.id;if(state.collapsed.has(b.dataset.id))state.collapsed.delete(b.dataset.id);else state.collapsed.add(b.dataset.id);state.camera=null;render();break;
-    case'clear-collapse':state.collapsed.clear();beforeProfile=null;if(inspector)jumpTarget=state.selected;state.camera=null;render();break;
+    case'collapse':{
+      rememberView();
+      const id=b.dataset.id;
+      if(state.collapsed.has(id))state.collapsed.delete(id);
+      else state.collapsed.add(id);
+      render({anchor:id});
+      break;
+    }
+    case'clear-collapse':rememberView();state.collapsed.clear();render();break;
     case'zoom-in':zoom(1.25);break;
     case'zoom-out':zoom(.8);break;
-    case'fit':moved();fitGraph();break;
-    case'show-comparison':state.mode='shared';state.collapsed.clear();state.selected=state.compare[0];go('tree',true);break;
+    case'fit':rememberView();moved();fitGraph();break;
+    case'show-comparison':rememberView();state.mode='shared';state.collapsed.clear();state.selected=state.compare[0];go('tree',true);break;
     case'close-dialog':$('#record-dialog').close();break;
     case'delete-record':deleteRecord();break;
     case'export':download(data,`ismail-rajab-archive-${new Date().toISOString().slice(0,10)}.json`);toast('Complete archive exported.');break;
@@ -904,8 +1009,8 @@ document.addEventListener('click',event=>{const b=event.target.closest('[data-ac
     }
 });
 document.addEventListener('input',event=>{const t=event.target;if(t.id==='global-search')searchDropdown(t.value);if(t.id==='person-query'){state.personQuery=t.value;$('#directory-results').innerHTML=directoryResults();}});
-document.addEventListener('change',event=>{const t=event.target;if(t.matches('.mobile-mode'))return selectMode(t.value);switch(t.id){case'tentative':state.showTentative=t.checked;beforeProfile=null;if(state.view==='tree'&&!t.checked&&needsResearch(state.selected))return showFocus();if(inspector)jumpTarget=state.selected;state.camera=null;render();break;
-    case'branch':state.branch=t.value;state.selected=t.value;state.collapsed.clear();state.camera=null;render();break;
+document.addEventListener('change',event=>{const t=event.target;if(t.matches('.mobile-mode'))return selectMode(t.value);switch(t.id){case'tentative':toggleResearch(t.checked);break;
+    case'branch':rememberView();state.branch=t.value;state.selected=t.value;state.collapsed.clear();render({target:t.value,locate:true});break;
     case'life-filter':state.life=t.value;$('#directory-results').innerHTML=directoryResults();break;
     case'status-filter':state.personStatus=t.value;$('#directory-results').innerHTML=directoryResults();break;
     case'compare-a':state.compare[0]=t.value;render();break;

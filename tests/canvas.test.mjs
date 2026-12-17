@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {fit,centered,anchored,resize,constrain,scrollDelta} from '../src/camera.mjs';
+import {fit,centered,anchored,resize,constrain,scrollDelta,reveal,reanchor} from '../src/camera.mjs';
 import {layoutGraph,connectionGeometry,collapseBranches,CARD_W,CARD_H,PORTRAIT} from '../src/layout.mjs';
 import {visibleRelationships,uncertain} from '../src/model.mjs';
 const data=JSON.parse(await readFile(new URL('../site-data/family-tree.json',import.meta.url)));
@@ -39,7 +39,7 @@ for(const research of [false,true]){
   const people=data.people.filter(p=>research||!uncertain(p.record_status)&&(p.record_status!=='placeholder'||linked.has(p.id)));
   const graph=layoutGraph(people,edges,data.focus_ids);
   test(`fit respects toolbar bounds and limits overscroll, research ${research}`,()=>{
-    assert.equal(graph.positions.size,research?89:83);
+    assert.equal(graph.positions.size,people.length);
     for(const box of [phone,desktop]){
       const camera=fit(box,graph);
       assert.ok(camera.x>=box.x-.001&&camera.y>=box.y-.001);
@@ -73,3 +73,61 @@ for(const research of [false,true]){
     }
   });
 }
+
+test('opening a profile preserves the scale and position of a visible person',()=>{
+  const card={x:300,y:260,w:CARD_W,h:CARD_H};
+  for(const scale of [.6,1,1.75]){
+    const c={scale,x:65-card.x*scale,y:110-card.y*scale};
+    assert.deepEqual(reveal(c,{...phone,h:340},card,PORTRAIT),c);
+    assert.deepEqual(reveal(c,{...desktop,w:900},card,PORTRAIT),c);
+  }
+});
+
+test('a profile covering a person only moves the obscured axis the minimum distance',()=>{
+  const c={scale:1.2,x:0,y:0};
+  const card={x:100,y:200,w:CARD_W,h:CARD_H};
+  const sheet={...phone,h:300},side={...desktop,w:800};
+  const up=reveal(c,sheet,card,PORTRAIT);
+  close(up.y+(card.y+CARD_H)*up.scale,sheet.y+sheet.h);
+  close(up.x,c.x);
+  close(up.scale,c.scale);
+  const left=reveal(c,side,{...card,x:670},PORTRAIT);
+  close(left.x+(670+CARD_W)*left.scale,side.x+side.w);
+  close(left.y,c.y);
+  close(left.scale,c.scale);
+  const small=reveal(c,{...sheet,h:80},card,PORTRAIT);
+  close(small.y+(card.y+PORTRAIT)*small.scale,sheet.y+40);
+});
+
+test('reflow preserves the visible branch or falls back to a surviving neighbour',()=>{
+  const before=new Map([['a',{x:80,y:100}],['b',{x:180,y:400}],['c',{x:2200,y:900}]]);
+  const after=new Map([['a',{x:470,y:270}],['b',{x:810,y:620}],['c',{x:2800,y:1200}]]);
+  const camera={x:0,y:0,scale:1.2};
+  const check=(preferred,id)=>{
+    const result=reanchor(camera,phone,before,after,preferred);
+    assert.equal(result.scale,camera.scale);
+    assert.deepEqual(screen(result,after.get(id)),screen(camera,before.get(id)));
+  };
+  check('a','a');
+  check('c','b');
+  after.delete('a');
+  check('a','b');
+  assert.deepEqual(reanchor(camera,phone,before,new Map(),'a'),camera);
+});
+
+test('the actual family stays anchored while research is shown and hidden',()=>{
+  const edges=visibleRelationships(data,false);
+  const ids=new Set(edges.flatMap(r=>[r.source_id,r.target_id]));
+  const normal=layoutGraph(data.people.filter(p=>ids.has(p.id)),edges,data.focus_ids);
+  const research=layoutGraph(data.people,visibleRelationships(data,true),data.focus_ids);
+  for(const id of data.focus_ids){
+    const origin=normal.positions.get(id);
+    const camera=centered(phone,origin,1.4);
+    const shown=reanchor(camera,phone,normal.positions,research.positions,id);
+    const hidden=reanchor(shown,phone,research.positions,normal.positions,id);
+    close(screen(shown,research.positions.get(id)).x,screen(camera,origin).x);
+    close(screen(shown,research.positions.get(id)).y,screen(camera,origin).y);
+    close(hidden.x,camera.x);
+    close(hidden.y,camera.y);
+  }
+});
