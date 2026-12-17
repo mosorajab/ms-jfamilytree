@@ -1,5 +1,6 @@
+import {centered,fit,resize,anchored,constrain,scrollDelta} from './camera.mjs?v=canvas1';
 import {statuses,types,label,uncertain,indexing,parentEdge,visibleRelationships,kinship,relatives,searchPeople,formatDate,years,validate,redact,familyConnection,stepLabel} from './model.mjs';
-import {layoutGraph,connectionGeometry,CARD_W,CARD_H,Y_GAP} from './layout.mjs?v=generation-layout';
+import {layoutGraph,connectionGeometry,CARD_W,CARD_H,PORTRAIT,collapseBranches} from './layout.mjs?v=canvas1';
 import {archiveApi as api} from './storage.mjs?v=kader-name';
 const $=selector=>document.querySelector(selector);
 const html=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -21,9 +22,9 @@ const personOptions=(selected,empty=false)=>`${empty?'<option value="">Choose a 
 function toast(message,error=false){const el=$('#toast');el.textContent=message;el.className=error?'visible error':'visible';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='',5500);}
 function defaultPair(){const first=data.focus_ids[0]||data.people[0]?.id;return [first,data.focus_ids[1]||data.people.find(p=>p.id!==first)?.id||first];}
 function setRecord(next){record=next;data=record.data;people=indexing(data);if(!people.has(state.selected))state.selected=data.focus_ids[0]||data.people[0]?.id;const fallback=defaultPair();state.compare=fallback.map((id,i)=>people.has(state.compare[i])?state.compare[i]:id);if(!people.has(state.branch))state.branch=state.selected;}
-async function persist(next){const errors=validate(next);if(errors.length)throw new Error(errors.join('\n'));setRecord(await api('archive','PUT',{data:next,revision:record.revision}));state.camera=null;render();toast('Saved to the private archive.');}
+async function persist(next){const errors=validate(next);if(errors.length)throw new Error(errors.join('\n'));setRecord(await api('archive','PUT',{data:next,revision:record.revision}));beforeProfile=null;if(state.view!=='tree')savedView=null;else if(inspector)jumpTarget=state.selected;render();toast('Saved in this browser.');}
 const nav=[['tree','tree','Family tree'],['people','people','Family members'],['compare','link','Relationships'],['stories','book','Stories & events'],['research','research','Research queue'],['storage','database','Archive & backups']];
-function shell(content){const focus=data.focus_ids.map(id=>people.get(id)).filter(Boolean);return `<header class="topbar"><button type="button" class="mobile-toggle icon-button" data-action="mobile-menu" aria-label="Open navigation">${icon('menu',23)}</button><a class="brand" href="#tree" data-action="navigate" data-view="tree"><span class="brand-icon">${icon('tree',25)}</span><span><strong>MS &amp; J</strong><small>FAMILY ARCHIVE</small></span></a><div class="global-search"><div class="search-box">${icon('search')}<input id="global-search" autocomplete="off" placeholder="Find a family member…" aria-label="Find a family member"><kbd>⌘ K</kbd></div><div id="search-results" class="search-results" hidden></div></div><div class="topbar-right"><span class="private-label">${icon('lock',15)} Family archive</span>${btn('new-person',icon('plus',18)+'<span>Add person</span>','aria-label="Add person"','button primary top-add')}</div></header><div class="workspace"><aside class="sidebar ${state.mobileMenu?'mobile-open':''}"><div class="side-label">EXPLORE</div><nav aria-label="Archive">${nav.map(([view,i,title])=>`<button class="nav-item ${state.view===view?'active':''}" data-action="navigate" data-view="${view}" ${state.view===view?'aria-current="page"':''}>${icon(i,19)}<span>${title}</span>${view==='research'?`<small>${data.open_questions.filter(q=>q.status==='open').length}</small>`:''}</button>`).join('')}</nav><div class="side-separator"></div><div class="side-label">FOCAL COUPLE</div><div class="focus-card"><div class="focus-avatars">${focus.map(p=>avatar(p,'focus-avatar')).join('')}</div>${focus.map(p=>personLink(p.id)).join('<span class="couple-amp">&</span>')}${btn('focus-ancestry','View shared ancestry '+icon('arrow',15),'','focus-link')}</div><div class="sidebar-bottom"><div class="local-indicator"><span></span> Stored in this browser</div><div class="archive-count">${data.people.length} records · ${data.relationships.length} links</div></div></aside><main id="main">${content}</main></div>`;}
+function shell(content){const focus=data.focus_ids.map(id=>people.get(id)).filter(Boolean);return `<header class="topbar"><button type="button" class="mobile-toggle icon-button" data-action="mobile-menu" aria-label="Open navigation">${icon('menu',23)}</button><a class="brand" href="#tree" data-action="navigate" data-view="tree"><span class="brand-icon">${icon('tree',25)}</span><span><strong>MS &amp; J</strong><small>FAMILY ARCHIVE</small></span></a><div class="global-search"><div class="search-box">${icon('search')}<input id="global-search" autocomplete="off" placeholder="Find a family member…" aria-label="Find a family member"><kbd>⌘ K</kbd></div><div id="search-results" class="search-results" hidden></div></div><div class="topbar-right"><span class="private-label">Public archive</span>${btn('new-person',icon('plus',18)+'<span>Add person</span>','aria-label="Add person"','button primary top-add')}</div></header><div class="workspace"><aside class="sidebar ${state.mobileMenu?'mobile-open':''}"><div class="side-label">EXPLORE</div><nav aria-label="Archive">${nav.map(([view,i,title])=>`<button class="nav-item ${state.view===view?'active':''}" data-action="navigate" data-view="${view}" ${state.view===view?'aria-current="page"':''}>${icon(i,19)}<span>${title}</span>${view==='research'?`<small>${data.open_questions.filter(q=>q.status==='open').length}</small>`:''}</button>`).join('')}</nav><div class="side-separator"></div><div class="side-label">FOCAL COUPLE</div><div class="focus-card"><div class="focus-avatars">${focus.map(p=>avatar(p,'focus-avatar')).join('')}</div>${focus.map(p=>personLink(p.id)).join('<span class="couple-amp">&</span>')}${btn('focus-ancestry','View shared ancestry '+icon('arrow',15),'','focus-link')}</div><div class="sidebar-bottom"><div class="local-indicator"><span></span> Stored in this browser</div><div class="archive-count">${data.people.length} records · ${data.relationships.length} links</div></div></aside><main id="main">${content}</main></div>`;}
 function heading(title,subtitle,actions=''){return `<div class="page-heading"><div><h1>${title}</h1><p>${subtitle}</p></div><div class="heading-actions">${actions}</div></div>`;}
 function relationText(result){return html(result.label.replace(/^3rd cousins/,'Third cousins').replace(/^2nd cousins/,'Second cousins').replace(/^1st cousins/,'First cousins'));}
 function graphSubset(){
@@ -33,48 +34,108 @@ function graphSubset(){
   else if(state.mode==='all'){const linked=new Set(edges.flatMap(r=>[r.source_id,r.target_id]));ids=new Set(data.people.filter(p=>state.showTentative||!uncertain(p.record_status)&&(p.record_status!=='placeholder'||linked.has(p.id))).map(p=>p.id));}
   else if(state.mode==='family'){ids=new Set([state.branch]);for(const r of edges)if([r.source_id,r.target_id].includes(state.branch)){ids.add(r.source_id);ids.add(r.target_id);}const parents=edges.filter(r=>parentEdge(r)&&r.target_id===state.branch).map(r=>r.source_id);for(const r of edges)if(parentEdge(r)&&parents.includes(r.source_id))ids.add(r.target_id);}
   else ids=relatives(data,state.branch,state.mode==='ancestors'?'up':'down',state.showTentative);
-  for(const collapsed of state.collapsed){const descendants=relatives(data,collapsed,'down',state.showTentative);descendants.delete(collapsed);for(const id of descendants)ids.delete(id);}
+  ids=collapseBranches(ids,edges,state.collapsed);
   edges=edges.filter(r=>ids.has(r.source_id)&&ids.has(r.target_id));
   return {list:data.people.filter(p=>ids.has(p.id)),edges,result};
 }
 function edgeMarkup(edges,positions){
   const {paths,rings,dots}=connectionGeometry(edges,positions);
-  const markup=paths.map(({d,relationship:r})=>{
-    const style=r.type==='adoptive_parent'?'adoptive':parentEdge(r)?'':r.type;
-    const highlight=parentEdge(r)&&state.mode==='shared'?'highlight':'';
-    return `<path d="${d}" class="edge ${style} ${uncertain(r.status)?'uncertain':''} ${highlight}"><title>${html(label(r.type))} · ${html(label(r.status))}</title></path>`;
+  const markup=paths.map(({d,relationship:r,ids})=>{
+    const classes=['edge',r.type,uncertain(r.status)?'uncertain':'',state.mode==='shared'?'highlight':'',inspector&&ids.includes(state.selected)?'active':''].join(' ');
+    const path=`<path d="${d}" class="${classes}" data-members="${html(JSON.stringify(ids))}"><title>${html(label(r.type))} · ${html(label(r.status))}</title></path>`;
+    const [,x,y]=d.match(/^M([\d.]+) ([\d.]+)/)||[];
+    return path+(r.type==='adoptive_parent'?`<path d="${d}" class="split"/>`:'')+
+      (uncertain(r.status)?`<text class="question-mark" x="${+x+6}" y="${+y-6}">?</text>`:'');
   });
-  for(const {x,y} of rings) markup.push(`<circle cx="${x-3}" cy="${y}" r="5" class="union-ring"/><circle cx="${x+3}" cy="${y}" r="5" class="union-ring"/>`);
-  for(const {x,y} of dots) markup.push(`<circle cx="${x}" cy="${y}" r="3" class="union-dot"/>`);
+  for(const {x,y} of rings)markup.push(`<path d="M${x} ${y-5}l5 5-5 5-5-5Z" fill="#926632"/>`);
+  for(const {x,y} of dots)markup.push(`<circle cx="${x}" cy="${y}" r="3" fill="#769486"/>`);
   return markup.join('');
 }
-const treeModes = [['shared','Shared ancestry'],['all','Full tree'],['family','Immediate family'],['ancestors','Ancestors'],['descendants','Descendants']];
-function selectMode(mode) {
+const treeModes=[['shared','Shared ancestry'],['all','Full tree'],['family','Immediate family'],['ancestors','Ancestors'],['descendants','Descendants']];
+function selectMode(mode){
   inspector=false;
+  beforeProfile=null;
   state.mode=mode;
   state.branch=state.selected;
   state.collapsed.clear();
   state.camera=null;
   render();
 }
+const tool=(action,symbol,title,text='')=>btn(action,icon(symbol,19)+text,`aria-label="${title}" title="${title}"`,'tool');
+function canvasMenu(){
+  return `<nav id="tree-menu" class="paper" aria-label="Archive" hidden>
+    <h3>Tree options</h3>
+    ${btn('focus-ancestry',icon('tree')+'Shared ancestry')}
+    ${btn('map',icon('locate')+(showMap?'Hide':'Show')+' minimap')}
+    ${btn('fullscreen',icon('expand')+(expanded?'Exit full screen':'Full screen'))}
+    <label class="switch-label"><input id="tentative" type="checkbox" ${state.showTentative?'checked':''}><span class="switch"></span> Include research</label>
+    <details><summary>Help &amp; legend</summary>
+      <p>Drag or scroll in any direction. Pinch or use + and − to zoom. Press / to search, arrows to move and Home to return to the couple.</p>
+      <p>Solid lines connect parents and children. A diamond marks marriage, dotted brackets show siblings and double lines show adoption. Dashed lines with ? indicate uncertain research. A star marks a shared ancestor.</p>
+    </details>
+    <h3>Explore</h3>
+    ${nav.slice(1).map(([view,i,title])=>btn('navigate',icon(i)+title,`data-view="${view}"`)).join('')}
+    <h3>Edit</h3>
+    ${btn('new-person',icon('plus')+'Add person')}${btn('new-relationship',icon('link')+'Add relationship')}
+    <p>Public archive · Edits stay in this browser.</p></nav>`;
+}
 function graphView(){
-  const subset=graphSubset(), {list,edges,result}=subset;
+  const {list,edges,result}=graphSubset();
   graphLayout=layoutGraph(list,edges,data.focus_ids);
   const shared=new Set(result.common.map(c=>c.id)), focus=new Set(data.focus_ids);
-  const children=new Set(edges.filter(parentEdge).map(r=>r.source_id));
-  const graphNodes=list.map(p=>{const pos=graphLayout.positions.get(p.id);return `<div class="graph-node ${p.id===state.selected?'selected':''} ${focus.has(p.id)?'focal':''} ${shared.has(p.id)&&state.mode==='shared'?'ancestor':''} ${uncertain(p.record_status)?'candidate':''}" style="left:${pos.x}px;top:${pos.y}px;width:${CARD_W}px;height:${CARD_H}px"><button type="button" class="node-main" data-action="person" data-id="${html(p.id)}" aria-label="View ${html(p.display_name)}">${avatar(p)}<span class="node-info"><strong>${html(p.display_name)}</strong><small>${shared.has(p.id)&&state.mode==='shared'?'Shared ancestor':focus.has(p.id)?'Focal person':uncertain(p.record_status)?html(label(p.record_status)):html(years(p))}</small></span></button>${(state.mode!=='shared'&&(children.has(p.id)||state.collapsed.has(p.id)))?btn('collapse',state.collapsed.has(p.id)?icon('plus',14):icon('minus',14),`data-id="${html(p.id)}" aria-label="${state.collapsed.has(p.id)?'Expand':'Collapse'} descendants of ${html(p.display_name)}" aria-expanded="${!state.collapsed.has(p.id)}"`,'collapse-node'):''}</div>`;}).join('');
-  return `<div class="tree-layout ${inspector?'inspecting':''}"><section class="graph-section"><div class="graph-toolbar">
-    ${btn('fullscreen',icon(expanded?'close':'expand',17)+(expanded?' Exit full screen':' Full screen'),'aria-pressed="'+expanded+'"','button primary expand-button')}
-    <select class="mobile-mode" aria-label="Tree view">${treeModes.map(([mode,title])=>`<option value="${mode}" ${state.mode===mode?'selected':''}>${title}</option>`).join('')}</select>
-    <div class="segmented" aria-label="Tree view">${treeModes.map(([m,t])=>btn('mode',html(t),`data-mode="${m}" aria-pressed="${state.mode===m}"`,`segment ${state.mode===m?'current':''}`)).join('')}</div><label class="switch-label"><input id="tentative" type="checkbox" ${state.showTentative?'checked':''}><span class="switch"></span><span>Research links</span></label></div>${['family','ancestors','descendants'].includes(state.mode)?`<div class="branch-select"><label>Explore branch <select id="branch">${personOptions(state.branch)}</select></label>${btn('clear-collapse','Expand all','','button small')}</div>`:''}<div class="graph-meta"><span><span class="live-dot"></span> ${list.length} people <span class="separator-dot">·</span> ${state.mode==='shared'?'Shared ancestral paths':'Family graph'}</span>${state.mode==='shared'?`<button class="graph-relation" data-action="navigate" data-view="compare">${icon('link',15)} ${relationText(result)} ${icon('chevron',15)}</button>`:btn('clear-collapse','Expand all','','quiet-button')}</div><div id="graph-viewport" class="graph-viewport" tabindex="0" aria-label="Interactive family graph. Drag to pan, use plus and minus keys to zoom."><div id="graph-stage" class="graph-stage" style="width:${graphLayout.width}px;height:${graphLayout.height}px"><svg class="edges" width="${graphLayout.width}" height="${graphLayout.height}" aria-label="Family relationship connectors">${edgeMarkup(edges,graphLayout.positions)}</svg>${graphNodes}</div>${overviewMap()}${list.length?'':'<div class="empty-graph">No people in this view.</div>'}<div class="zoom-tools">
-    ${btn('locate',icon('locate',19)+'<span>Find selected</span>','aria-label="Centre selected person" title="Centre selected person"','icon-button locate-button')}
-    ${btn('zoom-in',icon('plus',20),'aria-label="Zoom in"','icon-button')}${btn('zoom-out',icon('minus',20),'aria-label="Zoom out"','icon-button')}${btn('fit',icon('fit',19)+'<span>Fit</span>','aria-label="Fit tree to view" title="Fit entire tree"','icon-button')}<span id="zoom-value">100%</span></div><div class="graph-help">Drag to pan · Scroll or pinch to zoom</div></div><div class="legend"><span><i class="legend-line"></i> Biological</span><span><i class="legend-line spouse"></i> Marriage</span><span><i class="legend-line sibling"></i> Siblings</span><span><i class="legend-line adoptive"></i> Adoptive</span><span><i class="legend-line uncertain"></i> Unconfirmed</span><span><i class="legend-square"></i> Shared ancestor</span></div></section>${profile()}</div>`;
+  const nodes=list.map(p=>{
+    const pos=graphLayout.positions.get(p.id);
+    const ancestor=shared.has(p.id)&&state.mode==='shared';
+    const status=uncertain(p.record_status)?'?':ancestor?'★':state.collapsed.has(p.id)?'+':'';
+    return `<button type="button" class="portrait ${inspector&&p.id===state.selected?'chosen':''} ${focus.has(p.id)?'origin':''} ${ancestor?'common':''}"
+      style="left:${pos.x}px;top:${pos.y}px" data-action="person" data-id="${html(p.id)}"
+      title="${html(p.display_name)}" aria-label="View ${html(p.display_name)} · ${html(label(p.record_status))}${ancestor?' · Shared ancestor':''}">
+      ${avatar(p)}${status?`<b>${status}</b>`:''}<span class="caption">${html(p.display_name)}</span></button>`;
+  }).join('');
+  const mode=treeModes.find(([id])=>id===state.mode)[1];
+  const branch=state.mode==='shared'?mode+' · '+result.label:mode+' · '+name(state.branch);
+  return `<main class="canvas" style="--card:${CARD_W}px;--height:${CARD_H}px;--radius:${PORTRAIT}px">
+    <div class="field" id="graph-viewport" tabindex="0" role="region" aria-label="Family tree. Use arrow keys to move, plus and minus to zoom, Home to return to MS and J.">
+      <div class="graph-stage" id="graph-stage" style="width:${graphLayout.width}px;height:${graphLayout.height}px">
+        <svg class="edges" width="${graphLayout.width}" height="${graphLayout.height}" aria-hidden="true">${edgeMarkup(edges,graphLayout.positions)}</svg>${nodes}
+      </div>
+    </div>
+    <header class="floating">
+      <h1 class="paper">${icon('tree',21)} MS &amp; J Family Archive</h1>
+      <div class="global-search">
+        <div class="search-box paper">${icon('search',19)}<input id="global-search" autocomplete="off" placeholder="Find a family member…" aria-label="Find a family member"><kbd>/</kbd>${tool('close-search','close','Close search')}</div>
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <div class="corner">${tool('open-search','search','Search family')}${btn('menu',icon('menu',20)+'<span>Menu</span>','aria-label="Menu" aria-expanded="false" aria-controls="tree-menu"','tool paper')}</div>
+      ${canvasMenu()}
+    </header>
+    <div class="flags">
+      ${state.mode!=='all'?btn('focus-couple',html(branch)+icon('close',15),'title="Return to full tree"','paper'):''}
+      ${state.showTentative?btn('research-off','Research on'+icon('close',15),'','paper'):''}
+      ${state.collapsed.size?btn('clear-collapse','Expand all'+icon('plus',15),'','paper'):''}
+    </div>
+    ${showMap?overviewMap():''}
+    <div class="dock paper">
+      ${tool('zoom-out','minus','Zoom out')}${tool('zoom-in','plus','Zoom in')}
+      ${tool('focus-couple','locate','Back to MS & J','<span><em>Back to </em>MS &amp; J</span>')}
+      ${tool('fit','fit','Fit tree','<span>Fit tree</span>')}
+    </div>
+    ${tool('fullscreen',expanded?'close':'expand',expanded?'Exit full screen':'Full screen')}
+    ${!hintSeen&&!inspector?'<div class="hint paper"><span>Drag or scroll to explore</span><small>Drag to move · Pinch to zoom</small></div>':''}
+    ${inspector?profile():''}
+  </main>`;
+}
+function branchActions(id){
+  if(state.view!=='tree')return '';
+  const canCollapse=state.mode!=='shared'&&visibleRelationships(data,state.showTentative).some(r=>parentEdge(r)&&r.source_id===id);
+  return `<div class="branch-actions">${btn('mode','Ancestors','data-mode="ancestors"')}${btn('mode','Descendants','data-mode="descendants"')}
+    ${canCollapse?btn('collapse',state.collapsed.has(id)?'Expand descendants':'Collapse descendants',`data-id="${html(id)}"`):''}</div>`;
 }
 function profile(){const p=people.get(state.selected);if(!p)return '<aside class="profile-panel"><p>Select a family member.</p></aside>';
   const links=data.relationships.filter(r=>r.source_id===p.id||r.target_id===p.id), notes=data.notes.filter(n=>n.person_ids.includes(p.id)), events=data.events.filter(e=>e.person_ids.includes(p.id));
   const connected=links.map(r=>{const other=r.source_id===p.id?r.target_id:r.source_id;const title=parentEdge(r)?`${r.type==='adoptive_parent'?'Adoptive ':''}${r.target_id===p.id?'Parent':'Child'}`:label(r.type);return `<div class="connection-row">${avatar(people.get(other),'small-avatar')}<div><span class="muted tiny">${html(title)}${uncertain(r.status)?' · '+html(label(r.status)):''}</span>${personLink(other)}</div>${btn('edit-relationship',icon('edit',15),`data-id="${html(r.id)}" aria-label="Edit ${html(title)} link"`,'icon-button flat')}</div>`;});
   const overview=`<div class="profile-section"><h3>Personal details</h3><dl><dt>Life status</dt><dd>${html(label(p.life_status))}</dd><dt>Born</dt><dd>${html(formatDate(p.birth_date,p.birth_precision))}</dd>${p.death_date||p.life_status==='deceased'?`<dt>Died</dt><dd>${html(formatDate(p.death_date,p.death_precision))}</dd>`:''}${p.aliases?`<dt>Also known as</dt><dd>${html(p.aliases)}</dd>`:''}${p.maiden_name?`<dt>Maiden name</dt><dd>${html(p.maiden_name)}</dd>`:''}${p.occupation?`<dt>Occupation</dt><dd>${html(p.occupation)}</dd>`:''}${p.source?`<dt>Source</dt><dd>${html(p.source)}</dd>`:''}</dl>${p.notes?`<p class="bio">${html(p.notes)}</p>`:''}</div><div class="profile-section"><div class="section-heading"><h3>Family connections</h3><button class="text-link" data-action="profile-tab" data-tab="connections">${links.length} links ${icon('chevron',14)}</button></div>${connected.slice(0,4).join('')||'<p class="muted">No recorded links.</p>'}${links.length>4?btn('profile-tab','See all connections',`data-tab="connections"`,'text-link'):''}</div>`;
-  return `<aside class="profile-panel"><div class="profile-top"><div class="profile-kicker">SELECTED PERSON ${inspector?btn('dismiss-panel',icon('close',20),'aria-label="Close profile"','icon-button flat'):''} ${btn('edit-person',icon('edit',16),`data-id="${html(p.id)}" aria-label="Edit person"`,'icon-button flat')}</div>${avatar(p,'profile-avatar')}<h2>${html(p.display_name)}</h2>${badge(p.record_status)}${data.focus_ids.includes(p.id)?'<span class="focal-badge">Focal person</span>':''}</div><div class="profile-tabs" role="tablist">${[['overview','Overview'],['connections','Links'],['records','Records']].map(([id,t])=>`<button role="tab" aria-selected="${state.profileTab===id}" data-action="profile-tab" data-tab="${id}" class="${state.profileTab===id?'active':''}">${t}</button>`).join('')}</div><div class="profile-content">${state.profileTab==='overview'?overview:state.profileTab==='connections'?`<div class="profile-section"><div class="section-heading"><h3>Relationships</h3>${btn('new-relationship',icon('plus',15),'aria-label="Add relationship"','icon-button flat')}</div>${connected.join('')||'<p class="muted">No recorded links.</p>'}</div>`:`<div class="profile-section"><div class="section-heading"><h3>Life events</h3>${btn('new-event',icon('plus',15),'aria-label="Add event"','icon-button flat')}</div>${events.map(eventCard).join('')||'<p class="muted">No life events recorded.</p>'}</div><div class="profile-section"><div class="section-heading"><h3>Notes & sources</h3>${btn('new-note',icon('plus',15),'aria-label="Add note"','icon-button flat')}</div>${notes.map(noteCard).join('')||'<p class="muted">No linked notes.</p>'}</div>`}</div><div class="profile-footer">${btn('branch-selected',icon('tree',16)+' View family branch','','button full')}${btn('compare-selected',icon('link',16)+' Compare relationship','','button full pale')}</div></aside>`;
+  return `<aside class="profile-panel"><div class="profile-top"><div class="profile-kicker">SELECTED PERSON ${inspector?btn('dismiss-panel',icon('close',20),'aria-label="Close profile"','icon-button flat'):''} ${btn('edit-person',icon('edit',16),`data-id="${html(p.id)}" aria-label="Edit person"`,'icon-button flat')}</div>${avatar(p,'profile-avatar')}<h2>${html(p.display_name)}</h2>${badge(p.record_status)}${data.focus_ids.includes(p.id)?'<span class="focal-badge">Focal person</span>':''}</div><div class="profile-tabs" role="tablist">${[['overview','Overview'],['connections','Links'],['records','Records']].map(([id,t])=>`<button role="tab" aria-selected="${state.profileTab===id}" data-action="profile-tab" data-tab="${id}" class="${state.profileTab===id?'active':''}">${t}</button>`).join('')}</div><div class="profile-content">${state.profileTab==='overview'?overview:state.profileTab==='connections'?`<div class="profile-section"><div class="section-heading"><h3>Relationships</h3>${btn('new-relationship',icon('plus',15),'aria-label="Add relationship"','icon-button flat')}</div>${connected.join('')||'<p class="muted">No recorded links.</p>'}</div>`:`<div class="profile-section"><div class="section-heading"><h3>Life events</h3>${btn('new-event',icon('plus',15),'aria-label="Add event"','icon-button flat')}</div>${events.map(eventCard).join('')||'<p class="muted">No life events recorded.</p>'}</div><div class="profile-section"><div class="section-heading"><h3>Notes & sources</h3>${btn('new-note',icon('plus',15),'aria-label="Add note"','icon-button flat')}</div>${notes.map(noteCard).join('')||'<p class="muted">No linked notes.</p>'}</div>`}</div>${branchActions(p.id)}<div class="profile-footer">${btn('branch-selected',icon('tree',16)+' View family branch','','button full')}${btn('compare-selected',icon('link',16)+' Compare relationship','','button full pale')}</div></aside>`;
 }
 function peoplePage(){return heading('Family members','Browse, search and maintain individual records.',btn('new-person',icon('plus')+' Add person','','button primary'))+`<div class="directory-layout"><section class="surface directory"><div class="directory-controls"><div class="search-box">${icon('search')}<input id="person-query" placeholder="Search names or aliases" value="${html(state.personQuery)}" aria-label="Search people"></div><label>Life status <select id="life-filter">${options(['all','living','deceased','unknown'],state.life)}</select></label><label>Record status <select id="status-filter">${options(['all',...statuses],state.personStatus)}</select></label></div><div id="directory-results">${directoryResults()}</div></section>${profile()}</div>`;}
 function directoryResults(){const list=searchPeople(data,state.personQuery).filter(p=>(state.life==='all'||p.life_status===state.life)&&(state.personStatus==='all'||p.record_status===state.personStatus)).sort((a,b)=>a.display_name.localeCompare(b.display_name));return `<div class="directory-count">${list.length} family records</div><div class="directory-table"><div class="table-head"><span>Name</span><span>Life status</span><span>Record status</span><span></span></div>${list.map(p=>`<div class="table-row ${p.id===state.selected?'row-selected':''}"><button data-action="person" data-id="${html(p.id)}" class="table-person">${avatar(p)}<span><strong>${html(p.display_name)}</strong><small>${html(p.aliases||years(p))}</small></span></button><span>${html(label(p.life_status))}</span><span>${badge(p.record_status)}</span>${btn('edit-person',icon('edit',16),`data-id="${html(p.id)}" aria-label="Edit ${html(p.display_name)}"`,'icon-button flat')}</div>`).join('')||'<div class="empty-state">No matching family members.</div>'}</div>`;}
@@ -85,24 +146,97 @@ function storiesPage(){return heading('Stories & events','Preserve the memories,
 function researchPage(){const candidates=data.people.filter(p=>uncertain(p.record_status)||p.record_status==='placeholder'), links=data.relationships.filter(r=>uncertain(r.status));return heading('Research queue','Track unresolved questions and the evidence behind provisional relationships.',btn('new-question',icon('plus')+' Add question','','button primary'))+`<section class="surface research-section"><div class="section-heading"><h2>Open questions</h2><span class="muted">${data.open_questions.filter(q=>q.status==='open').length} open</span></div>${data.open_questions.map(q=>`<div class="question"><div><div class="record-top"><h3>${html(q.topic)}</h3><span class="badge ${q.status==='open'?'tentative':''}">${html(label(q.status))}</span></div><p>${html(q.detail)}</p></div>${btn('edit-question',icon('edit',16),`data-id="${html(q.id)}" aria-label="Edit question"`,'icon-button flat')}</div>`).join('')}</section><div class="story-grid research-lists"><section class="surface story-section"><h2>Incomplete and archival identities</h2>${candidates.map(p=>`<div class="candidate-row">${avatar(p)}<div>${personLink(p.id)}${badge(p.record_status)}${p.notes?`<p>${html(p.notes)}</p>`:''}</div></div>`).join('')}</section><section class="surface story-section"><h2>Unconfirmed links</h2>${links.map(r=>`<article class="record-card"><div class="record-top">${badge(r.status)}${btn('edit-relationship',icon('edit',15),`data-id="${html(r.id)}" aria-label="Edit unconfirmed relationship"`,'icon-button flat')}</div><div>${personLink(r.source_id)} <span class="muted">${html(label(r.type))} →</span> ${personLink(r.target_id)}</div>${r.notes?`<p>${html(r.notes)}</p>`:''}</article>`).join('')}</section></div>`;}
 function storagePage(){return heading('Archive & backups','The published family records load automatically. Manage local edits, backups and JSON exports.')+`<div class="storage-grid"><section class="surface storage-section"><div class="storage-icon">${icon('database',25)}</div><h2>Archive data</h2><p>The complete archive includes people, links, events, notes, research questions and photographs. Export local changes to preserve them outside this browser.</p><div class="storage-stats"><div><strong>${data.people.length}</strong><span>People</span></div><div><strong>${data.relationships.length}</strong><span>Relationships</span></div><div><strong>${data.notes.length}</strong><span>Notes</span></div></div>${btn('export',icon('download')+' Export complete archive','','button primary full')}${btn('redacted-export',icon('download')+' Export redacted graph','','button full')}<p class="tiny muted">Redacted export replaces identities, removes dates, notes and photos, and retains relationship structure.</p></section><section class="surface storage-section"><div class="storage-icon">${icon('upload',25)}</div><h2>Import archive</h2><p>Restore from a full JSON export, including the original canonical seed. The current archive is backed up before replacement.</p><label class="file-label">${icon('upload')} Choose JSON file<input type="file" id="import-file" accept="application/json,.json"></label><p class="tiny muted">Data is validated for stable IDs, references, duplicates and biological ancestry cycles before saving.</p></section><section class="surface storage-section backup-section"><div class="section-heading"><div><h2>Automatic backups</h2><p>Every successful edit keeps the previous archive version in this browser.</p></div>${btn('refresh-backups',icon('clock')+' Refresh','','button')}</div>${state.backups.length?state.backups.map(n=>`<div class="backup-row"><div>${icon('clock')} <span>${html(n.slice(0,10))} · ${html(n.slice(11,19).replaceAll('-',':'))} UTC</span></div>${btn('restore', 'Restore',`data-name="${html(n)}"`,'button small')}</div>`).join(''):'<div class="empty-state">Backups will appear after the first saved change.</div>'}</section></div>`;}
 function welcomePage(){return heading('Your family archive','Explore the Ismail–Rajab family and its shared heritage.')+`<section class="surface welcome-panel"><div class="welcome-icon">${icon('tree',36)}</div><h2>Open your family archive</h2><p>Restore an archive export or reload the published family records. Imported edits stay in this browser.</p><label class="file-label welcome-import">${icon('upload',20)} Import family archive<input type="file" id="import-file" accept="application/json,.json"></label>${btn('navigate','Start with an empty archive',`data-view="people"`,'button')}<p class="welcome-tip">The published family archive is available to all visitors. Local edits and backups are saved in each browser.</p></section>`;}
-function render(){if(!data)return;resizeObserver?.disconnect();if(!data.people.length&&state.view==='tree'){$('#app').innerHTML=shell(welcomePage());return;}const views={tree:()=>heading('Family tree','Explore generations, connections and the branches that bring the family together.',btn('focus-couple',icon('tree',17)+' Focal couple','','button')+btn('new-relationship',icon('plus',17)+' Add relationship','','button primary'))+graphView(),people:peoplePage,compare:comparePage,stories:storiesPage,research:researchPage,storage:storagePage};$('#app').innerHTML=shell(views[state.view]());if(state.view==='tree')initGraph();}
-function go(view){if(view!=='tree'&&expanded)setExpanded(false);inspector=false;state.view=view;state.mobileMenu=false;state.camera=null;if(view==='storage')loadBackups();render();window.scrollTo(0,0);}
+let savedView, beforeProfile, showMap=false, hintSeen=false, fitted=false, frame, recoverTimer;
+try{hintSeen=!!localStorage.getItem('tree-explored');}catch{}
+function render(){
+  if(!data)return;
+  const previous=$('#graph-stage')?.style.transform;
+  const glide=jumpTarget;
+  resizeObserver?.disconnect();
+  clearTimeout(recoverTimer);
+  cancelAnimationFrame(frame);
+  const tree=state.view==='tree'&&data.people.length;
+  document.body.classList.toggle('exploring',!!tree);
+  const views={tree:welcomePage,people:peoplePage,compare:comparePage,stories:storiesPage,research:researchPage,storage:storagePage};
+  $('#app').innerHTML=tree?graphView():shell(views[state.view]());
+  if(tree){
+    initGraph();
+    if(previous&&glide&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const stage=$('#graph-stage');
+      stage.animate([{transform:previous},{transform:stage.style.transform}],{duration:220,easing:'ease-out'});
+    }
+  }
+}
+function go(view,reset=false){
+  if(view!=='tree'&&state.view==='tree'){
+    savedView={camera:beforeProfile?.camera||state.camera,selected:state.selected,focusCentered,fitted};
+    if(expanded)setExpanded(false);
+  }
+  inspector=false;
+  beforeProfile=null;
+  state.view=view;
+  state.mobileMenu=false;
+  if(view==='tree'){
+    if(savedView&&!reset){
+      state.camera=savedView.camera;
+      state.selected=savedView.selected;
+      focusCentered=savedView.focusCentered;
+      fitted=savedView.fitted;
+    }else state.camera=null;
+    savedView=null;
+  }
+  if(view==='storage')loadBackups();
+  render();
+  window.scrollTo(0,0);
+}
 async function loadBackups(){try{state.backups=await api('backups');if(state.view==='storage')render();}catch(e){toast(e.message,true);}}
+function needsResearch(id){
+  const p=people.get(id);
+  return uncertain(p?.record_status)||p?.record_status==='placeholder'&&!visibleRelationships(data,false).some(r=>[r.source_id,r.target_id].includes(id));
+}
 function choosePerson(id){
   if(state.view==='tree'){
-    focusCentered=false;
-    const card = graphLayout.positions.get(id);
-    const view = $('#graph-viewport');
-    const camera = state.camera;
-    const x = card && camera.x+(card.x+CARD_W/2)*camera.scale;
-    const y = card && camera.y+(card.y+CARD_H/2)*camera.scale;
-    if(!card || camera.scale<.65 || x<0 || y<0 || x>view.clientWidth || y>view.clientHeight) locate(id);
-    inspector=expanded || matchMedia('(max-width:1030px)').matches;
-    state.mobileMenu=false;
+    if(!graphLayout.positions.has(id)){
+      if(!state.showTentative&&needsResearch(id)){
+        if(!confirm('This person is part of unconfirmed research. Show research links?'))return;
+        state.showTentative=true;
+      }
+      state.mode='all';
+      state.collapsed.clear();
+      beforeProfile=null;
+    }else if(!inspector)beforeProfile={camera:{...state.camera},focusCentered,fitted};
+    inspector=true;
+    jumpTarget=id;
   }
-  state.selected=id;state.profileTab='overview';if(state.view!=='tree'&&state.view!=='people')go('people');else render();}
-function showFocus(mode='all'){state.compare=defaultPair();state.mode=mode;state.collapsed.clear();state.selected=state.compare[0];state.profileTab='overview';go('tree');}
-function showBranch(){state.branch=state.selected;state.mode='family';state.collapsed.clear();go('tree');}
+  state.selected=id;
+  state.profileTab='overview';
+  if(state.view!=='tree'&&state.view!=='people')go('people');
+  else render();
+  $('.canvas [data-action="dismiss-panel"]')?.focus({preventScroll:true});
+}
+function dismiss(){
+  inspector=false;
+  if(beforeProfile){
+    state.camera=beforeProfile.camera;
+    focusCentered=beforeProfile.focusCentered;
+    fitted=beforeProfile.fitted;
+  }
+  beforeProfile=null;
+  render();
+  const node=$('.portrait[data-id="'+CSS.escape(state.selected)+'"]');
+  const r=node?.getBoundingClientRect();
+  (r&&r.left>0&&r.right<innerWidth&&r.top>60&&r.bottom<innerHeight-60?node:$('#graph-viewport')).focus({preventScroll:true});
+}
+function showFocus(mode='all'){
+  state.compare=defaultPair();state.mode=mode;state.collapsed.clear();state.selected=state.compare[0];state.profileTab='overview';go('tree',true);
+}
+function showBranch(){
+  if(!state.showTentative&&needsResearch(state.selected)){
+    if(!confirm('Show unconfirmed research for this branch?'))return;
+    state.showTentative=true;
+  }
+  state.branch=state.selected;state.mode='family';state.collapsed.clear();go('tree',true);
+}
 let expanded = false;
 let inspector = false;
 let jumpTarget;
@@ -111,8 +245,7 @@ let resizeObserver;
 
 function setExpanded(value) {
   expanded = value;
-  inspector = false;
-  document.body.classList.toggle('expanded', value);
+
   if (value) {
     document.documentElement.requestFullscreen?.().catch(() => {
       // The CSS workspace also fits the screen in embedded and mobile browsers.
@@ -129,50 +262,55 @@ document.addEventListener('fullscreenchange', () => {
   }
 });
 
-document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || $('#record-dialog').open || event.target.id==='global-search') return;
-  if (inspector) inspector = false;
-  else if (expanded) setExpanded(false);
-  else return;
-  render();
+function hideSearch(){
+  $('.floating')?.classList.remove('searching');
+  if($('#search-results'))$('#search-results').hidden=true;
+  if($('#global-search'))$('#global-search').value='';
+}
+function openSearch(){
+  $('.floating')?.classList.add('searching');
+  $('#global-search')?.focus();
+}
+function menu(open){
+  const panel=$('#tree-menu');
+  if(!panel)return;
+  panel.hidden=!open;
+  $('[data-action="menu"]').setAttribute('aria-expanded',open);
+  if(open)hideSearch();
+}
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('#tree-menu,[data-action="menu"]'))menu(false);
+  if(!e.target.closest('.global-search'))hideSearch();
 });
-
-function locate(id) {
-  if (!graphLayout.positions.has(id)) {
-    state.mode = 'all';
-    state.collapsed.clear();
-    if (uncertain(people.get(id)?.record_status) || people.get(id)?.record_status === 'placeholder') {
-      state.showTentative = true;
-    }
+document.addEventListener('keydown',e=>{
+  if($('#record-dialog').open)return;
+  if(e.key==='Escape'){
+    if($('.searching')||$('#search-results')?.hidden===false||e.target.id==='global-search'){
+      hideSearch();e.target.blur();$('#graph-viewport')?.focus();
+    }else if($('#tree-menu')?.hidden===false){menu(false);$('[data-action="menu"]').focus();}
+    else if(inspector)dismiss();
+    else if(expanded){setExpanded(false);render();}
+    return;
   }
-  jumpTarget = id;
-  state.selected = id;
-  state.profileTab = 'overview';
-  inspector = false;
-  state.mobileMenu = false;
-  render();
-}
-
-function centerPeople(ids,fitSelection=false) {
-  const points=ids.map(id=>graphLayout.positions.get(id)).filter(Boolean);
-  if (!points.length) return fitGraph();
-  const v=$('#graph-viewport');
-  const left=Math.min(...points.map(p=>p.x)),right=Math.max(...points.map(p=>p.x+CARD_W));
-  const top=Math.min(...points.map(p=>p.y)),bottom=Math.max(...points.map(p=>p.y+CARD_H));
-  const x=(left+right)/2,y=(top+bottom)/2;
-  const preferredScale=Math.max(1,state.camera?.scale||1);
-  const contextualScale=Math.max(.7,(v.clientHeight-70)/(3*(CARD_H+Y_GAP)));
-  const scale=fitSelection?Math.min(preferredScale,contextualScale,(v.clientWidth-28)/(right-left),(v.clientHeight-90)/(bottom-top)):preferredScale;
-  state.camera={
-    scale,
-    x:v.clientWidth/2-x*scale,
-    y:Math.min(v.clientHeight-110,Math.max(90,v.clientHeight/2+(y/graphLayout.height-.5)*v.clientHeight*.64))-y*scale
-  };
-  applyCamera();
-}
-function centerPerson(id){focusCentered=false;centerPeople([id]);}
-function centerFocus(){centerPeople(defaultPair(),true);focusCentered=true;}
-
+  if(e.target.closest('.global-search')&&['ArrowDown','ArrowUp','Enter'].includes(e.key)){
+    const items=[...document.querySelectorAll('#search-results:not([hidden]) button')];
+    if(!items.length)return;
+    e.preventDefault();
+    const i=items.indexOf(e.target);
+    if(e.key==='Enter')items[Math.max(i,0)].click();
+    else if(e.key==='ArrowUp'&&i===0)$('#global-search').focus();
+    else items[(i+(e.key==='ArrowDown'?1:items.length-1))%items.length].focus();
+    return;
+  }
+  if(e.target.closest('input,textarea,select,[contenteditable]'))return;
+  if($('.canvas')&&!e.target.closest('#tree-menu,.profile-panel,#graph-viewport')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','+','=','-','0'].includes(e.key)){
+    $('#graph-viewport').onkeydown(e);
+    return;
+  }
+  if(e.key==='/'||(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
+    e.preventDefault();menu(false);openSearch();
+  }
+});
 function overviewMap() {
   const {width, height, positions} = graphLayout;
   const cards = Array.from(positions, ([id, point]) =>
@@ -181,101 +319,137 @@ function overviewMap() {
   return `<svg class="overview-map" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-label="Tree overview. Drag to navigate.">${cards.join('')}<rect id="map-window" fill="#32614a23" stroke="#234c40" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
 }
 
-function fitGraph() {
-  focusCentered=false;
-  const v = $('#graph-viewport');
-  if (!v) return;
-  const scale = Math.min(1.15, (v.clientWidth-12)/graphLayout.width, (v.clientHeight-64)/graphLayout.height);
-  state.camera = {
-    scale,
-    x: (v.clientWidth - graphLayout.width * scale)/2,
-    y: (v.clientHeight - 52 - graphLayout.height * scale)/2
-  };
+function box(){
+  const v=$('#graph-viewport'),panel=$('.canvas .profile-panel');
+  const top=Math.max($('.floating').getBoundingClientRect().bottom,$('.flags').getBoundingClientRect().bottom)+6;
+  const bottom=$('.dock').getBoundingClientRect().top-10;
+  const rect=panel?.getBoundingClientRect(),sheet=rect&&rect.width>v.clientWidth*.75;
+  return {x:10,y:top,w:Math.max(60,(rect&&!sheet?rect.left:v.clientWidth)-20),h:Math.max(60,(sheet?rect.top-8:bottom)-top)};
+}
+function centerPeople(ids,pair=false){
+  const points=ids.map(id=>graphLayout.positions.get(id)).filter(Boolean);
+  if(!points.length)return fitGraph();
+  const left=Math.min(...points.map(p=>p.x)),right=Math.max(...points.map(p=>p.x+CARD_W));
+  const y=points[0].y+PORTRAIT;
+  const b=box();
+  const scale=pair?Math.min(1.12,b.w/(right-left),Math.max(.91,b.h/520)):Math.max(.7,Math.min(1.15,b.w/CARD_W,b.h/(2*(CARD_H-PORTRAIT))));
+  state.camera=centered(b,{x:(left+right)/2,y},scale);
+  focusCentered=pair;
+  fitted=false;
   applyCamera();
 }
-
-function applyCamera() {
-  const v = $('#graph-viewport');
-  const stage = $('#graph-stage');
-  const c = state.camera;
-  if (!stage || !c) return;
-  const w = v.clientWidth, h = v.clientHeight;
-  const margin = Math.min(100,w/3,h/3,graphLayout.width*c.scale/2,graphLayout.height*c.scale/2);
-  c.x = Math.min(w-margin, Math.max(margin-graphLayout.width*c.scale,c.x));
-  c.y = Math.min(h-margin, Math.max(margin-graphLayout.height*c.scale,c.y));
-  stage.style.transform = `translate(${c.x}px,${c.y}px) scale(${c.scale})`;
-  $('#zoom-value').textContent = Math.round(c.scale*100)+'%';
-  const map = $('.overview-map');
-  const fits = graphLayout.width*c.scale <= w && graphLayout.height*c.scale <= h;
-  map.style.display = fits ? 'none' : '';
-  const frame = $('#map-window');
-  for (const [key,value] of Object.entries({x:-c.x/c.scale,y:-c.y/c.scale,width:w/c.scale,height:h/c.scale})) {
-    frame.setAttribute(key,value);
-  }
-}
-
-function zoom(factor,x,y) {
+function centerFocus(){centerPeople(defaultPair(),true);}
+function centerPerson(id){centerPeople([id]);}
+function fitGraph(){
   focusCentered=false;
-  const v = $('#graph-viewport'), c = state.camera;
-  if (!v || !c) return;
-  const nx = x ?? v.clientWidth/2, ny = y ?? v.clientHeight/2;
-  const minimum = Math.min(.25,(v.clientWidth-12)/graphLayout.width,(v.clientHeight-64)/graphLayout.height);
-  const scale = Math.max(minimum,Math.min(2.5,c.scale*factor));
-  state.camera = {scale,x:nx-(nx-c.x)*scale/c.scale,y:ny-(ny-c.y)*scale/c.scale};
-  applyCamera();
+  fitted=true;
+  state.camera=fit(box(),graphLayout);
+  applyCamera(true);
 }
-
-function initGraph() {
-  const v = $('#graph-viewport');
-  if (!v || v.dataset.ready) return;
-  v.dataset.ready = 'yes';
-  if (jumpTarget) centerPerson(jumpTarget);
-  else if (state.mode==='all' && focusCentered && data.focus_ids.includes(state.selected)) centerFocus();
-  else if (state.camera) applyCamera();
-  else if (state.mode==='all') {
-    if(data.focus_ids.includes(state.selected)) centerFocus();
-    else centerPerson(state.selected);
+function moved(){
+  $('#graph-stage').getAnimations().forEach(a=>a.cancel());
+  focusCentered=fitted=false;
+  beforeProfile=null;
+  if(!hintSeen){
+    hintSeen=true;
+    $('.hint')?.remove();
+    try{localStorage.setItem('tree-explored','1');}catch{}
   }
+}
+function recover(){
+  if(!$('.canvas'))return;
+  const b=box(),c=state.camera;
+  let nearest,dist=Infinity;
+  for(const [id,p] of graphLayout.positions){
+    const x=c.x+(p.x+CARD_W/2)*c.scale-b.x,y=c.y+(p.y+PORTRAIT)*c.scale-b.y;
+    if(x>=0&&x<=b.w&&y>=0&&y<=b.h)return;
+    const d=Math.hypot(x-b.w/2,y-b.h/2);
+    if(d<dist){dist=d;nearest=id;}
+  }
+  if(nearest){
+    const p=graphLayout.positions.get(nearest);
+    state.camera=centered(b,{x:p.x+CARD_W/2,y:p.y+PORTRAIT},c.scale);
+    applyCamera(true);
+  }
+}
+function paint(){
+  const stage=$('#graph-stage');
+  if(!stage)return;
+  const b=box(),c=state.camera=constrain(state.camera,b,graphLayout);
+  stage.style.transform=`translate(${c.x}px,${c.y}px) scale(${c.scale})`;
+  stage.classList.toggle('overview',c.scale<.47);
+  stage.classList.toggle('compact',c.scale>=.47&&c.scale<.76);
+  stage.classList.toggle('tiny',c.scale<.27);
+
+  const map=$('.overview-map');
+  if(map){
+    for(const [key,value] of Object.entries({x:(b.x-c.x)/c.scale,y:(b.y-c.y)/c.scale,width:b.w/c.scale,height:b.h/c.scale}))$('#map-window').setAttribute(key,value);
+  }
+}
+function applyCamera(animate=false){
+  cancelAnimationFrame(frame);
+  $('#graph-stage').classList.toggle('glide',animate);
+  paint();
+}
+function pan(){
+  moved();
+  $('#graph-stage').classList.remove('glide');
+  cancelAnimationFrame(frame);
+  frame=requestAnimationFrame(paint);
+  clearTimeout(recoverTimer);
+  if(!$('.field.dragging'))recoverTimer=setTimeout(recover,240);
+}
+function zoom(factor,x,y){
+  const b=box(),c=state.camera;
+  const scale=Math.max(Math.min(.25,fit(b,graphLayout).scale),Math.min(2.5,c.scale*factor));
+  state.camera=anchored(c,x??b.x+b.w/2,y??b.y+b.h/2,scale);
+  pan();
+}
+function initGraph(){
+  const v=$('#graph-viewport');
+  if(jumpTarget)centerPerson(jumpTarget);
+  else if(state.camera)applyCamera();
+  else if(state.mode==='all')centerFocus();
   else fitGraph();
-  jumpTarget = null;
-  let width = v.clientWidth, height = v.clientHeight;
-  resizeObserver?.disconnect();
-  resizeObserver = new ResizeObserver(() => {
-    if (!v.isConnected || !state.camera) return;
-    const wasFitted = Math.abs(state.camera.scale - Math.min(1.15,(width-12)/graphLayout.width,(height-64)/graphLayout.height)) < .00001;
-    state.camera.x += (v.clientWidth-width)/2;
-    state.camera.y += (v.clientHeight-height)/2;
-    width = v.clientWidth;
-    height = v.clientHeight;
-    if(focusCentered) centerFocus();
-    else if(wasFitted) fitGraph();
-    else applyCamera();
+  jumpTarget=null;
+  let prev=box();
+  resizeObserver=new ResizeObserver(()=>{
+    if(!v.isConnected)return;
+    const next=box();
+    if(['x','y','w','h'].every(k=>prev[k]===next[k]))return;
+    beforeProfile=null;
+    if(focusCentered)centerFocus();
+    else if(fitted)fitGraph();
+    else {state.camera=resize(state.camera,prev,next);applyCamera();}
+    prev=next;
   });
   resizeObserver.observe(v);
-
-  const map = $('.overview-map');
-  function moveMap(event) {
-    focusCentered=false;
-    const rect = map.getBoundingClientRect();
-    state.camera.x = v.clientWidth/2 - (event.clientX-rect.left)/rect.width*graphLayout.width*state.camera.scale;
-    state.camera.y = v.clientHeight/2 - (event.clientY-rect.top)/rect.height*graphLayout.height*state.camera.scale;
-    applyCamera();
+  const map=$('.overview-map');
+  function moveMap(event){
+    const rect=map.getBoundingClientRect();
+    state.camera=centered(box(),{x:(event.clientX-rect.left)/rect.width*graphLayout.width,y:(event.clientY-rect.top)/rect.height*graphLayout.height},state.camera.scale);
+    pan();
   }
-  map.onpointerdown = event => {
-    map.setPointerCapture(event.pointerId);
-    moveMap(event);
+  if(map){
+    map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);moveMap(e);};
+    map.onpointermove=e=>{if(map.hasPointerCapture(e.pointerId))moveMap(e);};
+  }
+  v.onfocusin=e=>{
+    if(!e.target.matches('.portrait:focus-visible'))return;
+    const r=e.target.getBoundingClientRect(),b=box();
+    if(r.left<b.x||r.right>b.x+b.w||r.top<b.y||r.bottom>b.y+b.h||state.camera.scale<.67)centerPerson(e.target.dataset.id);
+    for(const line of v.querySelectorAll('.edge'))line.classList.toggle('lit',JSON.parse(line.dataset.members).includes(e.target.dataset.id));
   };
-  map.onpointermove = event => {
-    if (map.hasPointerCapture(event.pointerId)) moveMap(event);
-  };
-
-  v.addEventListener('wheel', event => {
-    event.preventDefault();
-    const rect = v.getBoundingClientRect();
-    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : 1);
-    zoom(Math.exp(-delta*(event.ctrlKey ? .01 : .002)), event.clientX-rect.left, event.clientY-rect.top);
-  }, {passive:false});
-
+  v.onfocusout=()=>v.querySelectorAll('.lit').forEach(el=>el.classList.remove('lit'));
+  v.addEventListener('wheel',e=>{
+    if(e.metaKey||e.ctrlKey&&e.deltaMode!==0)return;
+    e.preventDefault();
+    const [dx,dy]=scrollDelta(e,box());
+    if(e.ctrlKey)return zoom(Math.exp(-dy*.01),e.clientX,e.clientY);
+    state.camera.x-=dx;
+    state.camera.y-=dy;
+    pan();
+  },{passive:false});
   const pointers = new Map();
   let dragging = false;
   function gesture() {
@@ -283,7 +457,8 @@ function initGraph() {
     return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,distance:Math.hypot(a.x-b.x,a.y-b.y)};
   }
   v.onpointerdown = event => {
-    if (event.button !== 0 || event.target.closest('.zoom-tools,.overview-map,.collapse-node')) return;
+    if (event.button !== 0) return;
+    clearTimeout(recoverTimer);
     const target = event.target.closest('button') || v;
     target.setPointerCapture(event.pointerId);
     if (!pointers.size) dragging = false;
@@ -293,7 +468,7 @@ function initGraph() {
   v.onpointermove = event => {
     const last = pointers.get(event.pointerId);
     if (!last) return;
-    if (!dragging && Math.hypot(event.clientX-last.x,event.clientY-last.y)<5) return;
+    if (!dragging && Math.hypot(event.clientX-last.x,event.clientY-last.y)<6) return;
     dragging = true;
     focusCentered=false;
     v.classList.add('dragging');
@@ -305,31 +480,45 @@ function initGraph() {
     if (before.distance && after.distance) {
       const rect = v.getBoundingClientRect();
       zoom(after.distance/before.distance,after.x-rect.left,after.y-rect.top);
-    } else applyCamera();
+    } else pan();
   };
-  v.onpointerup = v.onpointercancel = event => {
-    pointers.delete(event.pointerId);
-    if (!pointers.size) v.classList.remove('dragging');
+  v.onpointerup = v.onpointercancel = v.onlostpointercapture = event => {
+    if(!pointers.delete(event.pointerId))return;
+    if (!pointers.size) {v.classList.remove('dragging');if(dragging)recover();}
   };
   v.addEventListener('click', event => {
-    if (dragging && event.detail && event.target.closest('.node-main')) event.stopPropagation();
+    if(dragging&&event.detail){event.stopPropagation();return;}
+    if(event.target.closest('.portrait'))return;
+    // On small screens let a near miss select the closest overview marker.
+    const c=state.camera;
+    if(c.scale<.47){
+      let best,dist=22;
+      for(const [id,p] of graphLayout.positions){
+        const d=Math.hypot(event.clientX-c.x-(p.x+CARD_W/2)*c.scale,event.clientY-c.y-(p.y+PORTRAIT)*c.scale);
+        if(d<dist){dist=d;best=id;}
+      }
+      if(best){choosePerson(best);return;}
+    }
+    if(inspector)dismiss();
   },true);
   v.onkeydown = event => {
+    if(event.metaKey||event.ctrlKey||event.altKey)return;
+    if(event.key==="Home"){event.preventDefault();showFocus();return;}
     const deltas = {ArrowLeft:[80,0],ArrowRight:[-80,0],ArrowUp:[0,80],ArrowDown:[0,-80]};
     if (deltas[event.key]) {
       focusCentered=false;
       event.preventDefault();
       state.camera.x += deltas[event.key][0];
       state.camera.y += deltas[event.key][1];
-      applyCamera();
+      pan();
     } else if (['+','=','-','0'].includes(event.key)) {
       event.preventDefault();
-      if (event.key==='0') fitGraph();
+      if (event.key==='0') {moved();fitGraph();}
       else zoom(event.key==='-' ? .8 : 1.25);
     }
   };
 }
-function searchDropdown(value){const el=$('#search-results');if(!el)return;const query=value.trim();el.hidden=!query;if(!query)return;const found=searchPeople(data,query).slice(0,12);el.innerHTML=found.map(p=>`<button class="search-result" data-action="search-select" data-id="${html(p.id)}">${avatar(p,'small-avatar')}<span><strong>${html(p.display_name)}</strong><small>${html(p.aliases||label(p.record_status))}</small></span>${icon('chevron',14)}</button>`).join('')||'<p class="muted">No matching people.</p>';}
+function searchDropdown(value){const el=$('#search-results');if(!el)return;const query=value.trim();el.hidden=!query;if(!query)return;const found=searchPeople(data,query).slice(0,12);el.innerHTML=found.map(p=>`<button class="search-result" data-action="search-select" data-id="${html(p.id)}">${avatar(p,'small-avatar')}<span><strong>${html(p.display_name)}</strong><small>${html((needsResearch(p.id)?"Research · ":"")+(distinguish(p).slice(3)||label(p.record_status)))}</small></span>${icon('chevron',14)}</button>`).join('')||'<p class="muted">No matching people.</p>';}
 const fields={
   person:[['display_name','Full name','text',true],['aliases','Other names / aliases','text'],['maiden_name','Maiden name','text'],['occupation','Occupation / profession','text'],['life_status','Life status',['unknown','living','deceased']],['record_status','Record status',statuses],['birth_date','Birth date','text'],['birth_precision','Birth date precision',['','day','month','year','approx_year']],['death_date','Death date','text'],['death_precision','Death date precision',['','day','month','year','approx_year']],['source','Source / provenance','text'],['notes','Biographical notes','textarea']],
   relationship:[['source_id','First person / parent','person',true],['target_id','Second person / child','person',true],['type','Relationship type',types],['status','Record status',statuses],['child_order','Child birth order (if known)','number'],['source','Source / provenance','text'],['notes','Relationship notes','textarea']],
@@ -338,7 +527,10 @@ const fields={
   question:[['topic','Research topic','text',true],['detail','Question and research findings','textarea',true],['status','Progress',['open','resolved']]]
 };
 const collections={person:'people',relationship:'relationships',event:'events',note:'notes',question:'open_questions'};
-function blank(kind){switch(kind){case'person':return {display_name:'',aliases:'',maiden_name:'',occupation:'',life_status:'unknown',record_status:'family_reported',birth_date:'',birth_precision:'',death_date:'',death_precision:'',notes:'',source:''};case'relationship':return {source_id:state.selected||'',target_id:'',type:'biological_parent',status:'family_reported',child_order:'',notes:'',source:''};case'event':return {type:'',person_ids:state.selected?[state.selected]:[],date:'',date_precision:'',place:'',status:'family_reported',detail:''};case'note':return {kind:'oral_history',person_ids:state.selected?[state.selected]:[],status:'family_reported',text:'',source:''};default:return {topic:'',detail:'',status:'open'};}}
+function blank(kind){switch(kind){case'person':return {display_name:'',aliases:'',maiden_name:'',occupation:'',life_status:'unknown',record_status:'family_reported',birth_date:'',birth_precision:'',death_date:'',death_precision:'',notes:'',source:''};
+    case'relationship':return {source_id:state.selected||'',target_id:'',type:'biological_parent',status:'family_reported',child_order:'',notes:'',source:''};
+    case'event':return {type:'',person_ids:state.selected?[state.selected]:[],date:'',date_precision:'',place:'',status:'family_reported',detail:''};
+    case'note':return {kind:'oral_history',person_ids:state.selected?[state.selected]:[],status:'family_reported',text:'',source:''};default:return {topic:'',detail:'',status:'open'};}}
 function fieldMarkup([key,title,type,required],entry){const value=entry[key]??'', req=required?'required':'';let control;
   if(Array.isArray(type))control=`<select name="${key}" ${req}>${type.map(v=>`<option value="${html(v)}" ${v===value?'selected':''}>${html(v?label(v):'Unknown / blank')}</option>`).join('')}</select>`;
   else if(type==='person')control=`<select name="${key}" ${req}>${personOptions(value,true)}</select>`;
@@ -362,27 +554,48 @@ async function saveEditor(event){event.preventDefault();const form=event.target,
 }
 async function deleteRecord(){const {kind,collection,original}=editing;if(!original)return;const error=$('#form-error');if(kind==='person'&&(data.focus_ids.includes(original.id)||data.relationships.some(r=>r.source_id===original.id||r.target_id===original.id)||[...data.notes,...data.events].some(n=>n.person_ids.includes(original.id)))){error.textContent='This person is linked to other records or is a focal person. Remove those references before deleting.';error.hidden=false;return;}if(!confirm('Delete this record? The current version will be saved in a backup.'))return;try{const next=structuredClone(data);next[collection]=next[collection].filter(r=>r.id!==original.id);await persist(next);$('#record-dialog').close();}catch(e){error.textContent=e.message;error.hidden=false;}}
 function download(content,file){const url=URL.createObjectURL(new Blob([JSON.stringify(content,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-async function importFile(file){if(!file)return;try{const incoming=JSON.parse(await file.text()),next=incoming.data&&incoming.revision?incoming.data:incoming;const errors=validate(next);if(errors.length)throw new Error(errors.join('\n'));if(data.people.length&&!confirm(`Replace current archive with ${next.people.length} people and ${next.relationships.length} relationships? The current version will be backed up.`))return;await persist(next);state.compare=defaultPair();loadBackups();}catch(e){toast(e.message,true);}}
-async function restoreBackup(backup){if(!confirm('Restore this backup? The current archive will be backed up first.'))return;try{setRecord(await api('restore','POST',{name:backup,revision:record.revision}));state.compare=defaultPair();state.camera=null;render();loadBackups();toast('Backup restored.');}catch(e){toast(e.message,true);}}
-document.addEventListener('click',event=>{const b=event.target.closest('[data-action]');if(!b){if(!event.target.closest('.global-search')&&$('#search-results'))$('#search-results').hidden=true;return;}const action=b.dataset.action;if(b.tagName==='A')event.preventDefault();if(action.startsWith('new-'))return openEditor(action.slice(4));if(action.startsWith('edit-'))return openEditor(action.slice(5),b.dataset.id);
+async function importFile(file){if(!file)return;try{const incoming=JSON.parse(await file.text()),next=incoming.data&&incoming.revision?incoming.data:incoming;const errors=validate(next);if(errors.length)throw new Error(errors.join('\n'));if(data.people.length&&!confirm(`Replace current archive with ${next.people.length} people and ${next.relationships.length} relationships? The current version will be backed up.`))return;await persist(next);state.mode='all';state.collapsed.clear();state.compare=defaultPair();loadBackups();}catch(e){toast(e.message,true);}}
+async function restoreBackup(backup){if(!confirm('Restore this backup? The current archive will be backed up first.'))return;try{setRecord(await api('restore','POST',{name:backup,revision:record.revision}));savedView=null;state.mode='all';state.collapsed.clear();state.compare=defaultPair();state.camera=null;render();loadBackups();toast('Backup restored.');}catch(e){toast(e.message,true);}}
+document.addEventListener('click',event=>{const b=event.target.closest('[data-action]');if(!b){if(!event.target.closest('.global-search')&&$('#search-results'))$('#search-results').hidden=true;return;}const action=b.dataset.action;if(action!=='menu')menu(false);if(b.tagName==='A')event.preventDefault();if(action.startsWith('new-'))return openEditor(action.slice(4));if(action.startsWith('edit-'))return openEditor(action.slice(5),b.dataset.id);
   switch(action){
-    case 'fullscreen':
-      setExpanded(!expanded);
-      state.mobileMenu=false;
-      window.scrollTo(0,0);
-      if(expanded && state.mode==='shared'){
-        state.mode='all';
-        state.collapsed.clear();
-        state.camera=null;
-      }
-      render();
-      break;
-    case 'dismiss-panel': inspector=false; render(); break;
-    case 'locate': locate(state.selected); break;
-    case 'navigate':go(b.dataset.view);break;case'mobile-menu':state.mobileMenu=!state.mobileMenu;render();break;case'person':choosePerson(b.dataset.id);break;case'search-select':state.selected=b.dataset.id;state.profileTab='overview';if(state.view==='tree'){locate(b.dataset.id);}else go('people');break;case'focus-couple':showFocus();break;case'focus-ancestry':showFocus('shared');break;case'branch-selected':showBranch();break;case'compare-selected':state.compare=[state.selected,data.focus_ids.find(id=>id!==state.selected)||data.people.find(p=>p.id!==state.selected)?.id||state.selected];go('compare');break;case'profile-tab':state.profileTab=b.dataset.tab;render();break;case'mode':selectMode(b.dataset.mode);break;case'collapse':jumpTarget=b.dataset.id;if(state.collapsed.has(b.dataset.id))state.collapsed.delete(b.dataset.id);else state.collapsed.add(b.dataset.id);state.camera=null;render();break;case'clear-collapse':state.collapsed.clear();state.camera=null;render();break;case'zoom-in':zoom(1.25);break;case'zoom-out':zoom(.8);break;case'fit':fitGraph();break;case'show-comparison':state.mode='shared';state.collapsed.clear();state.selected=state.compare[0];go('tree');break;case'close-dialog':$('#record-dialog').close();break;case'delete-record':deleteRecord();break;case'export':download(data,`ismail-rajab-archive-${new Date().toISOString().slice(0,10)}.json`);toast('Complete archive exported.');break;case'redacted-export':download(redact(data),'family-graph-redacted.json');toast('Redacted graph exported.');break;case'refresh-backups':loadBackups();break;case'restore':restoreBackup(b.dataset.name);break;}
+    case 'fullscreen':setExpanded(!expanded);render();break;
+    case 'dismiss-panel':dismiss();break;
+    case 'open-search':openSearch();break;
+    case 'close-search':hideSearch();break;
+    case 'menu':menu($('#tree-menu').hidden);break;
+    case 'map':showMap=!showMap;render();break;
+    case 'research-off':state.showTentative=false;showFocus();break;
+    case 'navigate':go(b.dataset.view);break;
+    case'mobile-menu':state.mobileMenu=!state.mobileMenu;render();break;
+    case'person':choosePerson(b.dataset.id);break;
+    case'search-select':if(state.view==='tree')choosePerson(b.dataset.id);else{state.selected=b.dataset.id;go('people');}break;
+    case'focus-couple':showFocus();break;
+    case'focus-ancestry':showFocus('shared');break;
+    case'branch-selected':showBranch();break;
+    case'compare-selected':state.compare=[state.selected,data.focus_ids.find(id=>id!==state.selected)||data.people.find(p=>p.id!==state.selected)?.id||state.selected];go('compare');break;
+    case'profile-tab':state.profileTab=b.dataset.tab;render();
+      document.querySelector('[role="tab"][aria-selected="true"]')?.focus({preventScroll:true});break;
+    case'mode':selectMode(b.dataset.mode);break;
+    case'collapse':beforeProfile=null;jumpTarget=b.dataset.id;if(state.collapsed.has(b.dataset.id))state.collapsed.delete(b.dataset.id);else state.collapsed.add(b.dataset.id);state.camera=null;render();break;
+    case'clear-collapse':state.collapsed.clear();beforeProfile=null;if(inspector)jumpTarget=state.selected;state.camera=null;render();break;
+    case'zoom-in':zoom(1.25);break;
+    case'zoom-out':zoom(.8);break;
+    case'fit':moved();fitGraph();break;
+    case'show-comparison':state.mode='shared';state.collapsed.clear();state.selected=state.compare[0];go('tree',true);break;
+    case'close-dialog':$('#record-dialog').close();break;
+    case'delete-record':deleteRecord();break;
+    case'export':download(data,`ismail-rajab-archive-${new Date().toISOString().slice(0,10)}.json`);toast('Complete archive exported.');break;
+    case'redacted-export':download(redact(data),'family-graph-redacted.json');toast('Redacted graph exported.');break;
+    case'refresh-backups':loadBackups();break;
+    case'restore':restoreBackup(b.dataset.name);break;}
 });
 document.addEventListener('input',event=>{const t=event.target;if(t.id==='global-search')searchDropdown(t.value);if(t.id==='person-query'){state.personQuery=t.value;$('#directory-results').innerHTML=directoryResults();}});
-document.addEventListener('change',event=>{const t=event.target;if(t.matches('.mobile-mode'))return selectMode(t.value);switch(t.id){case'tentative':state.showTentative=t.checked;state.camera=null;render();break;case'branch':state.branch=t.value;state.selected=t.value;state.collapsed.clear();state.camera=null;render();break;case'life-filter':state.life=t.value;$('#directory-results').innerHTML=directoryResults();break;case'status-filter':state.personStatus=t.value;$('#directory-results').innerHTML=directoryResults();break;case'compare-a':state.compare[0]=t.value;render();break;case'compare-b':state.compare[1]=t.value;render();break;case'import-file':importFile(t.files[0]);t.value='';break;}});
+document.addEventListener('change',event=>{const t=event.target;if(t.matches('.mobile-mode'))return selectMode(t.value);switch(t.id){case'tentative':state.showTentative=t.checked;beforeProfile=null;if(state.view==='tree'&&!t.checked&&needsResearch(state.selected))return showFocus();if(inspector)jumpTarget=state.selected;state.camera=null;render();break;
+    case'branch':state.branch=t.value;state.selected=t.value;state.collapsed.clear();state.camera=null;render();break;
+    case'life-filter':state.life=t.value;$('#directory-results').innerHTML=directoryResults();break;
+    case'status-filter':state.personStatus=t.value;$('#directory-results').innerHTML=directoryResults();break;
+    case'compare-a':state.compare[0]=t.value;render();break;
+    case'compare-b':state.compare[1]=t.value;render();break;
+    case'import-file':importFile(t.files[0]);t.value='';break;}});
 document.addEventListener('submit',event=>{if(event.target.id==='editor-form')saveEditor(event);});
-document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();$('#global-search')?.focus();}if(event.key==='Escape'&&$('#search-results'))$('#search-results').hidden=true;});
 try{setRecord(await api('archive'));state.compare=defaultPair();state.selected=state.compare[0];state.branch=state.selected;render();}catch(e){$('#app').innerHTML=`<div class="loading"><h1>Unable to open archive</h1><p>${html(e.message)}</p><a href="./" class="button">Try again</a></div>`;}

@@ -1,6 +1,6 @@
 import {parentEdge} from './model.mjs';
 
-export const CARD_W=208, CARD_H=74, X_GAP=36, Y_GAP=96, PAD=32;
+export const CARD_W=142, CARD_H=126, X_GAP=22, Y_GAP=78, PORTRAIT=28, PAD=32;
 
 function disjointSets(ids) {
   const parents = new Map(ids.map(id => [id,id]));
@@ -291,7 +291,7 @@ export function connectionGeometry(edges,positions) {
   const spouses=new Set();
   const pairKey=(a,b)=>JSON.stringify([a,b].sort());
   const cardCenter=p=>p.x+CARD_W/2;
-  const addPath=(d,r)=>paths.push({d,relationship:r});
+  const addPath=(d,r,ids=[r.source_id,r.target_id])=>paths.push({d,relationship:r,ids});
   const visible=edges.filter(r=>positions.has(r.source_id)&&positions.has(r.target_id));
   for (const r of visible) {
     const a=positions.get(r.source_id), b=positions.get(r.target_id);
@@ -307,11 +307,11 @@ export function connectionGeometry(edges,positions) {
     }
     if (a.y===b.y) {
       const left=a.x<b.x?a:b,right=a.x<b.x?b:a;
-      const x1=left.x+CARD_W,x2=right.x,y=a.y+CARD_H/2;
+      const x1=cardCenter(left)+PORTRAIT,x2=cardCenter(right)-PORTRAIT,y=a.y+PORTRAIT;
       const intervening=[...positions.values()].some(p=>p.y===a.y&&p.x>left.x&&p.x<right.x);
       if (intervening) {
         const rail=a.y+CARD_H+11;
-        addPath(`M${cardCenter(left)} ${a.y+CARD_H} V${rail} H${cardCenter(right)} V${a.y+CARD_H}`,r);
+        addPath(`M${cardCenter(left)} ${a.y+2*PORTRAIT} V${rail} H${cardCenter(right)} V${a.y+2*PORTRAIT}`,r);
       } else {
         addPath(`M${x1} ${y} H${x2}`,r);
         if (r.type==='spouse') rings.push({x:(x1+x2)/2,y});
@@ -319,7 +319,7 @@ export function connectionGeometry(edges,positions) {
     } else {
       const top=a.y<b.y?a:b,bottom=a.y<b.y?b:a;
       const channel=verticalChannel(cardCenter(top),top.y,bottom.y,positions);
-      addPath(`M${cardCenter(top)} ${top.y+CARD_H} V${top.y+CARD_H+18} H${channel} V${bottom.y-18} H${cardCenter(bottom)} V${bottom.y}`,r);
+      addPath(`M${cardCenter(top)} ${top.y+2*PORTRAIT} V${top.y+CARD_H+18} H${channel} V${bottom.y-18} H${cardCenter(bottom)} V${bottom.y}`,r);
     }
   }
 
@@ -362,10 +362,12 @@ export function connectionGeometry(edges,positions) {
       const rail=targetY-25-index*(Y_GAP-54)/Math.max(1,lanes.length-1);
       const paired=links.length===2 && spouses.has(pairKey(links[0].source_id,links[1].source_id)) &&
         Math.abs(Math.abs(sourceXs[0]-sourceXs[1])-CARD_W-X_GAP)<.01;
-      if (paired) addPath(`M${mid} ${sourceY+CARD_H/2} V${start}`,r);
-      else for (const x of sourceXs) addPath(`M${x} ${sourceY+CARD_H} V${start} H${mid}`,r);
-      addPath(`M${mid} ${start} H${trunk} V${rail} M${left} ${rail} H${right}`,r);
-      for (const x of targetXs) addPath(`M${x} ${rail} V${targetY}`,r);
+      const parents=links.map(l=>l.source_id);
+      const members=[...parents,...family.children];
+      if (paired) addPath(`M${mid} ${sourceY+PORTRAIT} V${start}`,r,members);
+      else for (const x of sourceXs) addPath(`M${x} ${sourceY+2*PORTRAIT} V${start} H${mid}`,r,[parents[sourceXs.indexOf(x)],...family.children]);
+      addPath(`M${mid} ${start} H${trunk} V${rail} M${left} ${rail} H${right}`,r,members);
+      for (const x of targetXs) addPath(`M${x} ${rail} V${targetY}`,r,[...parents,family.children[targetXs.indexOf(x)]]);
       if (sourceXs.length>1&&!paired) dots.push({x:mid,y:start});
     }
   }
@@ -375,10 +377,40 @@ export function connectionGeometry(edges,positions) {
   for (const links of siblingGroups.values()) {
     const ids=[links[0].source_id,...links.map(r=>r.target_id)];
     const points=ids.map(id=>positions.get(id));
-    const xs=points.map(p=>p.x+CARD_W*.76);
+    const xs=points.map(p=>p.x+CARD_W/2+11);
     const y=points[0].y, rail=y-9;
-    const stems=xs.map(x=>`M${x} ${rail} V${y}`).join(' ');
-    addPath(`M${Math.min(...xs)} ${rail} H${Math.max(...xs)} ${stems}`,links[0]);
+    const stems=xs.map(x=>`M${x} ${rail} V${y+3}`).join(' ');
+    addPath(`M${Math.min(...xs)} ${rail} H${Math.max(...xs)} ${stems}`,links[0],ids);
   }
   return {paths,rings,dots};
+}
+
+// A child shared with a still-visible branch remains reachable through it.
+// Co-parents in the same household collapse together.
+export function collapseBranches(ids,edges,collapsed) {
+  const hidden=new Set(), parents=new Map(), partners=new Map();
+  for(const r of edges) {
+    if(parentEdge(r)) addTo(parents,r.target_id,r.source_id);
+    if(r.type==='spouse') {
+      addTo(partners,r.source_id,r.target_id);
+      addTo(partners,r.target_id,r.source_id);
+    }
+  }
+  for(const root of collapsed) {
+    const closed=new Set([root,...(partners.get(root)||[])]);
+    const below=new Set([root]);
+    let changed=true;
+    while(changed) {
+      changed=false;
+      for(const [child,sources] of parents) {
+        if(below.has(child)||!sources.some(p=>below.has(p)))continue;
+        if(sources.some(p=>!closed.has(p)&&!hidden.has(p)&&!below.has(p)&&
+          !sources.some(other=>below.has(other)&&partners.get(other)?.includes(p))))continue;
+        hidden.add(child);
+        below.add(child);
+        changed=true;
+      }
+    }
+  }
+  return new Set([...ids].filter(id=>!hidden.has(id)));
 }
