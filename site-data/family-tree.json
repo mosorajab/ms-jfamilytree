@@ -2481,8 +2481,8 @@
       "id": "72dc783a-c86d-4941-8a89-b60d4574cd9e"
     },
     {
-      "source_id": "061e199c-efc2-4d36-a668-b455b3a12cb4",
-      "target_id": "parzana",
+      "source_id": "parzana",
+      "target_id": "061e199c-efc2-4d36-a668-b455b3a12cb4",
       "type": "biological_parent",
       "status": "family_reported",
       "child_order": "",
