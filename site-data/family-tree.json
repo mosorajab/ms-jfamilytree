@@ -867,7 +867,7 @@
     },
     {
       "id": "riyaz",
-      "display_name": "Riyaz",
+      "display_name": "Riaaz",
       "aliases": "",
       "maiden_name": "",
       "birth_date": "",
@@ -876,7 +876,9 @@
       "death_precision": "",
       "life_status": "unknown",
       "record_status": "family_reported",
-      "notes": "Youngest of sibling group."
+      "notes": "Youngest of sibling group.",
+      "occupation": "",
+      "source": ""
     },
     {
       "id": "fahim_ancestor",
