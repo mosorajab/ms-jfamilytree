@@ -395,3 +395,91 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
     backdrop-filter:none;
   }
 }
+
+/* Shared ancestry */
+.canvas .ancestry-link {
+  width:100%;display:flex;align-items:center;gap:9px;margin:5px 0;
+  background:var(--wash);color:var(--pine);min-height:44px;padding:0 12px;
+  border-radius:12px;font-size:14px;font-weight:600
+}
+.canvas .ancestry-link svg:last-child{margin-left:auto}
+.canvas .ancestry-link:hover{background:#dae9e4}
+.canvas .flags .shared-flag {
+  display:flex;align-items:center;max-width:min(100%,480px);min-width:min(100%,270px);
+  border-radius:26px
+}
+.canvas .shared-flag button:first-child {
+  flex:1;min-width:0;text-align:left;justify-content:space-between;padding:6px 12px 6px 18px
+}
+.shared-flag span{min-width:0}
+.shared-flag :is(strong,small){display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.shared-flag small{font-weight:500;color:var(--pine);font-size:12px;margin-top:2px}
+.canvas .shared-flag .tool{padding:0;flex:none;width:44px;box-shadow:none;background:transparent}
+#record-dialog:has(.ancestry-picker) {
+  width:min(502px,calc(100vw - 24px));border-radius:22px;overscroll-behavior:contain
+}
+.ancestry-picker {
+  --pine:#164f4c;--muted:#56696a;--line:#dce5e1;--wash:#edf4f1;
+  display:flex;flex-direction:column;max-height:90dvh;min-height:365px;
+  padding:14px 20px 18px;color:#1c2c30;font-size:14px;line-height:1.4;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif
+}
+.ancestry-picker header,.ancestry-options,.ancestry-options label,.ancestry-search,
+.ancestry-pair button,.ancestry-route summary{display:flex;align-items:center;gap:8px}
+.ancestry-picker header,.ancestry-options{justify-content:space-between}
+.ancestry-picker header{margin-bottom:12px}
+.ancestry-picker h2,.ancestry-picker h3{letter-spacing:-.035em;margin:0;font-family:inherit;font-weight:650;font-size:21px;line-height:1.25}
+.ancestry-picker .icon-button{width:44px;height:44px;border-radius:50%;background:#f3f5f4}
+.ancestry-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ancestry-pair button {
+  min-height:68px;padding:10px;border:1px solid var(--line);border-radius:14px;
+  color:var(--pine);text-align:left
+}
+.ancestry-pair button[aria-pressed=true]{background:var(--wash);border-color:var(--pine)}
+.ancestry-pair button>span:not(.avatar),.ancestry-route summary>span:nth-child(2){flex:1;min-width:0}
+.ancestry-picker :is(strong,small){display:block;overflow-wrap:anywhere}
+.ancestry-picker strong{font-size:14px;font-weight:600}
+.ancestry-picker small{font-size:12px;color:var(--muted);font-weight:400}
+.ancestry-picker :is(svg,.avatar){flex:none}
+.ancestry-options{font-size:13px;flex-wrap:wrap;gap:0 6px;margin:4px 0}
+.ancestry-options :is(label,button){min-height:44px;cursor:pointer}
+.ancestry-options input{width:17px;height:17px;accent-color:var(--pine);margin:0}
+.ancestry-options button{color:var(--pine);font-weight:600;padding:0 4px}
+.ancestry-options button:hover{text-decoration:underline}
+.ancestry-body{display:flex;flex-direction:column;min-height:0;gap:10px}
+.ancestry-search{flex:none;padding:0 12px;border:1px solid var(--line);border-radius:13px}
+.ancestry-search:focus-within{border-color:var(--pine);box-shadow:0 0 0 2px var(--wash)}
+.ancestry-search input[type=search]{
+  background:none;border:none;box-shadow:none;outline:none;margin:0;min-width:0;
+  padding:0;width:100%;height:44px;font-size:16px;color:inherit
+}
+.ancestry-list,.ancestry-result{overscroll-behavior:contain;overflow:auto}
+.ancestry-list{height:min(45dvh,346px);min-height:98px}
+.ancestry-list .search-result{min-height:52px;border-radius:12px}
+.ancestry-picker :is(.search-result,.ancestry-route summary,.ancestry-pair button):is(:hover,:focus-visible){background:var(--wash)}
+.ancestry-result{border-top:1px solid var(--line);padding:16px 0 4px;outline:none;min-height:108px}
+.ancestry-result h3{color:var(--pine)}
+.ancestry-result h4{color:var(--muted);font:600 13px/1.4 system-ui;margin:18px 0 8px}
+.ancestry-picker p{color:var(--muted);margin:6px 0 0}
+.ancestry-result .provisional{color:#835818}
+.ancestry-route{border:1px solid var(--line);border-radius:14px;margin-top:6px}
+.ancestry-route summary{list-style:none;cursor:pointer;padding:11px;border-radius:13px}
+.ancestry-route summary::-webkit-details-marker{display:none}
+.ancestry-route[open] summary svg:last-child{transform:rotate(180deg)}
+.ancestry-route ol{list-style:none;padding:0;margin:8px 16px 15px 25px}
+.ancestry-route li{position:relative;padding:0 0 8px 20px;font-size:13px;overflow-wrap:anywhere}
+.ancestry-route li:last-child{padding-bottom:0;color:var(--pine);font-weight:600}
+.ancestry-route li::before,.ancestry-route li:not(:last-child)::after{position:absolute;content:"";top:6px;left:0}
+.ancestry-route li::before{width:7px;height:7px;background:var(--pine);border-radius:50%}
+.ancestry-route li:not(:last-child)::after{top:13px;bottom:-6px;left:3px;width:1px;background:#a2b9b4}
+.ancestry-picker .button.primary{background:var(--pine);border:none;border-radius:24px;min-height:46px;flex:none;font-size:15px}
+.ancestry-picker .button.primary:hover{background:#103b38}
+@media(max-width:480px),(max-height:540px){
+  .ancestry-picker{padding:8px 12px 12px}
+  .ancestry-picker header{margin-bottom:6px}
+  .ancestry-picker h2,.ancestry-picker h3{font-size:19px}
+  .ancestry-pair button{padding:7px;min-height:56px;gap:4px}
+  .ancestry-pair .avatar{display:none}
+  .ancestry-options{font-size:12px;margin:0}
+  .ancestry-options label{gap:5px}
+}

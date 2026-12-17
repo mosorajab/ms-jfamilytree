@@ -1,6 +1,6 @@
 import {MAX_PHOTO_BYTES,drawPhoto} from './photo.mjs?v=photo1';
 import {centered,fit,resize,anchored,constrain,scrollDelta,reveal,reanchor} from './camera.mjs?v=explore1';
-import {statuses,types,label,uncertain,indexing,parentEdge,visibleRelationships,kinship,relatives,searchPeople,formatDate,years,validate,redact,familyConnection,stepLabel} from './model.mjs';
+import {statuses,types,label,uncertain,indexing,parentEdge,visibleRelationships,kinship,generationTitle,relatives,searchPeople,formatDate,years,validate,redact,familyConnection,stepLabel} from './model.mjs?v=ancestry1';
 import {layoutGraph,connectionGeometry,CARD_W,CARD_H,PORTRAIT,collapseBranches} from './layout.mjs?v=siblings2';
 import {legacyCopies,legacyExport,login,logout,isAdmin,publish,readArchive,publishPhoto} from './storage.mjs?v=photo1';
 const $=selector=>document.querySelector(selector);
@@ -116,7 +116,7 @@ document.addEventListener('visibilitychange',refresh);
 window.addEventListener('pageshow',e=>{if(e.persisted)refresh();});
 setInterval(refresh,45000);
 const nav=[['tree','tree','Family tree'],['people','people','Family members'],['compare','link','Relationships'],['stories','book','Stories & events'],['research','research','Research queue'],['storage','database','Archive & backups']];
-function shell(content){const focus=data.focus_ids.map(id=>people.get(id)).filter(Boolean);return `<header class="topbar"><button type="button" class="mobile-toggle icon-button" data-action="mobile-menu" aria-label="Open navigation">${icon('menu',23)}</button><a class="brand" href="#tree" data-action="navigate" data-view="tree"><span class="brand-icon">${icon('tree',25)}</span><span><strong>MS &amp; J</strong><small>FAMILY ARCHIVE</small></span></a><div class="global-search"><div class="search-box">${icon('search')}<input id="global-search" autocomplete="off" placeholder="Find a family member…" aria-label="Find a family member"><kbd>⌘ K</kbd></div><div id="search-results" class="search-results" hidden></div></div><div class="topbar-right">${adminButton()}${btn('new-person',icon('plus',18)+'<span>Add person</span>','aria-label="Add person"','button primary top-add')}</div></header><div class="workspace"><aside class="sidebar ${state.mobileMenu?'mobile-open':''}"><div class="side-label">EXPLORE</div><nav aria-label="Archive">${nav.map(([view,i,title])=>`<button class="nav-item ${state.view===view?'active':''}" data-action="navigate" data-view="${view}" ${state.view===view?'aria-current="page"':''}>${icon(i,19)}<span>${title}</span>${view==='research'?`<small>${data.open_questions.filter(q=>q.status==='open').length}</small>`:''}</button>`).join('')}</nav><div class="side-separator"></div><div class="side-label">FOCAL COUPLE</div><div class="focus-card"><div class="focus-avatars">${focus.map(p=>avatar(p,'focus-avatar')).join('')}</div>${focus.map(p=>personLink(p.id)).join('<span class="couple-amp">&</span>')}${btn('focus-ancestry','View shared ancestry '+icon('arrow',15),'','focus-link')}</div><div class="sidebar-bottom"><div class="local-indicator"><span></span> Published on GitHub</div><div class="archive-count">${data.people.length} records · ${data.relationships.length} links</div></div></aside><main id="main">${content}</main></div>`;}
+function shell(content){const focus=data.focus_ids.map(id=>people.get(id)).filter(Boolean);return `<header class="topbar"><button type="button" class="mobile-toggle icon-button" data-action="mobile-menu" aria-label="Open navigation">${icon('menu',23)}</button><a class="brand" href="#tree" data-action="navigate" data-view="tree"><span class="brand-icon">${icon('tree',25)}</span><span><strong>MS &amp; J</strong><small>FAMILY ARCHIVE</small></span></a><div class="global-search"><div class="search-box">${icon('search')}<input id="global-search" autocomplete="off" placeholder="Find a family member…" aria-label="Find a family member"><kbd>⌘ K</kbd></div><div id="search-results" class="search-results" hidden></div></div><div class="topbar-right">${adminButton()}${btn('new-person',icon('plus',18)+'<span>Add person</span>','aria-label="Add person"','button primary top-add')}</div></header><div class="workspace"><aside class="sidebar ${state.mobileMenu?'mobile-open':''}"><div class="side-label">EXPLORE</div><nav aria-label="Archive">${nav.map(([view,i,title])=>`<button class="nav-item ${state.view===view?'active':''}" data-action="navigate" data-view="${view}" ${state.view===view?'aria-current="page"':''}>${icon(i,19)}<span>${title}</span>${view==='research'?`<small>${data.open_questions.filter(q=>q.status==='open').length}</small>`:''}</button>`).join('')}</nav><div class="side-separator"></div><div class="side-label">FOCAL COUPLE</div><div class="focus-card"><div class="focus-avatars">${focus.map(p=>avatar(p,'focus-avatar')).join('')}</div>${focus.map(p=>personLink(p.id)).join('<span class="couple-amp">&</span>')}${btn('couple-ancestry','View shared ancestry '+icon('arrow',15),'','focus-link')}</div><div class="sidebar-bottom"><div class="local-indicator"><span></span> Published on GitHub</div><div class="archive-count">${data.people.length} records · ${data.relationships.length} links</div></div></aside><main id="main">${content}</main></div>`;}
 function heading(title,subtitle,actions=''){return `<div class="page-heading"><div><h1>${title}</h1><p>${subtitle}</p></div><div class="heading-actions">${actions}</div></div>`;}
 function relationText(result){return html(result.label.replace(/^3rd cousins/,'Third cousins').replace(/^2nd cousins/,'Second cousins').replace(/^1st cousins/,'First cousins'));}
 function graphSubset(){
@@ -185,7 +185,7 @@ function canvasMenu(){
     <label class="switch-label"><input id="tentative" type="checkbox" ${state.showTentative?'checked':''}><span class="switch"></span> Include research</label>
     <details><summary>Help &amp; legend</summary>
       <p>Drag or scroll in any direction. Pinch or use + and − to zoom. Use Back and Forward or the [ and ] keys to retrace visits. Press / to search, arrows to move and Home to return to the couple.</p>
-      <p>Follow one colour from parents to children. Dots mark junctions and gaps show where lines cross. Select a person to see how their relatives connect. A diamond marks marriage and dotted brackets link siblings when no shared parent is visible. Dashed lines with ? indicate uncertain research. A star marks a shared ancestor.</p>
+      <p>Follow one colour from parents to children. Dots mark junctions and gaps show where lines cross. Select a person to see how their relatives connect. A diamond marks marriage and dotted brackets link siblings when no shared parent is visible. Dashed lines with ? indicate uncertain research. Choose Shared ancestry to compare two people. A star marks a shared ancestor.</p>
     </details>
     <h3>Explore</h3>
     ${nav.slice(1).map(([view,i,title])=>btn('navigate',icon(i)+title,`data-view="${view}"`)).join('')}
@@ -235,13 +235,16 @@ function parentCaption(id,edges){
 function graphView(){
   const {list,edges,result}=graphSubset();
   // Selecting a portrait or changing profile tabs does not change topology.
-  const key=JSON.stringify([list.map(p=>p.id),edges.map(r=>r.id)]);
+  const comparing=state.mode==='shared';
+  const focusIds=comparing?state.compare:data.focus_ids;
+  const key=JSON.stringify([list.map(p=>p.id),edges.map(r=>r.id),focusIds]);
   if(layoutSource!==data||layoutKey!==key){
-    graphLayout=layoutGraph(list,edges,data.focus_ids);
+    graphLayout=layoutGraph(list,edges,focusIds);
     layoutSource=data;
     layoutKey=key;
   }
-  const shared=new Set(result.common.map(c=>c.id)), focus=new Set(data.focus_ids);
+  const shared=new Set(result.common.map(c=>c.id));
+  const focus=new Set(focusIds);
   const subject=inspector?state.selected:state.mode==='family'?state.branch:null;
   const roles=familyLabels(edges,subject);
   const lineageView=state.mode==='ancestors'||state.mode==='descendants';
@@ -251,7 +254,7 @@ function graphView(){
     const branch=geometry.childBranches.get(p.id);
     const colour=branch==null?'':'rail-'+branch;
     const role=roles.get(p.id);
-    const detail=role||parentCaption(p.id,edges);
+    const detail=role||(comparing&&focus.has(p.id)?'Selected person':parentCaption(p.id,edges));
     const pos=graphLayout.positions.get(p.id);
     const ancestor=shared.has(p.id)&&state.mode==='shared';
     const status=uncertain(p.record_status)?'?':ancestor?'★':state.collapsed.has(p.id)?'+':'';
@@ -261,7 +264,9 @@ function graphView(){
       ${avatar(p)}${status?`<b>${status}</b>`:''}<span class="caption">${html(p.display_name)}</span>${detail?`<span class="lineage">${html(detail)}</span>`:''}</button>`;
   }).join('');
   const mode=treeModes.find(([id])=>id===state.mode)[1];
-  const branch=state.mode==='shared'?mode+' · '+result.label:mode+' · '+name(state.branch);
+  const branch=mode+' · '+name(state.branch);
+  const pairNames=state.compare.map(name).join(' & ');
+  const summary=result.common.some(c=>!c.n||!c.m)?'Direct ancestry':relationText(result);
   return `<main class="canvas" style="--card:${CARD_W}px;--height:${CARD_H}px;--radius:${PORTRAIT}px">
     <div class="field" id="graph-viewport" tabindex="0" role="region" aria-label="Family tree. Use arrow keys to move, plus and minus to zoom, Home to return to MS and J.">
       <div class="graph-stage ${subject?'tracing':''}" id="graph-stage" style="width:${graphLayout.width}px;height:${graphLayout.height}px">
@@ -279,7 +284,13 @@ function graphView(){
     </header>
     <div class="flags">
       ${isAdmin()?btn('logout','Admin · Sign out','','paper admin-flag'):''}
-      ${state.mode!=='all'?btn('full-tree',html(branch)+icon('close',15),'title="Return to full tree"','paper'):''}
+      ${comparing?`<div class="paper shared-flag">
+        <button type="button" data-action="change-pair" title="Change people or view paths">
+          <span><strong>${html(pairNames)}</strong><small>${result.unverified?'Unconfirmed · ':''}${summary}</small></span>
+          ${icon('edit',15)}
+        </button>
+        ${tool('full-tree','close','Return to full tree')}
+      </div>`:state.mode!=='all'?btn('full-tree',html(branch)+icon('close',15),'title="Return to full tree"','paper'):''}
       ${state.showTentative?btn('research-off','Research on'+icon('close',15),'','paper'):''}
       ${state.collapsed.size?btn('clear-collapse','Expand all'+icon('plus',15),'','paper'):''}
     </div>
@@ -470,6 +481,7 @@ function profile(branches=new Map()){
     ${portraitActions(p)}
   </div>`;
   const connections=`<div class="profile-section relatives">
+    ${inspector?btn('person-ancestry',icon('link',16)+' Find shared ancestry'+icon('chevron',15),'','ancestry-link'):''}
     ${connected.join('')||'<p class="muted">No recorded links.</p>'}
     ${btn('new-relationship',icon('plus',15)+' Add relationship','','button full')}
   </div>`;
@@ -500,6 +512,169 @@ function profile(branches=new Map()){
 }
 function peoplePage(){return heading('Family members','Browse, search and maintain individual records.',btn('new-person',icon('plus')+' Add person','','button primary'))+`<div class="directory-layout"><section class="surface directory"><div class="directory-controls"><div class="search-box">${icon('search')}<input id="person-query" placeholder="Search names or aliases" value="${html(state.personQuery)}" aria-label="Search people"></div><label>Life status <select id="life-filter">${options(['all','living','deceased','unknown'],state.life)}</select></label><label>Record status <select id="status-filter">${options(['all',...statuses],state.personStatus)}</select></label></div><div id="directory-results">${directoryResults()}</div></section>${profile()}</div>`;}
 function directoryResults(){const list=searchPeople(data,state.personQuery).filter(p=>(state.life==='all'||p.life_status===state.life)&&(state.personStatus==='all'||p.record_status===state.personStatus)).sort((a,b)=>a.display_name.localeCompare(b.display_name));return `<div class="directory-count">${list.length} family records</div><div class="directory-table"><div class="table-head"><span>Name</span><span>Life status</span><span>Record status</span><span></span></div>${list.map(p=>`<div class="table-row ${p.id===state.selected?'row-selected':''}"><button data-action="person" data-id="${html(p.id)}" class="table-person">${avatar(p)}<span><strong>${html(p.display_name)}</strong><small>${html(p.aliases||years(p))}</small></span></button><span>${html(label(p.life_status))}</span><span>${badge(p.record_status)}</span>${btn('edit-person',icon('edit',16),`data-id="${html(p.id)}" aria-label="Edit ${html(p.display_name)}"`,'icon-button flat')}</div>`).join('')||'<div class="empty-state">No matching family members.</div>'}</div>`;}
+// The picker has its own draft. Closing it leaves the current tree and history intact.
+function openAncestry(initial=[]){
+  const dialog=$('#record-dialog');
+  const pair=[initial[0]||null,initial[1]||null];
+  if(pair[0]===pair[1])pair[1]=null;
+  let research=state.showTentative||pair.some(id=>id&&needsResearch(id));
+  let slot=pair.indexOf(null);
+  let query='';
+  const ordered=data.people.slice().sort((a,b)=>a.display_name.localeCompare(b.display_name));
+  const researchOnly=new Set(ordered.filter(p=>needsResearch(p.id)).map(p=>p.id));
+  const quick=defaultPair();
+  dialog.innerHTML=`<section class="ancestry-picker">
+    <header>
+      <h2 id="dialog-title">Shared ancestry</h2>
+      ${btn('close-dialog',icon('close',20),'aria-label="Close shared ancestry"','icon-button flat')}
+    </header>
+    <div class="ancestry-pair"></div>
+    <div class="ancestry-options">
+      <label><input type="checkbox" ${research?'checked':''}> Include unconfirmed research</label>
+      <button type="button" data-couple title="Compare Mohamed Sohail and Jahaan">MS &amp; J</button>
+    </div>
+    <div class="ancestry-body"></div>
+  </section>`;
+  const picker=dialog.querySelector('.ancestry-picker');
+  const body=picker.querySelector('.ancestry-body');
+  const toggle=picker.querySelector('input');
+  function renderPair(){
+    picker.querySelector('.ancestry-pair').innerHTML=pair.map((id,i)=>{
+      const person=people.get(id);
+      const title=person?person.display_name:'Choose a person';
+      return `<button type="button" data-slot="${i}" aria-pressed="${slot===i}">
+        ${person?avatar(person,'small-avatar'):icon('plus',17)}
+        <span><small>${i?'Second':'First'} person</small><strong>${html(title)}</strong></span>
+        ${person?icon('edit',14):''}
+      </button>`;
+    }).join('');
+  }
+  function showChoices(){
+    body.innerHTML=`<label class="ancestry-search">${icon('search')}
+      <input type="search" autocomplete="off" aria-label="Search for the ${slot?'second':'first'} person" placeholder="Search by name or alias">
+    </label><div class="ancestry-list"></div>`;
+    const input=body.querySelector('input');
+    const list=body.querySelector('.ancestry-list');
+    input.value=query;
+    function filter(){
+      query=input.value;
+      const matches=searchPeople({people:ordered},query)
+        .filter(p=>p.id!==pair[1-slot]&&(research||!researchOnly.has(p.id)));
+      list.innerHTML=matches.map(p=>{
+        const info=distinguish(p).slice(3)||years(p);
+        const detail=[researchOnly.has(p.id)?'Research':'',info].filter(Boolean).join(' · ');
+        return `<button class="search-result" type="button" data-pick="${html(p.id)}">
+          ${avatar(p,'small-avatar')}<span><strong>${html(p.display_name)}</strong>
+          <small>${html(detail)}</small></span>${icon(p.id===pair[slot]?'check':'chevron',16)}
+        </button>`;
+      }).join('')||'<p role="status">No matches. Try another name or alias.</p>';
+      list.scrollTop=0;
+    }
+    filter();
+    input.oninput=filter;
+    input.onkeydown=event=>{
+      if(event.key==='Enter'){
+        event.preventDefault();
+        list.querySelector('button')?.click();
+      }else if(event.key==='ArrowDown'){
+        event.preventDefault();
+        list.querySelector('button')?.focus();
+      }
+    };
+    list.onkeydown=event=>{
+      if(!['ArrowUp','ArrowDown'].includes(event.key))return;
+      event.preventDefault();
+      if(event.key==='ArrowUp')(event.target.previousElementSibling||input).focus();
+      else event.target.nextElementSibling?.focus();
+    };
+    input.focus({preventScroll:true});
+  }
+  function update(){
+    renderPair();
+    if(slot!==-1)return showChoices();
+    const result=kinship(data,...pair,research);
+    body.innerHTML=ancestrySummary(pair,result);
+    body.querySelector('.ancestry-result').focus({preventScroll:true});
+    const view=body.querySelector('[data-paths]');
+    if(view)view.onclick=()=>{
+      dialog.close();
+      showSharedPaths(pair,research);
+    };
+  }
+  picker.onclick=event=>{
+    const button=event.target.closest('button');
+    if(!button)return;
+    if(button.hasAttribute('data-couple')){
+      if(quick[0]===quick[1])return;
+      pair.splice(0,2,...quick);
+      slot=-1;
+    }else if(button.hasAttribute('data-slot')){
+      slot=Number(button.dataset.slot);
+    }else if(button.hasAttribute('data-pick')){
+      pair[slot]=button.dataset.pick;
+      slot=pair.indexOf(null);
+    }else return;
+    query='';
+    update();
+  };
+  toggle.onchange=()=>{
+    research=toggle.checked;
+    if(!research){
+      for(const i of [0,1])if(researchOnly.has(pair[i]))pair[i]=null;
+    }
+    if(slot===-1||pair[1-slot]===null&&pair[slot]!==null){
+      slot=pair.indexOf(null);
+      query='';
+    }
+    update();
+  };
+  dialog.showModal();
+  update();
+}
+
+function ancestrySummary(pair,result){
+  const first=result.common[0];
+  if(!first){
+    return `<div class="ancestry-result" aria-live="polite" tabindex="-1">
+      <h3>No shared ancestor recorded</h3>
+      <p>The archive has no biological path linking these two people in this view. Some family lines may be incomplete.</p>
+      <p>Marriage and adoption are included in Relationships.</p>
+    </div>`;
+  }
+  const direct=first.n===0||first.m===0;
+  const heading=direct?'Direct ancestry':relationText(result);
+  const confidence=result.unverified?'This path uses unconfirmed research.':'Based on recorded biological parent links.';
+  const rows=result.common.map(c=>{
+    const person=people.get(c.id);
+    const description=[c.n,c.m].map((n,i)=>n?label(generationTitle(n))+' of '+name(pair[i]):'')
+      .filter(Boolean).join(' · ');
+    const paths=[c.left,c.right].flat().filter(path=>path.length>1);
+    return `<details class="ancestry-route">
+      <summary>${avatar(person,'small-avatar')}<span><strong>${html(person.display_name)}</strong>
+        <small>${html(description)}${person.record_status==='placeholder'?' · Identity unknown':''}</small></span>
+        ${icon('down',16)}</summary>
+      ${paths.map(path=>`<ol>${path.map(id=>`<li>${html(name(id))}</li>`).join('')}</ol>`).join('')}
+    </details>`;
+  }).join('');
+  return `<div class="ancestry-result" aria-live="polite" tabindex="-1">
+    <h3>${heading}</h3>
+    <p class="${result.unverified?'provisional':''}">${confidence}</p>
+    <h4>${direct?'Direct ancestor':'Nearest shared ancestor'+(result.common.length===1?'':'s')}</h4>
+    ${rows}
+  </div>
+  <button class="button primary" type="button" data-paths>${icon('tree')} Show ${direct?'path':'paths'} on tree</button>`;
+}
+
+function showSharedPaths(pair,research){
+  rememberView();
+  state.compare=[...pair];
+  state.showTentative=research;
+  state.selected=state.branch=pair[0];
+  state.mode='shared';
+  state.collapsed.clear();
+  go('tree',true);
+}
+
 function comparePage(){const [a,b]=state.compare, result=kinship(data,a,b,state.showTentative), connection=familyConnection(data,a,b,state.showTentative), pa=people.get(a),pb=people.get(b);return heading('Relationships','Explore biological kinship and family connections between two people.',btn('new-relationship',icon('plus')+' Add relationship','','button primary'))+`<section class="surface compare-panel"><div class="compare-inputs"><label>First person<div class="compare-person">${avatar(pa)}<select id="compare-a">${personOptions(a)}</select></div></label><span class="compare-symbol">${icon('link',23)}</span><label>Second person<div class="compare-person">${avatar(pb)}<select id="compare-b">${personOptions(b)}</select></div></label></div><label class="switch-label compare-toggle"><input type="checkbox" id="tentative" ${state.showTentative?'checked':''}><span class="switch"></span> Include unconfirmed research links</label><div class="result-banner"><div><div class="eyebrow">BIOLOGICAL RELATIONSHIP</div><h2>${relationText(result)}</h2><p>${result.unverified?'Hypothetical path includes uncertain research links.':'Calculated from family-reported biological parent records.'}${result.common.some(c=>people.get(c.id)?.record_status==='placeholder')?' Shared ancestor identities are incomplete.':''}</p></div>${btn('show-comparison',icon('tree',18)+' Show on tree','','button primary')}</div>${result.connections.length?`<div class="direct-links"><h3>Recorded connections</h3>${result.connections.map(r=>`<span>${html(label(r.type))} ${badge(r.status)} ${btn('edit-relationship',icon('edit',14),`data-id="${html(r.id)}" aria-label="Edit relationship"`,'icon-button flat')}</span>`).join('')}</div>`:''}${connection?.length?`<div class="family-path"><h3>Recorded family connection</h3><div class="path-chain connection-chain">${personLink(a)}${connection.map(step=>`<span class="connection-step">${html(stepLabel(step))}${uncertain(step.relationship.status)?' · '+html(label(step.relationship.status)):''} ${icon('arrow',13)}</span>${personLink(step.to)}`).join('')}</div></div>`:''}<h3 class="path-heading">Nearest common ancestors</h3>${result.common.map(c=>`<article class="ancestor-card"><div class="ancestor-card-title">${avatar(people.get(c.id))}<div>${personLink(c.id)}<div class="muted">${c.n} generations from ${html(name(a))} · ${c.m} from ${html(name(b))}</div></div>${badge(people.get(c.id).record_status)}<span class="badge">${html(c.label)}</span></div><div class="path-columns">${[c.left,c.right].map(paths=>`<div>${paths.map(path=>`<div class="path-chain">${path.map((id,i)=>`${i?'<span class="path-arrow">↑</span>':''}${personLink(id)}`).join('')}</div>`).join('')}</div>`).join('')}</div></article>`).join('')||'<div class="empty-state">No common biological ancestor is recorded for this pair.</div>'}</section>`;}
 function eventCard(e){return `<article class="record-card"><div class="record-top"><span class="record-type">${html(label(e.type))}</span>${btn('edit-event',icon('edit',15),`data-id="${html(e.id)}" aria-label="Edit event"`,'icon-button flat')}</div><strong>${html(formatDate(e.date,e.date_precision))}</strong> ${badge(e.status)}${e.place?`<p>${html(e.place)}</p>`:''}${e.detail?`<p>${html(e.detail)}</p>`:''}<div class="linked-people">${e.person_ids.map(personLink).join(' · ')}</div></article>`;}
 function noteCard(n){return `<article class="record-card"><div class="record-top"><span class="record-type">${html(label(n.kind))}</span>${btn('edit-note',icon('edit',15),`data-id="${html(n.id)}" aria-label="Edit note"`,'icon-button flat')}</div>${badge(n.status)}<p class="note-text">${html(n.text)}</p>${n.source?`<div class="source-text">Source · ${html(n.source)}</div>`:''}<div class="linked-people">${n.person_ids.map(personLink).join(' · ')}</div></article>`;}
@@ -684,7 +859,15 @@ function toggleResearch(enabled){
       inspector=false;
       state.selected=defaultPair()[0];
     }
-    if(needsResearch(state.branch)||state.mode==='shared'&&state.compare.some(needsResearch)){
+    if(state.mode==='shared'&&!kinship(data,...state.compare,false).common.length){
+      state.mode='all';
+      state.branch=state.selected;
+      state.camera=null;
+      render({target:state.selected,locate:true});
+      toast('This comparison needs unconfirmed research. Back restores the paths.');
+      return;
+    }
+    if(needsResearch(state.branch)){
       state.mode='all';
       state.branch=state.selected;
     }
@@ -692,9 +875,9 @@ function toggleResearch(enabled){
   focusCentered=fitted=false;
   render();
 }
-function showFocus(mode='all'){
+function showFocus(){
   rememberView();
-  state.compare=defaultPair();state.mode=mode;state.collapsed.clear();state.selected=state.compare[0];state.profileTab='overview';go('tree',true);
+  state.compare=defaultPair();state.mode='all';state.collapsed.clear();state.selected=state.compare[0];state.profileTab='overview';go('tree',true);
 }
 function showBranch(){
   const research=!state.showTentative&&needsResearch(state.selected);
@@ -916,6 +1099,22 @@ function initGraph(target,locate){
   else if(state.camera)applyCamera();
   else if(state.mode==='all')centerFocus();
   else if(state.mode==='ancestors'||state.mode==='descendants')openLineage();
+  else if(state.mode==='shared'&&fit(box(),graphLayout).scale<.64){
+    // Start at the shared ancestors, keeping the names readable on phones.
+    const b=box();
+    const common=kinship(data,...state.compare,state.showTentative).common;
+    const top=graphLayout.positions.get(common[0]?.id);
+    if(!top)fitGraph();
+    else{
+      const scale=.68;
+      const centres=common.map(c=>graphLayout.positions.get(c.id)).filter(Boolean).map(p=>p.x+CARD_W/2);
+      const middle=(Math.min(...centres)+Math.max(...centres))/2;
+      const x=(Math.max(...centres)-Math.min(...centres)+CARD_W)*scale<=b.w?middle:centres[0];
+      state.camera={scale,x:b.x+b.w/2-x*scale,y:b.y+16-top.y*scale};
+      focusCentered=fitted=false;
+      applyCamera();
+    }
+  }
   else if(state.mode==='family'){
     const bounds=box();
     const scale=Math.min(1.12,bounds.w/(graphLayout.width-48),bounds.h/graphLayout.height);
@@ -1234,7 +1433,10 @@ document.addEventListener('click',event=>{const b=event.target.closest('[data-ac
     case'person':choosePerson(b.dataset.id);break;
     case'search-select':choosePerson(b.dataset.id,true);break;
     case'focus-couple':showFocus();break;
-    case'focus-ancestry':showFocus('shared');break;
+    case'focus-ancestry':openAncestry(state.mode==='shared'?state.compare:[]);break;
+    case'couple-ancestry':openAncestry(defaultPair());break;
+    case'person-ancestry':openAncestry([state.selected]);break;
+    case'change-pair':openAncestry(state.compare);break;
     case'branch-selected':showBranch();break;
     case'compare-selected':{
       const other=data.focus_ids.find(id=>id!==state.selected)||data.people.find(p=>p.id!==state.selected)?.id||state.selected;
@@ -1258,7 +1460,10 @@ document.addEventListener('click',event=>{const b=event.target.closest('[data-ac
     case'zoom-in':zoom(1.25);break;
     case'zoom-out':zoom(.8);break;
     case'fit':rememberView();moved();fitGraph();break;
-    case'show-comparison':rememberView();state.mode='shared';state.collapsed.clear();state.selected=state.compare[0];go('tree',true);break;
+    case'show-comparison':
+      if(state.compare[0]===state.compare[1]||!kinship(data,...state.compare,state.showTentative).common.length)openAncestry(state.compare);
+      else showSharedPaths(state.compare,state.showTentative);
+      break;
     case'close-dialog':$('#record-dialog').close();break;
     case'delete-record':deleteRecord();break;
     case'export':download(data,`ismail-rajab-archive-${new Date().toISOString().slice(0,10)}.json`);toast('Complete archive exported.');break;

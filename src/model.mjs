@@ -98,7 +98,7 @@ export function ancestors(data, person, includeUncertain = false) {
   return {distance, paths};
 }
 const ordinal = n => `${n}${n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th')}`;
-function generationTitle(n) { return n===1?'parent':n===2?'grandparent':`${'great-'.repeat(n-2)}grandparent`; }
+export function generationTitle(n) { return n===1?'parent':n===2?'grandparent':`${'great-'.repeat(n-2)}grandparent`; }
 export function kinship(data, a, b, includeUncertain = false) {
   if (!data.people.some(p=>p.id===a)||!data.people.some(p=>p.id===b)) return {label:'Choose two recorded people',common:[],graphIds:new Set([a,b]),pathEdges:[],connections:[],unverified:false};
   const A=ancestors(data,a,includeUncertain), B=ancestors(data,b,includeUncertain);
