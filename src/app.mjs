@@ -1,12 +1,15 @@
 import {MAX_PHOTO_BYTES,drawPhoto} from './photo.mjs?v=photo1';
 import {centered,fit,resize,anchored,constrain,scrollDelta,reveal,reanchor} from './camera.mjs?v=explore1';
 import {statuses,types,label,uncertain,indexing,parentEdge,visibleRelationships,kinship,relatives,searchPeople,formatDate,years,validate,redact,familyConnection,stepLabel} from './model.mjs';
-import {layoutGraph,connectionGeometry,CARD_W,CARD_H,PORTRAIT,collapseBranches} from './layout.mjs?v=family2';
+import {layoutGraph,connectionGeometry,CARD_W,CARD_H,PORTRAIT,collapseBranches} from './layout.mjs?v=glass1';
 import {legacyCopies,legacyExport,login,logout,isAdmin,publish,readArchive,publishPhoto} from './storage.mjs?v=photo1';
 const $=selector=>document.querySelector(selector);
 const html=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={tree:'<path d="M12 3v5m-7 8v-5h14v5M12 8v3"/><rect x="9" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/>',people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m5 9v-2a5 5 0 0 0-4-5"/>',link:'<path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-2 2m3 6a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l2-2"/>',book:'<path d="M12 5v15M3 5c4-2 6-1 9 1 3-2 5-3 9-1v14c-4-2-6-1-9 1-3-2-5-3-9-1z"/>',research:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5m-10-8h.01M9 8a2 2 0 1 1 3 2c-1 .7-1 1-1 1.5"/>',database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',fit:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',chevron:'<path d="m9 18 6-6-6-6"/>',down:'<path d="m6 9 6 6 6-6"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',edit:'<path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14z"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',check:'<path d="m5 12 4 4L19 6"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 17v4h16v-4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',camera:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="m7 6 2-3h6l2 3"/><circle cx="12" cy="13" r="4"/>',arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',collapse:'<path d="M5 12h14M12 5v.01M12 19v.01"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',heart:'<path d="M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 4 0 9 8 14 8-5 12-10 8-14z"/>'};
 const icon=(name,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]||''}</svg>`;
+icons.ancestors='<circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="12" cy="19" r="3"/><path d="M5 8v4h14V8m-7 4v4"/>';
+icons.descendants='<g transform="rotate(180 12 12)">'+icons.ancestors+'</g>';
+icons.trash='<path d="M4 6h16m-11 0V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7"/>';
 icons.back='<path d="M10 6l-6 6 6 6M4 12h16"/>';
 icons.expand='<path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M3 3l6 6m6 6 6 6M3 21l6-6m6-6 6-6"/>';
 icons.locate='<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>';
@@ -71,6 +74,7 @@ async function persist(next,change){
   if(errors.length)throw Error(errors.join('\n'));
   publishing=true;
   const dialog=$('#record-dialog'),submit=dialog.querySelector('[type=submit]');
+  const labelBeforeSave=submit?.textContent;
   const buttons=Array.from(dialog.querySelectorAll('button'));
   for(const button of buttons)button.disabled=true;
   dialog.setAttribute('aria-busy','true');
@@ -84,7 +88,7 @@ async function persist(next,change){
     publishing=false;
     dialog.removeAttribute('aria-busy');
     for(const button of buttons)button.disabled=false;
-    if(submit)submit.textContent='Publish changes';
+    if(submit)submit.textContent=labelBeforeSave;
   }
 }
 let checking=false;
@@ -125,8 +129,7 @@ function graphSubset(){
   edges=edges.filter(r=>ids.has(r.source_id)&&ids.has(r.target_id));
   return {list:data.people.filter(p=>ids.has(p.id)),edges,result};
 }
-function edgeMarkup(edges,positions){
-  const {paths,rings,dots}=connectionGeometry(edges,positions);
+function edgeMarkup(edges,{paths,rings,dots}){
   const subject=inspector?state.selected:state.mode==='family'?state.branch:null;
   const parents=new Set(edges.filter(r=>parentEdge(r)&&r.target_id===subject&&!uncertain(r.status)).map(r=>r.source_id));
   function active({relationship:r,ids}){
@@ -144,12 +147,25 @@ function edgeMarkup(edges,positions){
     return halo+path+
       (uncertain(r.status)?`<text class="question-mark" x="${+x+6}" y="${+y-6}">?</text>`:'');
   });
-  for(const {x,y} of rings)markup.push(`<path d="M${x} ${y-5}l5 5-5 5-5-5Z" fill="#926632"/>`);
+  const couples=rings.map(({x,y,span,partners})=>{
+    const width=span+2*(PORTRAIT+9);
+    const height=2*(PORTRAIT+9);
+    const dim=subject&&!partners.includes(subject)?' dim':'';
+    return `<rect class="couple${dim}" x="${x-width/2}" y="${y-height/2}" width="${width}" height="${height}" rx="${height/2}"/>`;
+  });
+  for(const {x,y} of rings)markup.push(`<path class="marriage" d="M${x} ${y-5}l5 5-5 5-5-5Z"/>`);
   for(const {x,y,branch} of dots)markup.push(`<circle cx="${x}" cy="${y}" r="3.2" class="junction rail-${branch}" />`);
-  return markup.join('');
+  return couples.join('')+markup.join('');
 }
 const treeModes=[['shared','Shared ancestry'],['all','Full tree'],['family','Immediate family'],['ancestors','Ancestors'],['descendants','Descendants']];
 function selectMode(mode){
+  if(mode==='ancestors'||mode==='descendants'){
+    const direction=mode==='ancestors'?'up':'down';
+    if(relatives(data,state.selected,direction,state.showTentative).size===1){
+      toast(`No ${mode} recorded for ${name(state.selected)} in this view.`);
+      return;
+    }
+  }
   rememberView();
   inspector=false;
   state.mode=mode;
@@ -227,13 +243,18 @@ function graphView(){
   const shared=new Set(result.common.map(c=>c.id)), focus=new Set(data.focus_ids);
   const subject=inspector?state.selected:state.mode==='family'?state.branch:null;
   const roles=familyLabels(edges,subject);
+  const lineageView=state.mode==='ancestors'||state.mode==='descendants';
+  const highlighted=subject||(lineageView?state.branch:null);
+  const geometry=connectionGeometry(edges,graphLayout.positions);
   const nodes=list.map(p=>{
+    const branch=geometry.childBranches.get(p.id);
+    const colour=branch==null?'':'rail-'+branch;
     const role=roles.get(p.id);
     const detail=role||parentCaption(p.id,edges);
     const pos=graphLayout.positions.get(p.id);
     const ancestor=shared.has(p.id)&&state.mode==='shared';
     const status=uncertain(p.record_status)?'?':ancestor?'★':state.collapsed.has(p.id)?'+':'';
-    return `<button type="button" class="portrait ${role?'relative':''} ${subject===p.id?'chosen':''} ${focus.has(p.id)?'origin':''} ${ancestor?'common':''}"
+    return `<button type="button" class="portrait ${colour} ${role?'relative':''} ${highlighted===p.id?'chosen':''} ${focus.has(p.id)?'origin':''} ${ancestor?'common':''}"
       style="left:${pos.x}px;top:${pos.y}px" data-action="person" data-id="${html(p.id)}"
       title="${html([p.display_name,detail].filter(Boolean).join(' · '))}" aria-label="View ${html(p.display_name)} ${html(detail)} · ${html(label(p.record_status))}${ancestor?' · Shared ancestor':''}">
       ${avatar(p)}${status?`<b>${status}</b>`:''}<span class="caption">${html(p.display_name)}</span>${detail?`<span class="lineage">${html(detail)}</span>`:''}</button>`;
@@ -243,7 +264,7 @@ function graphView(){
   return `<main class="canvas" style="--card:${CARD_W}px;--height:${CARD_H}px;--radius:${PORTRAIT}px">
     <div class="field" id="graph-viewport" tabindex="0" role="region" aria-label="Family tree. Use arrow keys to move, plus and minus to zoom, Home to return to MS and J.">
       <div class="graph-stage ${subject?'tracing':''}" id="graph-stage" style="width:${graphLayout.width}px;height:${graphLayout.height}px">
-        <svg class="edges" width="${graphLayout.width}" height="${graphLayout.height}" aria-hidden="true">${edgeMarkup(edges,graphLayout.positions)}</svg>${nodes}
+        <svg class="edges" width="${graphLayout.width}" height="${graphLayout.height}" aria-hidden="true">${edgeMarkup(edges,geometry)}</svg>${nodes}
       </div>
     </div>
     <header class="floating">
@@ -274,11 +295,32 @@ function graphView(){
     ${inspector?profile():''}
   </main>`;
 }
-function branchActions(id){
-  if(state.view!=='tree')return '';
-  const canCollapse=state.mode!=='shared'&&visibleRelationships(data,state.showTentative).some(r=>parentEdge(r)&&r.source_id===id);
-  return `<div class="branch-actions">${btn('mode','Ancestors','data-mode="ancestors"')}${btn('mode','Descendants','data-mode="descendants"')}
-    ${canCollapse?btn('collapse',state.collapsed.has(id)?'Expand descendants':'Collapse descendants',`data-id="${html(id)}"`):''}</div>`;
+function branchActions(){
+  if(!inspector)return '';
+  return `<nav class="branch-actions" aria-label="Explore this family">
+    ${btn('mode',icon('ancestors',20)+'Ancestors','data-mode="ancestors"')}
+    ${btn('branch-selected',icon('people',20)+'Family','aria-label="Immediate family" title="Immediate family"')}
+    ${btn('mode',icon('descendants',20)+'Descendants','data-mode="descendants"')}
+  </nav>`;
+}
+
+function collapseButton(id){
+  if(!inspector||state.mode==='shared')return '';
+  const hasChildren=visibleRelationships(data,state.showTentative).some(r=>parentEdge(r)&&r.source_id===id);
+  if(!hasChildren)return '';
+  const closed=state.collapsed.has(id);
+  return btn('collapse',icon(closed?'plus':'minus',16)+(closed?' Expand descendants':' Collapse descendants'),
+    `data-id="${html(id)}"`,'button full');
+}
+
+function portraitActions(person){
+  const id=`data-id="${html(person.id)}"`;
+  const upload=person.life_status==='deceased'?'':btn('upload-photo',
+    icon('camera',16)+(person.photo?' Update my photo':' Add my photo'),id,'button pale family-shortcut');
+  const remove=person.photo&&isAdmin()?btn('remove-photo',
+    icon('trash',16)+' Remove photo',id,'button danger family-shortcut'):'';
+  if(!upload&&!remove)return '';
+  return `<div class="person-actions">${upload}${remove}</div>`;
 }
 const mobileProfile=matchMedia('(max-width: 850px)');
 let profileFolded=false;
@@ -365,8 +407,9 @@ function profile(){const p=people.get(state.selected);if(!p)return '<aside class
   const connected=links.map(r=>{const other=r.source_id===p.id?r.target_id:r.source_id;const title=parentEdge(r)?`${r.type==='adoptive_parent'?'Adoptive ':''}${r.target_id===p.id?'Parent':'Child'}`:label(r.type);return `<div class="connection-row">${avatar(people.get(other),'small-avatar')}<div><span class="muted tiny">${html(title)}${uncertain(r.status)?' · '+html(label(r.status)):''}</span>${personLink(other)}</div>${btn('edit-relationship',icon('edit',15),`data-id="${html(r.id)}" aria-label="Edit ${html(title)} link"`,'icon-button flat')}</div>`;});
   connected.push(...siblings);
   const overview=`<div class="profile-section"><h3>Personal details</h3><dl><dt>Life status</dt><dd>${html(label(p.life_status))}</dd><dt>Born</dt><dd>${html(formatDate(p.birth_date,p.birth_precision))}</dd>${p.death_date||p.life_status==='deceased'?`<dt>Died</dt><dd>${html(formatDate(p.death_date,p.death_precision))}</dd>`:''}${p.aliases?`<dt>Also known as</dt><dd>${html(p.aliases)}</dd>`:''}${p.maiden_name?`<dt>Maiden name</dt><dd>${html(p.maiden_name)}</dd>`:''}${p.occupation?`<dt>Occupation</dt><dd>${html(p.occupation)}</dd>`:''}${p.source?`<dt>Source</dt><dd>${html(p.source)}</dd>`:''}</dl>${p.notes?`<p class="bio">${html(p.notes)}</p>`:''}</div><div class="profile-section"><div class="section-heading"><h3>Family connections</h3><button class="text-link" data-action="profile-tab" data-tab="connections">${connected.length} links ${icon('chevron',14)}</button></div>${connected.slice(0,4).join('')||'<p class="muted">No recorded links.</p>'}${connected.length>4?btn('profile-tab','See all connections',`data-tab="connections"`,'text-link'):''}</div>`;
-  return `<aside class="profile-panel ${inspector&&profileFolded?'folded':''}">${profileHandle(p)}<div class="profile-top"><div class="profile-kicker">${inspector?'':'SELECTED PERSON'} ${btn('edit-person',icon('edit',16),`data-id="${html(p.id)}" aria-label="Edit person"`,'icon-button flat')}</div>${avatar(p,'profile-avatar')}${inspector?'':`<h2>${html(p.display_name)}</h2>`}${badge(p.record_status)}${data.focus_ids.includes(p.id)?'<span class="focal-badge">Focal person</span>':''}
-    <div class="person-actions">${inspector?btn('branch-selected',icon('tree',16)+' Immediate family','','button pale family-shortcut'):''}${p.life_status!=='deceased'?btn('upload-photo',icon('camera',17)+(p.photo?' Update my photo':' Add my photo'),`data-id="${html(p.id)}"`,'button pale family-shortcut'):''}</div></div><div class="profile-tabs" role="tablist">${[['overview','Overview'],['connections','Links'],['records','Records']].map(([id,t])=>`<button role="tab" aria-selected="${state.profileTab===id}" data-action="profile-tab" data-tab="${id}" class="${state.profileTab===id?'active':''}">${t}</button>`).join('')}</div><div class="profile-content">${state.profileTab==='overview'?overview:state.profileTab==='connections'?`<div class="profile-section"><div class="section-heading"><h3>Relationships</h3>${btn('new-relationship',icon('plus',15),'aria-label="Add relationship"','icon-button flat')}</div>${connected.join('')||'<p class="muted">No recorded links.</p>'}</div>`:`<div class="profile-section"><div class="section-heading"><h3>Life events</h3>${btn('new-event',icon('plus',15),'aria-label="Add event"','icon-button flat')}</div>${events.map(eventCard).join('')||'<p class="muted">No life events recorded.</p>'}</div><div class="profile-section"><div class="section-heading"><h3>Notes & sources</h3>${btn('new-note',icon('plus',15),'aria-label="Add note"','icon-button flat')}</div>${notes.map(noteCard).join('')||'<p class="muted">No linked notes.</p>'}</div>`}</div>${branchActions(p.id)}<div class="profile-footer">${inspector?'':btn('branch-selected',icon('tree',16)+' View family branch','','button full')}${btn('compare-selected',icon('link',16)+' Compare relationship','','button full pale')}</div></aside>`;
+  return `<aside class="profile-panel ${inspector&&profileFolded?'folded':''}">${profileHandle(p)}${branchActions()}<div class="profile-top"><div class="profile-kicker">${inspector?'':'SELECTED PERSON'} ${btn('edit-person',icon('edit',16),`data-id="${html(p.id)}" aria-label="Edit person"`,'icon-button flat')}</div>${avatar(p,'profile-avatar')}${inspector?'':`<h2>${html(p.display_name)}</h2>`}${badge(p.record_status)}${data.focus_ids.includes(p.id)?'<span class="focal-badge">Focal person</span>':''}
+    ${portraitActions(p)}
+  </div><div class="profile-tabs" role="tablist">${[['overview','Overview'],['connections','Links'],['records','Records']].map(([id,t])=>`<button role="tab" aria-selected="${state.profileTab===id}" data-action="profile-tab" data-tab="${id}" class="${state.profileTab===id?'active':''}">${t}</button>`).join('')}</div><div class="profile-content">${state.profileTab==='overview'?overview:state.profileTab==='connections'?`<div class="profile-section"><div class="section-heading"><h3>Relationships</h3>${btn('new-relationship',icon('plus',15),'aria-label="Add relationship"','icon-button flat')}</div>${connected.join('')||'<p class="muted">No recorded links.</p>'}</div>`:`<div class="profile-section"><div class="section-heading"><h3>Life events</h3>${btn('new-event',icon('plus',15),'aria-label="Add event"','icon-button flat')}</div>${events.map(eventCard).join('')||'<p class="muted">No life events recorded.</p>'}</div><div class="profile-section"><div class="section-heading"><h3>Notes & sources</h3>${btn('new-note',icon('plus',15),'aria-label="Add note"','icon-button flat')}</div>${notes.map(noteCard).join('')||'<p class="muted">No linked notes.</p>'}</div>`}</div><div class="profile-footer">${collapseButton(p.id)}${inspector?'':btn('branch-selected',icon('tree',16)+' View family branch','','button full')}${btn('compare-selected',icon('link',16)+' Compare relationship','','button full pale')}</div></aside>`;
 }
 function peoplePage(){return heading('Family members','Browse, search and maintain individual records.',btn('new-person',icon('plus')+' Add person','','button primary'))+`<div class="directory-layout"><section class="surface directory"><div class="directory-controls"><div class="search-box">${icon('search')}<input id="person-query" placeholder="Search names or aliases" value="${html(state.personQuery)}" aria-label="Search people"></div><label>Life status <select id="life-filter">${options(['all','living','deceased','unknown'],state.life)}</select></label><label>Record status <select id="status-filter">${options(['all',...statuses],state.personStatus)}</select></label></div><div id="directory-results">${directoryResults()}</div></section>${profile()}</div>`;}
 function directoryResults(){const list=searchPeople(data,state.personQuery).filter(p=>(state.life==='all'||p.life_status===state.life)&&(state.personStatus==='all'||p.record_status===state.personStatus)).sort((a,b)=>a.display_name.localeCompare(b.display_name));return `<div class="directory-count">${list.length} family records</div><div class="directory-table"><div class="table-head"><span>Name</span><span>Life status</span><span>Record status</span><span></span></div>${list.map(p=>`<div class="table-row ${p.id===state.selected?'row-selected':''}"><button data-action="person" data-id="${html(p.id)}" class="table-person">${avatar(p)}<span><strong>${html(p.display_name)}</strong><small>${html(p.aliases||years(p))}</small></span></button><span>${html(label(p.life_status))}</span><span>${badge(p.record_status)}</span>${btn('edit-person',icon('edit',16),`data-id="${html(p.id)}" aria-label="Edit ${html(p.display_name)}"`,'icon-button flat')}</div>`).join('')||'<div class="empty-state">No matching family members.</div>'}</div>`;}
@@ -720,11 +763,31 @@ function zoom(factor,x,y){
   state.camera=anchored(c,x??b.x+b.w/2,y??b.y+b.h/2,scale);
   pan();
 }
+// In a long branch, start with the chosen person and the nearest
+// generations at a readable size. Fit tree still shows the entire branch.
+function openLineage(){
+  const bounds=box();
+  const root=graphLayout.positions.get(state.branch);
+  const overview=fit(bounds,graphLayout);
+  if(!root||overview.scale>=.66)return fitGraph();
+  const scale=Math.min(.9,Math.max(.68,bounds.w/(2*CARD_W+48)),bounds.h/CARD_H);
+  const ancestors=state.mode==='ancestors';
+  const margin=Math.min(20,(bounds.h-CARD_H*scale)/2);
+  const top=ancestors?bounds.y+bounds.h-margin-CARD_H*scale:bounds.y+margin;
+  state.camera={
+    scale,
+    x:bounds.x+bounds.w/2-(root.x+CARD_W/2)*scale,
+    y:top-root.y*scale
+  };
+  focusCentered=fitted=false;
+  applyCamera();
+}
 function initGraph(target,locate){
   const v=$('#graph-viewport');
   if(target&&state.camera)revealPerson(target,locate);
   else if(state.camera)applyCamera();
   else if(state.mode==='all')centerFocus();
+  else if(state.mode==='ancestors'||state.mode==='descendants')openLineage();
   else if(state.mode==='family'){
     const bounds=box();
     const scale=Math.min(1.12,bounds.w/(graphLayout.width-48),bounds.h/graphLayout.height);
@@ -864,6 +927,41 @@ function fieldMarkup([key,title,type,required],entry){const value=entry[key]??''
   return `<label class="form-field ${type==='textarea'||type==='people'?'wide':''}"><span>${title}${required?' *':''}</span>${control}</label>`;
 }
 let editing=null;
+function confirmPhotoRemoval(id){
+  if(!isAdmin())return openLogin();
+  const person=people.get(id);
+  if(!person?.photo||publishing)return;
+  const dialog=$('#record-dialog');
+  dialog.innerHTML=`<form id="remove-portrait">
+    <div class="dialog-head"><h2 id="dialog-title">Remove photo?</h2></div>
+    <div class="form-body">
+      ${avatar(person,'profile-avatar')}
+      <p>${html(person.display_name)}’s initials will replace this photo for everyone. Earlier versions remain in GitHub history.</p>
+      <div id="form-error" class="form-error" role="alert" hidden></div>
+    </div>
+    <div class="dialog-footer">${btn('close-dialog','Cancel')}
+      <button type="submit" class="button danger">Remove photo</button>
+    </div>
+  </form>`;
+  dialog.querySelector('form').onsubmit=async event=>{
+    event.preventDefault();
+    if(publishing)return;
+    const error=dialog.querySelector('#form-error');
+    error.hidden=true;
+    try{
+      const next=structuredClone(data);
+      const entry=next.people.find(p=>p.id===id);
+      delete entry.photo;
+      await persist(next,{collection:'people',id,entry});
+      dialog.close();
+    }catch(e){
+      error.textContent=e.message||'Unable to remove this photo.';
+      error.hidden=false;
+    }
+  };
+  dialog.showModal();
+}
+
 function openPhoto(id){
   const person=people.get(id);
   if(!person||person.life_status==='deceased')return;
@@ -956,6 +1054,7 @@ function download(content,file){const url=URL.createObjectURL(new Blob([JSON.str
 $('#record-dialog').addEventListener('cancel',e=>{if(publishing)e.preventDefault();});
 document.addEventListener('click',event=>{const b=event.target.closest('[data-action]');if(!b){if(!event.target.closest('.global-search')&&$('#search-results'))$('#search-results').hidden=true;return;}const action=b.dataset.action;if(action!=='menu')menu(false);if(b.tagName==='A')event.preventDefault();if(action.startsWith('new-'))return openEditor(action.slice(4));if(action.startsWith('edit-'))return openEditor(action.slice(5),b.dataset.id);
   switch(action){
+    case 'remove-photo':confirmPhotoRemoval(b.dataset.id);break;
     case 'upload-photo':openPhoto(b.dataset.id);break;
     case 'login':openLogin();break;
     case 'logout':signOut();break;

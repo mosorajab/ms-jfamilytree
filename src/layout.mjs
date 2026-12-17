@@ -106,7 +106,7 @@ export function layoutGraph(people,edges,focusIds=[]) {
   const focal=new Set(focusIds);
   const focalParents=new Set(links.filter(r=>parentEdge(r)&&focal.has(r.target_id)).map(r=>r.source_id));
   function weight(a,b) {
-    if(focal.has(a)||focal.has(b))return 6;
+    if(focal.has(a)||focal.has(b))return 10;
     if(focalParents.has(a)||focalParents.has(b))return 2;
     return 1;
   }
@@ -187,14 +187,29 @@ export function layoutGraph(people,edges,focusIds=[]) {
     }
   }
 
-  // Improve the ordering by exchanging adjacent family units whenever doing
-  // so shortens the overall connectors and preserves recorded birth order.
+  // Score alternative orders without splitting couples or changing recorded birth order.
   const layoutLinks=links.filter(r=>r.type!=='spouse');
   // Keep sibling households contiguous, even when a spouse comes from
   // another branch. Penalise an unrelated household between two siblings.
   const households=new Map();
   for(const row of rows)for(const group of row){
     for(const unit of group.units)for(const id of unit.ids)households.set(id,unit);
+  }
+  // Compare whole households across each generation gap. If two households
+  // have their children in the reverse order, the connectors have to cross.
+  const betweenRows=new Map();
+  for(const [child,sources] of parents){
+    const first=sources[0];
+    const key=rankOf.get(first)+'/'+rankOf.get(child);
+    addTo(betweenRows,key,{parent:households.get(first),child});
+  }
+  const pairs=[];
+  for(const families of betweenRows.values()){
+    for(const [i,a] of families.entries()){
+      for(const b of families.slice(i+1)){
+        if(a.parent!==b.parent)pairs.push([a,b]);
+      }
+    }
   }
   const siblingSets=[...children.values()].filter(group=>group.length>1);
   function connectorCost() {
@@ -206,7 +221,13 @@ export function layoutGraph(people,edges,focusIds=[]) {
       const occupied=[...units].reduce((sum,unit)=>sum+unit.width,0);
       separation+=Math.max(0,Math.max(...ends)-Math.min(...xs)-occupied-innerGap*(units.size-1));
     }
-    return 8*separation+layoutLinks.reduce((sum,r)=>{
+    let crossings=0;
+    for(const [a,b] of pairs){
+      const above=center(a.parent.ids[0])-center(b.parent.ids[0]);
+      const below=center(a.child)-center(b.child);
+      if(above*below<0)crossings++;
+    }
+    return crossings*CARD_W*3+8*separation+layoutLinks.reduce((sum,r)=>{
       const distance=Math.abs(center(r.source_id)-center(r.target_id));
       return sum+(distance+distance*distance/width)*(r.type==='sibling' ? .6 : weight(r.source_id,r.target_id));
     },0);
@@ -214,29 +235,47 @@ export function layoutGraph(people,edges,focusIds=[]) {
   function shiftUnit(unit,delta) {
     for (const id of unit.ids) positions.get(id).x+=delta;
   }
+  function swapAdjacent(sequence,index){
+    const a=sequence[index],b=sequence[index+1];
+    const leftA=Math.min(...a.ids.map(id=>positions.get(id).x));
+    const leftB=Math.min(...b.ids.map(id=>positions.get(id).x));
+    shiftUnit(a,leftB-leftA+b.width-a.width);
+    shiftUnit(b,leftA-leftB);
+    sequence[index]=b;
+    sequence[index+1]=a;
+  }
   function shortenConnections() {
     let cost=connectorCost();
     for (let pass=0;pass<6;pass++) {
       let changed=false;
       const sequences=rows.flatMap(row=>[row,...row.map(g=>g.units)]);
       for (const sequence of sequences) {
-        for (let i=0;i<sequence.length-1;i++) {
-          const a=sequence[i],b=sequence[i+1];
-          if (siblingOrder(a,b,parentRecords)<0) continue;
-          const leftA=Math.min(...a.ids.map(id=>positions.get(id).x));
-          const leftB=Math.min(...b.ids.map(id=>positions.get(id).x));
-          const shiftA=leftB-leftA-a.width+b.width,shiftB=leftA-leftB;
-          shiftUnit(a,shiftA);
-          shiftUnit(b,shiftB);
-          const next=connectorCost();
-          if(next<cost-.01) {
-            [sequence[i],sequence[i+1]]=[b,a];
-            cost=next;
-            changed=true;
-          } else {
-            shiftUnit(a,-shiftA);
-            shiftUnit(b,-shiftB);
+        // Inserting a household several places over lets its children
+        // stay together even when the first adjacent swap costs more.
+        for(const unit of sequence.slice()){
+          const start=sequence.indexOf(unit);
+          let best=start;
+          for(const direction of [-1,1]){
+            let index=start;
+            for(let next=index+direction;sequence[next];next+=direction){
+              const other=sequence[next];
+              if(siblingOrder(unit,other,parentRecords)*direction<0)break;
+              swapAdjacent(sequence,Math.min(index,next));
+              const score=connectorCost();
+              if(score<cost-.01){best=next;cost=score;}
+              index=next;
+            }
+            // Restore the original positions for the other direction.
+            while(index!==start){
+              const prev=index-direction;
+              swapAdjacent(sequence,Math.min(index,prev));
+              index=prev;
+            }
           }
+          if(best===start)continue;
+          const step=Math.sign(best-start);
+          for(let i=start;i!==best;i+=step)swapAdjacent(sequence,Math.min(i,i+step));
+          changed=true;
         }
       }
       if(!changed)break;
@@ -279,6 +318,21 @@ export function layoutGraph(people,edges,focusIds=[]) {
     }
   }
   shortenConnections();
+  // When a couple joins two large families, use any remaining space in
+  // their row to balance the horizontal spans to both sets of parents.
+  for(const [rank,row] of rows.entries()){
+    const group=row.find(g=>g.ids.some(id=>focal.has(id)));
+    if(!group)continue;
+    const couple=group.units.find(u=>u.ids.some(id=>focal.has(id)));
+    const left=g=>Math.min(...g.ids.map(id=>positions.get(id).x));
+    const offset=desiredLeft(couple,[parents])-left(couple);
+    const block=rows.slice(rank).flat();
+    const start=Math.min(...block.map(left));
+    const end=Math.max(...block.map(g=>left(g)+g.width));
+    const delta=Math.max(PAD-start,Math.min(offset,width-PAD-end));
+    for(const g of block)shiftUnit(g,delta);
+    break;
+  }
   // Use open space in the parent row to bring each household closer
   // to its children. Hold the focal row steady while adjusting its parents.
   for(const row of rows){
@@ -333,6 +387,7 @@ function verticalChannel(preferred,top,bottom,positions) {
 /** Route connections with shared family rails and separate lanes in each gap.
  * Each path retains the original relationship type and confidence. */
 export function connectionGeometry(edges,positions) {
+  const childBranches=new Map();
   const paths=[], rings=[], dots=[], parentsByChild=new Map(), siblingGroups=new Map();
   const spouses=new Set();
   const pairKey=(a,b)=>JSON.stringify([a,b].sort());
@@ -361,7 +416,7 @@ export function connectionGeometry(edges,positions) {
         addPath(`M${cardCenter(left)} ${a.y+2*PORTRAIT} V${rail} H${cardCenter(right)} V${a.y+2*PORTRAIT}`,r);
       } else {
         addPath(`M${x1} ${y} H${x2}`,r);
-        if (r.type==='spouse') rings.push({x:(x1+x2)/2,y});
+        if (r.type==='spouse') rings.push({x:(x1+x2)/2,y,span:x2-x1+2*PORTRAIT,partners:[r.source_id,r.target_id]});
       }
     } else {
       const top=a.y<b.y?a:b,bottom=a.y<b.y?b:a;
@@ -419,6 +474,9 @@ export function connectionGeometry(edges,positions) {
         Math.abs(Math.abs(sourceXs[0]-sourceXs[1])-CARD_W-X_GAP)<.01;
       const parents=links.map(l=>l.source_id);
       const members=[...parents,...family.children];
+      for(const child of family.children){
+        if(!childBranches.has(child))childBranches.set(child,branch);
+      }
       if (paired) addPath(`M${mid} ${sourceY+PORTRAIT} V${start}`,r,members);
       else for (const x of sourceXs) addPath(`M${x} ${sourceY+2*PORTRAIT} V${start} H${mid}`,r,[parents[sourceXs.indexOf(x)],...family.children]);
       addPath(`M${mid} ${start} H${trunk} V${rail} M${left} ${rail} H${right}`,r,members);
@@ -444,7 +502,7 @@ export function connectionGeometry(edges,positions) {
     const stems=xs.map(x=>`M${x} ${rail} V${y+3}`).join(' ');
     addPath(`M${Math.min(...xs)} ${rail} H${Math.max(...xs)} ${stems}`,links[0],ids);
   }
-  return {paths,rings,dots};
+  return {paths,rings,dots,childBranches};
 }
 
 // A child shared with a still-visible branch remains reachable through it.
