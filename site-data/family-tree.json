@@ -807,9 +807,11 @@
       "birth_precision": "",
       "death_date": "",
       "death_precision": "",
-      "life_status": "unknown",
+      "life_status": "deceased",
       "record_status": "family_reported",
-      "notes": "User gave Yaseen Umar; Rajab surname from family context."
+      "notes": "User gave Yaseen Umar; Rajab surname from family context.",
+      "occupation": "",
+      "source": ""
     },
     {
       "id": "aisha_yo",
