@@ -7,17 +7,17 @@
   ],
   "people": [
     {
+      "id": "jahaan",
+      "display_name": "Jahaan Ismail",
       "aliases": "",
+      "maiden_name": "",
       "birth_date": "",
       "birth_precision": "",
       "death_date": "",
       "death_precision": "",
-      "display_name": "Jahaan Ismail",
-      "id": "jahaan",
       "life_status": "unknown",
-      "maiden_name": "",
-      "notes": "Youngest of three; focus person.",
-      "record_status": "family_reported"
+      "record_status": "family_reported",
+      "notes": "Youngest of three; focus person."
     },
     {
       "id": "ms",
