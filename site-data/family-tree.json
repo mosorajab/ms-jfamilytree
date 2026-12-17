@@ -190,7 +190,7 @@
     },
     {
       "id": "mariam",
-      "display_name": "Mariam Karodia",
+      "display_name": "Maryam Karodia",
       "aliases": "",
       "maiden_name": "",
       "birth_date": "",
@@ -199,7 +199,9 @@
       "death_precision": "",
       "life_status": "unknown",
       "record_status": "family_reported",
-      "notes": ""
+      "notes": "",
+      "occupation": "",
+      "source": ""
     },
     {
       "id": "aishah",
