@@ -144,3 +144,16 @@ test('sibling brackets only connect pairs without a shared parent in view',()=>{
   positions.delete('p');
   assert.deepEqual(brackets(),[['a','b','c']]);
 });
+
+test('each junction belongs to the same family as the connecting rail',()=>{
+  const edges=visibleRelationships(data,false);
+  const {positions}=layoutGraph(data.people,edges,data.focus_ids);
+  const {paths,dots}=connectionGeometry(edges,positions);
+  assert.ok(dots.length>0);
+  for(const dot of dots){
+    const rail=paths.find(path=>path.relationship===dot.relationship&&
+      path.d.includes(' M')&&path.branch===dot.branch);
+    assert.ok(rail);
+    assert.deepEqual(dot.ids,rail.ids);
+  }
+});

@@ -26,7 +26,6 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
 .field .spouse{stroke:#ad8859;stroke-width:1.7}
 .marriage{fill:#ac7135;stroke:#fff8ec;stroke-width:1.4}
 .couple{fill:#ffffffba;stroke:#253a401c;stroke-width:1}
-.couple.dim{opacity:.38}
 .overview .couple{display:none}
 .field .sibling {stroke:#71867e;stroke-dasharray:1 4}
 .field .uncertain {stroke:#ae7636;stroke-dasharray:6 5}
@@ -263,12 +262,26 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
 .portrait.relative .lineage{background:#e3eeea;color:#184943;box-shadow:none;border-radius:16px;padding:3px 10px;font-weight:650}
-.field .tracing .portrait:not(.relative){opacity:.64}
-.field .tracing .portrait:hover,.field .tracing .portrait:focus-visible{opacity:1}
-.field .tracing .edge:not(.active,.lit,.highlight){opacity:.45}
-.field .tracing .edge.active{stroke-width:2.6}
 .field .overview .lineage,.field .compact .portrait:not(.relative) .lineage{display:none}
 .field .overview .edge[class*="rail-"]{stroke-width:1}
+
+/* Keep the selected family legible as the canvas zooms out. */
+.tracing{--trace-ink:#072f30;--trace-width:3.8px}
+.tracing.compact{--trace-width:4.8px}
+.tracing.overview{--trace-width:6px}
+.tracing.tiny{--trace-width:8px}
+.tracing .edges .context{opacity:.16}
+.field .tracing .trace .edge.active{stroke:var(--trace-ink);stroke-width:var(--trace-width)}
+.tracing .trace .rail-clearance{stroke-width:calc(var(--trace-width) + 5px)}
+.tracing .trace .junction{fill:var(--trace-ink)}
+.tracing .trace .marriage{fill:#895619}
+.field .tracing .trace .uncertain{stroke-dasharray:8 7}
+.field .tracing .trace .sibling:not(.uncertain){stroke-dasharray:1 7}
+.field .tracing .portrait:not(.relative,.preview,:focus-visible){opacity:.28}
+.field .tracing .portrait.chosen .avatar{outline:3.5px solid var(--trace-ink)}
+@media(hover:hover){
+  .field .tracing .portrait:not(.relative):hover{opacity:1}
+}
 .canvas .person-actions:not(:empty){padding-top:10px}
 .canvas .profile-top .family-shortcut{flex:1;padding:6px;gap:5px;line-height:1.25;font-size:12px}
 .canvas .profile-top .family-shortcut svg{flex:none}
@@ -328,7 +341,6 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
 }
 .field .compact .relative .lineage{font-size:17px;line-height:19px}
 .field .compact .relative .caption{font-size:20px;line-height:21px}
-.field .tracing .portrait:not(.relative):hover{opacity:1}
 
 .sheet-bar{
   display:flex;align-items:center;position:sticky;top:0;z-index:2;

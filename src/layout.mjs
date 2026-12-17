@@ -487,14 +487,15 @@ export function connectionGeometry(edges,positions) {
       if (paired) addPath(`M${mid} ${sourceY+PORTRAIT} V${start}`,r,members);
       else for (const x of sourceXs) addPath(`M${x} ${sourceY+2*PORTRAIT} V${start} H${mid}`,r,[parents[sourceXs.indexOf(x)],...family.children]);
       addPath(`M${mid} ${start} H${trunk} V${rail} M${left} ${rail} H${right}`,r,members);
-      // Draw a junction only where the rail actually branches.
+      // Keep junctions with their rail when highlighting one family.
+      const junction=(x,y)=>dots.push({x,y,branch,ids:members,relationship:r});
       if(targetXs.length>1){
         for(const x of new Set([trunk,...targetXs])){
-          if(x>left&&x<right)dots.push({x,y:rail,branch});
+          if(x>left&&x<right)junction(x,rail);
         }
       }
       for (const x of targetXs) addPath(`M${x} ${rail} V${targetY}`,r,[...parents,family.children[targetXs.indexOf(x)]]);
-      if (sourceXs.length>1&&!paired) dots.push({x:mid,y:start});
+      if (sourceXs.length>1&&!paired) junction(mid,start);
     }
   }
 

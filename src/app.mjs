@@ -1,7 +1,7 @@
 import {MAX_PHOTO_BYTES,drawPhoto} from './photo.mjs?v=photo1';
 import {centered,fit,resize,anchored,constrain,scrollDelta,reveal,reanchor} from './camera.mjs?v=explore1';
 import {statuses,types,label,uncertain,indexing,parentEdge,visibleRelationships,kinship,generationTitle,relatives,searchPeople,formatDate,years,validate,redact,familyConnection,stepLabel} from './model.mjs?v=ancestry1';
-import {layoutGraph,connectionGeometry,CARD_W,CARD_H,PORTRAIT,collapseBranches} from './layout.mjs?v=siblings2';
+import {layoutGraph,connectionGeometry,CARD_W,CARD_H,PORTRAIT,collapseBranches} from './layout.mjs?v=focus1';
 import {legacyCopies,legacyExport,login,logout,isAdmin,publish,readArchive,publishPhoto} from './storage.mjs?v=photo1';
 const $=selector=>document.querySelector(selector);
 const html=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -130,33 +130,47 @@ function graphSubset(){
   edges=edges.filter(r=>ids.has(r.source_id)&&ids.has(r.target_id));
   return {list:data.people.filter(p=>ids.has(p.id)),edges,result};
 }
-function edgeMarkup(edges,{paths,rings,dots}){
-  const subject=inspector?state.selected:state.mode==='family'?state.branch:null;
+function edgeMarkup(edges,{paths,rings,dots},subject){
   const parents=new Set(edges.filter(r=>parentEdge(r)&&r.target_id===subject&&!uncertain(r.status)).map(r=>r.source_id));
+  // A child's stem begins at the centre of the parents' marriage line.
+  const connectedCouple=partners=>partners.includes(subject)||partners.every(id=>parents.has(id));
   function active({relationship:r,ids}){
     if(!subject)return false;
+    if(r.type==='spouse')return connectedCouple(ids);
     if(ids.includes(subject))return true;
     return parentEdge(r)&&!uncertain(r.status)&&ids.some(id=>parents.has(id))&&parents.has(r.source_id);
   }
-  // Draw selected paths last so unrelated crossings cannot interrupt them.
-  paths.sort((a,b)=>Number(active(a))-Number(active(b)));
-  const markup=paths.map(({d,relationship:r,ids,branch})=>{
-    const classes=['edge',branch==null?'':'rail-'+branch,r.type,uncertain(r.status)?'uncertain':'',state.mode==='shared'?'highlight':'',active({relationship:r,ids})?'active':''].join(' ');
-    const path=`<path d="${d}" class="${classes}" data-members="${html(JSON.stringify(ids))}"><title>${html(label(r.type))} · ${html(label(r.status))}</title></path>`;
-    const [,x,y]=d.match(/^M([\d.]+) ([\d.]+)/)||[];
-    const halo=parentEdge(r)?`<path d="${d}" class="rail-clearance"/>`:'';
-    return halo+path+
-      (uncertain(r.status)?`<text class="question-mark" x="${+x+6}" y="${+y-6}">?</text>`:'');
-  });
-  const couples=rings.map(({x,y,span,partners})=>{
+  // Fade the background as one layer so overlapping strokes stay faint.
+  const context=[],trace=[];
+  for(const {x,y,span,partners} of rings){
     const width=span+2*(PORTRAIT+9);
     const height=2*(PORTRAIT+9);
-    const dim=subject&&!partners.includes(subject)?' dim':'';
-    return `<rect class="couple${dim}" x="${x-width/2}" y="${y-height/2}" width="${width}" height="${height}" rx="${height/2}"/>`;
-  });
-  for(const {x,y} of rings)markup.push(`<path class="marriage" d="M${x} ${y-5}l5 5-5 5-5-5Z"/>`);
-  for(const {x,y,branch} of dots)markup.push(`<circle cx="${x}" cy="${y}" r="3.2" class="junction rail-${branch}" />`);
-  return couples.join('')+markup.join('');
+    const layer=connectedCouple(partners)?trace:context;
+    layer.push(`<rect class="couple" x="${x-width/2}" y="${y-height/2}" width="${width}" height="${height}" rx="${height/2}"/>`);
+  }
+  for(const segment of paths){
+    const {d,relationship:r,ids,branch}=segment;
+    const selected=active(segment);
+    const layer=selected?trace:context;
+    const classes=['edge',branch==null?'':'rail-'+branch,r.type,uncertain(r.status)?'uncertain':'',state.mode==='shared'?'highlight':'',selected?'active':''].join(' ');
+    if(parentEdge(r))layer.push(`<path d="${d}" class="rail-clearance"/>`);
+    layer.push(`<path d="${d}" class="${classes}" data-members="${html(JSON.stringify(ids))}"><title>${html(label(r.type))} · ${html(label(r.status))}</title></path>`);
+    if(uncertain(r.status)){
+      const [,x,y]=d.match(/^M([\d.]+) ([\d.]+)/)||[];
+      layer.push(`<text class="question-mark" x="${+x+6}" y="${+y-6}">?</text>`);
+    }
+  }
+  for(const {x,y,partners} of rings){
+    const layer=connectedCouple(partners)?trace:context;
+    layer.push(`<path class="marriage" d="M${x} ${y-5}l5 5-5 5-5-5Z"/>`);
+  }
+  for(const dot of dots){
+    const {x,y,branch}=dot;
+    const selected=active(dot);
+    const layer=selected?trace:context;
+    layer.push(`<circle cx="${x}" cy="${y}" r="${selected?4.4:3.2}" class="junction rail-${branch}" />`);
+  }
+  return `<g class="context">${context.join('')}</g><g class="trace">${trace.join('')}</g>`;
 }
 const treeModes=[['shared','Shared ancestry'],['all','Full tree'],['family','Immediate family'],['ancestors','Ancestors'],['descendants','Descendants']];
 function selectMode(mode){
@@ -270,7 +284,7 @@ function graphView(){
   return `<main class="canvas" style="--card:${CARD_W}px;--height:${CARD_H}px;--radius:${PORTRAIT}px">
     <div class="field" id="graph-viewport" tabindex="0" role="region" aria-label="Family tree. Use arrow keys to move, plus and minus to zoom, Home to return to MS and J.">
       <div class="graph-stage ${subject?'tracing':''}" id="graph-stage" style="width:${graphLayout.width}px;height:${graphLayout.height}px">
-        <svg class="edges" width="${graphLayout.width}" height="${graphLayout.height}" aria-hidden="true">${edgeMarkup(edges,geometry)}</svg>${nodes}
+        <svg class="edges" width="${graphLayout.width}" height="${graphLayout.height}" aria-hidden="true">${edgeMarkup(edges,geometry,subject)}</svg>${nodes}
       </div>
     </div>
     <header class="floating">
