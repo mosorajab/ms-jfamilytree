@@ -50,11 +50,18 @@ for(const research of [false,true]){
     }
   });
   test(`connectors clear unrelated portraits and labels, research ${research}`,()=>{
-    for(const {d,ids} of connectionGeometry(edges,graph.positions).paths){
+    const {paths,rings}=connectionGeometry(edges,graph.positions);
+    for(const {d,ids,relationship} of paths){
       let x,y;
       for(const [,cmd,a,b] of d.matchAll(/([MHV])(-?[\d.]+)(?: (-?[\d.]+))?/g)){
         if(cmd==='M'){x=+a;y=+b;continue;}
         const nx=cmd==='H'?+a:x,ny=cmd==='V'?+a:y;
+        if(cmd==='V'&&relationship.type==='biological_parent'){
+          for(const ring of rings){
+            if(ring.y<=Math.min(y,ny)||ring.y>=Math.max(y,ny))continue;
+            assert.ok(Math.abs(x-ring.x)>6,'A line passes through another couple’s marriage marker');
+          }
+        }
         for(const [id,p] of graph.positions){
           if(ids.includes(id))continue;
           const left=p.x+CARD_W/2-PORTRAIT;

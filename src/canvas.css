@@ -150,3 +150,34 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
   #editor-form :is(input,select,textarea){font-size:16px}
   #editor-form .dialog-footer{flex-wrap:wrap;gap:6px}
 }
+
+/* Family rails share a colour from the parents to every child. */
+.rail-0{--rail:#457d73}
+.rail-1{--rail:#867498}
+.rail-2{--rail:#a27248}
+.rail-3{--rail:#527b9a}
+.field .edge[class*="rail-"]:not(.uncertain,.lit,.active,.highlight){stroke:var(--rail);stroke-width:2}
+.rail-clearance{fill:none;stroke:var(--paper);stroke-width:7}
+.junction{fill:var(--rail,#567369)}
+.field .edge.adoptive_parent{stroke-width:5!important}
+.field .spouse{stroke:#ad7a37;stroke-width:2.2}
+.field .portrait .avatar{background:#e4ede6;color:#325847;box-shadow:0 0 0 1px #b7cdbd}
+.field .portrait.origin .avatar{background:var(--pine);color:white;box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--bronze),0 0 0 6px var(--paper),0 0 0 7px #bc995f}
+.field .portrait.common .avatar{background:#f6e2bb;color:#744a16}
+.portrait .lineage{
+  margin-top:-5px;max-width:100%;font-size:12px;line-height:15px;font-weight:450;
+  color:#54655d;text-wrap:balance;background:var(--paper);box-shadow:0 0 0 3px var(--paper);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.portrait.relative .lineage{background:#e1eee5;color:#174838;box-shadow:none;border-radius:16px;padding:3px 10px;font-weight:650}
+.field .tracing .portrait:not(.relative){opacity:.42}
+.field .tracing .portrait:hover,.field .tracing .portrait:focus-visible{opacity:1}
+.field .tracing .edge:not(.active,.lit,.highlight){opacity:.32}
+.field .tracing .edge.active{stroke-width:3}
+.field .overview .lineage,.field .compact .portrait:not(.relative) .lineage{display:none}
+.field .overview .edge[class*="rail-"]{stroke-width:1}
+.canvas .profile-top .family-shortcut{display:flex;width:100%;margin:8px 0}
+.canvas .profile-footer:has(:only-child){grid-template-columns:1fr}
+.field .compact .relative .lineage{font-size:17px;line-height:19px}
+.field .compact .relative .caption{font-size:20px;line-height:21px}
+.field .tracing .portrait:not(.relative):hover{opacity:1}
