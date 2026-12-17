@@ -2577,7 +2577,7 @@
     {
       "source_id": "87090cfb-b95c-4771-9142-ef74422df440",
       "target_id": "ba18ce04-510b-43f8-8ed6-7377af2bdddf",
-      "type": "biological_parent",
+      "type": "sibling",
       "status": "family_reported",
       "child_order": "1",
       "notes": "",
