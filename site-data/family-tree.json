@@ -2504,6 +2504,16 @@
       "notes": "",
       "source": "",
       "id": "4b0e21a3-354d-4331-8a8b-184145040c6f"
+    },
+    {
+      "source_id": "parzana",
+      "target_id": "ca67ce13-3d18-435e-a4c8-700f5478e450",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "",
+      "source": "",
+      "id": "11248d46-baa5-4d75-8696-c1525b33abaf"
     }
   ],
   "events": [
