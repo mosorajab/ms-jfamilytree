@@ -2253,6 +2253,16 @@
       "status": "archival_candidate",
       "child_order": "",
       "notes": "Birth order unknown."
+    },
+    {
+      "source_id": "ac6a1950-a155-4a63-b1e6-e0fb71389bb3",
+      "target_id": "yo",
+      "type": "sibling",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "",
+      "source": "",
+      "id": "b1a12776-8da0-47d7-b69c-e8ff0b1d4cd3"
     }
   ],
   "events": [
