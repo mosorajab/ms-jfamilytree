@@ -5,12 +5,16 @@ import {validate,kinship} from '../src/model.mjs';
 const graph=JSON.parse(await readFile(new URL('../site-data/family-tree.json',import.meta.url),'utf8'));
 test('published archive validates and includes the full family handover',()=>{
   assert.deepEqual(validate(graph),[]);
-  assert.equal(graph.people.length,79);
-  assert.equal(graph.relationships.length,132);
+  assert.equal(graph.people.length,84);
+  assert.equal(graph.relationships.length,144);
   assert.equal(graph.events.length,3);
-  assert.equal(graph.notes.length,14);
+  assert.equal(graph.notes.length,15);
   assert.equal(graph.open_questions.length,12);
   assert.equal(kinship(graph,...graph.focus_ids).label,'3rd cousins once removed');
+  assert.equal(kinship(graph,'yo','ms').label,'First person is great-grandparent of the second');
+  for (const id of ['rajab_habib','rajab_majid','rajab_akbar','rajab_mohamed','yo','rajab_hawa','rajab_sogra']) {
+    for (const parent of ['rosendeen_hajee','rajab_hafijaan']) assert.ok(graph.relationships.some(r=>r.source_id===parent&&r.target_id===id&&r.type==='biological_parent'&&r.status==='family_reported'));
+  }
 });
 
 test('confirmed and research views keep siblings and spouse pairs on the same generation',async()=>{

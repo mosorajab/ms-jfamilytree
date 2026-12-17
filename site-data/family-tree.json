@@ -800,8 +800,8 @@
     },
     {
       "id": "yo",
-      "display_name": "Yaseen Umar Rajab",
-      "aliases": "Y.O.; possible archival variant Yasin (Omar) Rajab",
+      "display_name": "Yasin Omar Rajab",
+      "aliases": "Y.O.; Yaseen Umar Rajab; Yasin (Omar) Rajab",
       "maiden_name": "",
       "birth_date": "",
       "birth_precision": "",
@@ -809,9 +809,9 @@
       "death_precision": "",
       "life_status": "deceased",
       "record_status": "family_reported",
-      "notes": "User gave Yaseen Umar; Rajab surname from family context.",
+      "notes": "User gave Yaseen Umar; Rajab surname from family context. | Mohamed Sohail Rajab confirms Yasin Omar is his great-grandfather.",
       "occupation": "",
-      "source": ""
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
     },
     {
       "id": "aisha_yo",
@@ -950,15 +950,16 @@
     {
       "id": "rosendeen_hajee",
       "display_name": "Hajee Rosendeen Rajab",
-      "aliases": "",
+      "aliases": "Rosendene Rajab; Rosendeen Rajab",
       "maiden_name": "",
       "birth_date": "1887",
       "birth_precision": "year",
       "death_date": "",
       "death_precision": "",
       "life_status": "unknown",
-      "record_status": "archival_candidate",
-      "notes": ""
+      "record_status": "family_reported",
+      "notes": "Reported father of the Rajab brothers and sisters; previously recorded as Hajee Rosendeen Rajab.",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
     },
     {
       "id": "rosendeen_sr",
@@ -983,21 +984,24 @@
       "death_date": "",
       "death_precision": "",
       "life_status": "unknown",
-      "record_status": "archival_candidate",
-      "notes": ""
+      "record_status": "family_reported",
+      "notes": "",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
     },
     {
       "id": "rajab_habib",
       "display_name": "Habib Mohamed Rajab",
-      "aliases": "",
+      "aliases": "A.M. Rajab; Habib Mohamed (A.M.) Rajab",
       "maiden_name": "",
-      "birth_date": "1915-07-18",
+      "birth_date": "1915-07-17",
       "birth_precision": "day",
-      "death_date": "",
-      "death_precision": "",
-      "life_status": "unknown",
-      "record_status": "archival_candidate",
-      "notes": ""
+      "death_date": "1973-10-07",
+      "death_precision": "day",
+      "life_status": "deceased",
+      "record_status": "family_reported",
+      "notes": "Born in Durban. Became chairman of the South African Indian Congress in 1970 and helped defend the Grey Street trading district against dispossession. Buried at Brooke Street Cemetery. SA History Online gives 17 July 1915; the earlier archive recorded 18 July 1915.",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5 | https://sahistory.org.za/dated-event/trader-and-art-collector-habib-rajab-born | https://www.facebook.com/ndaviral/posts/on-this-day-17-july-the-cultural-and-economic-heritage-of-durbans-indian-communi/1456272913186976/",
+      "occupation": "Trader, art collector and community leader"
     },
     {
       "id": "rajab_majid",
@@ -1009,21 +1013,23 @@
       "death_date": "",
       "death_precision": "",
       "life_status": "unknown",
-      "record_status": "archival_candidate",
-      "notes": ""
+      "record_status": "family_reported",
+      "notes": "",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
     },
     {
       "id": "rajab_akbar",
-      "display_name": "Akbar Rajab",
-      "aliases": "",
+      "display_name": "Ali Akbar Rajab",
+      "aliases": "Akbar Rajab; A.K. Rajab; Kamroo",
       "maiden_name": "",
       "birth_date": "",
       "birth_precision": "",
       "death_date": "",
       "death_precision": "",
       "life_status": "unknown",
-      "record_status": "archival_candidate",
-      "notes": ""
+      "record_status": "family_reported",
+      "notes": "Reported association with the Shah Jehan cinema and Sumit (also recorded as Summit) Furnishers on Victoria Street, Durban. Details await independent verification.",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5 | https://www.facebook.com/groups/88075752969/posts/10163363128387970/"
     },
     {
       "id": "rajab_idris",
@@ -1065,6 +1071,62 @@
       "notes": "",
       "source": "",
       "id": "ac6a1950-a155-4a63-b1e6-e0fb71389bb3"
+    },
+    {
+      "id": "rajab_hafijaan",
+      "display_name": "Hafijaan Rajab",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": "",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
+    },
+    {
+      "id": "rajab_hawa",
+      "display_name": "Hawa Rajab",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": "",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
+    },
+    {
+      "id": "rajab_sogra",
+      "display_name": "Sogra Rajab",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": "",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
+    },
+    {
+      "id": "rajab_hanifa",
+      "display_name": "Hanifa Rajab",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": "",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
     }
   ],
   "relationships": [
@@ -2198,45 +2260,50 @@
       "source_id": "rosendeen_hajee",
       "target_id": "rajab_mohamed",
       "type": "biological_parent",
-      "status": "archival_candidate",
+      "status": "family_reported",
       "child_order": "",
-      "notes": "Reported son #1 among sons; Y.O. identity match not independently confirmed."
+      "notes": "Reported son #1 among sons; Y.O. identity match not independently confirmed. | Family update identifies this relationship.",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
     },
     {
       "id": "r127",
       "source_id": "rosendeen_hajee",
       "target_id": "rajab_habib",
       "type": "biological_parent",
-      "status": "archival_candidate",
+      "status": "family_reported",
       "child_order": "",
-      "notes": "Reported son #2 among sons; Y.O. identity match not independently confirmed."
+      "notes": "Reported son #2 among sons; Y.O. identity match not independently confirmed. | Family update identifies this relationship.",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
     },
     {
       "id": "r128",
       "source_id": "rosendeen_hajee",
       "target_id": "rajab_majid",
       "type": "biological_parent",
-      "status": "archival_candidate",
+      "status": "family_reported",
       "child_order": "",
-      "notes": "Reported son #3 among sons; Y.O. identity match not independently confirmed."
+      "notes": "Reported son #3 among sons; Y.O. identity match not independently confirmed. | Family update identifies this relationship.",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
     },
     {
       "id": "r129",
       "source_id": "rosendeen_hajee",
       "target_id": "yo",
       "type": "biological_parent",
-      "status": "archival_candidate",
+      "status": "family_reported",
       "child_order": "",
-      "notes": "Reported son #4 among sons; Y.O. identity match not independently confirmed."
+      "notes": "Reported son #4 among sons; Y.O. identity match not independently confirmed. | Family update identifies this relationship.",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
     },
     {
       "id": "r130",
       "source_id": "rosendeen_hajee",
       "target_id": "rajab_akbar",
       "type": "biological_parent",
-      "status": "archival_candidate",
+      "status": "family_reported",
       "child_order": "",
-      "notes": "Reported son #5 among sons; Y.O. identity match not independently confirmed."
+      "notes": "Reported son #5 among sons; Y.O. identity match not independently confirmed. | Family update identifies this relationship.",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
     },
     {
       "id": "r131",
@@ -2265,6 +2332,116 @@
       "notes": "",
       "source": "",
       "id": "b1a12776-8da0-47d7-b69c-e8ff0b1d4cd3"
+    },
+    {
+      "id": "rajab_spouse_rosendeen_hajee_rajab_hafijaan",
+      "source_id": "rosendeen_hajee",
+      "target_id": "rajab_hafijaan",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
+    },
+    {
+      "id": "rajab_biological_parent_rajab_hafijaan_rajab_habib",
+      "source_id": "rajab_hafijaan",
+      "target_id": "rajab_habib",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
+    },
+    {
+      "id": "rajab_biological_parent_rajab_hafijaan_rajab_majid",
+      "source_id": "rajab_hafijaan",
+      "target_id": "rajab_majid",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
+    },
+    {
+      "id": "rajab_biological_parent_rajab_hafijaan_rajab_akbar",
+      "source_id": "rajab_hafijaan",
+      "target_id": "rajab_akbar",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
+    },
+    {
+      "id": "rajab_biological_parent_rajab_hafijaan_rajab_mohamed",
+      "source_id": "rajab_hafijaan",
+      "target_id": "rajab_mohamed",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
+    },
+    {
+      "id": "rajab_biological_parent_rajab_hafijaan_yo",
+      "source_id": "rajab_hafijaan",
+      "target_id": "yo",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
+    },
+    {
+      "id": "rajab_biological_parent_rosendeen_hajee_rajab_hawa",
+      "source_id": "rosendeen_hajee",
+      "target_id": "rajab_hawa",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
+    },
+    {
+      "id": "rajab_biological_parent_rajab_hafijaan_rajab_hawa",
+      "source_id": "rajab_hafijaan",
+      "target_id": "rajab_hawa",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
+    },
+    {
+      "id": "rajab_biological_parent_rosendeen_hajee_rajab_sogra",
+      "source_id": "rosendeen_hajee",
+      "target_id": "rajab_sogra",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
+    },
+    {
+      "id": "rajab_biological_parent_rajab_hafijaan_rajab_sogra",
+      "source_id": "rajab_hafijaan",
+      "target_id": "rajab_sogra",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
+    },
+    {
+      "id": "rajab_spouse_rajab_habib_rajab_hanifa",
+      "source_id": "rajab_habib",
+      "target_id": "rajab_hanifa",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
     }
   ],
   "events": [
@@ -2463,6 +2640,24 @@
       "status": "family_reported",
       "text": "Mohamed Ziyad is MS’s elder brother; other sibling relationships deliberately excluded at family request. Do not infer further details.",
       "source": "Family oral history, supplied by Jahaan, 16–17 Dec 2026"
+    },
+    {
+      "id": "n_rajab_family_update",
+      "person_ids": [
+        "yo",
+        "rosendeen_hajee",
+        "rajab_hafijaan",
+        "rajab_habib",
+        "rajab_majid",
+        "rajab_akbar",
+        "rajab_mohamed",
+        "rajab_hawa",
+        "rajab_sogra"
+      ],
+      "kind": "family_history",
+      "status": "family_reported",
+      "text": "Mohamed Sohail Rajab identifies Yasin Omar as his great-grandfather and supplies the founding-generation parents and seven named siblings. Earlier archival records also list Suleman Idris and an unnamed daughter, whose identities remain under investigation.",
+      "source": "Family update from Mohamed Sohail Rajab, citing WikiTree Rajab-5 (page not independently accessible): https://www.wikitree.com/wiki/Rajab-5"
     }
   ],
   "open_questions": [
@@ -2511,7 +2706,7 @@
     {
       "id": "q08",
       "topic": "Y.O. archive",
-      "detail": "Verify Yasin (Omar) Rajab is Yaseen Umar; confirm parentage and archive dates, cinema history.",
+      "detail": "Mohamed Sohail Rajab confirms Yasin Omar is his great-grandfather and identifies his parents as Rosendene and Hafijaan Rajab. Verify the cited genealogy and Who’s Who scan, exact dates, cinema history, and whether the previously recorded unnamed daughter corresponds to Hawa or Sogra. Reconcile the previously recorded Suleman Idris candidate with the separately added Sulaiman Idrees family record before merging.",
       "status": "open"
     },
     {
