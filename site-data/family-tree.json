@@ -2605,8 +2605,8 @@
       "id": "376be7b6-d48d-41ec-8e15-b5784a336f4a"
     },
     {
-      "source_id": "ba18ce04-510b-43f8-8ed6-7377af2bdddf",
-      "target_id": "zakia",
+      "source_id": "zakia",
+      "target_id": "ba18ce04-510b-43f8-8ed6-7377af2bdddf",
       "type": "biological_parent",
       "status": "family_reported",
       "child_order": "",
