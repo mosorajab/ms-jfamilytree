@@ -2479,6 +2479,16 @@
       "notes": "",
       "source": "",
       "id": "72dc783a-c86d-4941-8a89-b60d4574cd9e"
+    },
+    {
+      "source_id": "061e199c-efc2-4d36-a668-b455b3a12cb4",
+      "target_id": "parzana",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "",
+      "source": "",
+      "id": "4b0e21a3-354d-4331-8a8b-184145040c6f"
     }
   ],
   "events": [
