@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {fit,centered,anchored,resize,constrain,scrollDelta,reveal,reanchor} from '../src/camera.mjs';
+import {openingCamera,fit,centered,anchored,resize,constrain,scrollDelta,reveal,reanchor} from '../src/camera.mjs';
 import {layoutGraph,connectionGeometry,collapseBranches,CARD_W,CARD_H,PORTRAIT} from '../src/layout.mjs';
-import {visibleRelationships,uncertain} from '../src/model.mjs';
+import {visibleRelationships,uncertain,parentEdge} from '../src/model.mjs';
 const data=JSON.parse(await readFile(new URL('../site-data/family-tree.json',import.meta.url)));
 const phone={x:10,y:74,w:370,h:695},desktop={x:10,y:78,w:1260,h:562};
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,`${a} ≠ ${b}`);
@@ -184,4 +184,52 @@ test('short offset bends meet halfway and a centred child connects straight down
   assert.deepEqual(draw(),['M171 56 V211 Q171 215 175 215','M175 215 Q179 215 179 219 V240']);
   positions.get('child').x=100;
   assert.deepEqual(draw(),['M171 56 V215','M171 215 V240']);
+});
+
+
+test('opening frame keeps both portraits central and shows their parents on a wide screen',()=>{
+  const edges=visibleRelationships(data,false);
+  const linked=new Set(edges.flatMap(r=>[r.source_id,r.target_id]));
+  const {positions}=layoutGraph(data.people.filter(p=>linked.has(p.id)),edges,data.focus_ids);
+  const couple=data.focus_ids.map(id=>positions.get(id));
+  const parents=edges.filter(r=>parentEdge(r)&&data.focus_ids.includes(r.target_id))
+    .map(r=>positions.get(r.source_id));
+  const wide={x:10,y:80,w:1420,h:735};
+  for(const box of [phone,wide]){
+    const camera=openingCamera(box,couple,parents,{width:CARD_W,radius:PORTRAIT});
+    const xs=couple.map(p=>screen(camera,p).x+CARD_W/2*camera.scale);
+    close((xs[0]+xs[1])/2,box.x+box.w/2);
+    assert.ok(camera.scale>=.7);
+    for(const point of box===wide?[...couple,...parents]:couple){
+      const {x,y}=screen(camera,point);
+      assert.ok(x>=box.x-.01&&x+CARD_W*camera.scale<=box.x+box.w+.01);
+      assert.ok(y>=box.y&&y+CARD_H*camera.scale<=box.y+box.h);
+    }
+  }
+});
+
+test('a sparse row needs less vertical space than a crowded row',()=>{
+  const edges=visibleRelationships(data,false);
+  const linked=new Set(edges.flatMap(r=>[r.source_id,r.target_id]));
+  const graph=layoutGraph(data.people.filter(p=>linked.has(p.id)),edges,data.focus_ids);
+  const ys=[...new Set([...graph.positions.values()].map(p=>p.y))].sort((a,b)=>a-b);
+  const gaps=ys.slice(1).map((y,i)=>y-ys[i]-CARD_H);
+  assert.ok(Math.min(...gaps)>=60);
+  assert.ok(Math.max(...gaps)>Math.min(...gaps));
+  // Long links should no longer stretch nearly halfway across the tree.
+  for(const r of edges.filter(parentEdge)){
+    const dx=Math.abs(graph.positions.get(r.source_id).x-graph.positions.get(r.target_id).x);
+    assert.ok(dx<graph.width/4,r.id);
+  }
+});
+
+test('nested families prefer one trunk crossing over two child crossings',()=>{
+  const edges=[['a','l'],['a','r'],['b','m'],['b','n']].map(([source_id,target_id])=>
+    ({source_id,target_id,type:'biological_parent'}));
+  const positions=new Map([['a',{x:0,y:0}],['b',{x:300,y:0}],
+    ['l',{x:0,y:240}],['m',{x:220,y:240}],['n',{x:400,y:240}],['r',{x:600,y:240}]]);
+  const {paths}=connectionGeometry(edges,positions);
+  const rails=paths.filter(p=>p.d.includes(' M'));
+  const y=id=>Number(rails.find(p=>p.relationship.source_id===id).d.match(/ M[\d.]+ ([\d.]+)/)[1]);
+  assert.ok(y('a')<y('b'));
 });

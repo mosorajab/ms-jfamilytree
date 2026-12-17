@@ -1,7 +1,7 @@
 import {MAX_PHOTO_BYTES,drawPhoto} from './photo.mjs?v=photo1';
-import {centered,fit,resize,anchored,constrain,scrollDelta,reveal,reanchor} from './camera.mjs?v=explore1';
+import {openingCamera,centered,fit,resize,anchored,constrain,scrollDelta,reveal,reanchor} from './camera.mjs?v=spacing1';
 import {statuses,types,label,uncertain,indexing,parentEdge,visibleRelationships,kinship,generationTitle,relatives,searchPeople,formatDate,years,validate,redact,familyConnection,stepLabel} from './model.mjs?v=ancestry1';
-import {layoutGraph,connectionGeometry,CARD_W,CARD_H,PORTRAIT,collapseBranches} from './layout.mjs?v=curves1';
+import {layoutGraph,connectionGeometry,CARD_W,CARD_H,PORTRAIT,collapseBranches} from './layout.mjs?v=spacing1';
 import {legacyCopies,legacyExport,login,logout,isAdmin,publish,readArchive,publishPhoto} from './storage.mjs?v=photo1';
 const $=selector=>document.querySelector(selector);
 const html=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -265,6 +265,7 @@ function graphView(){
   const key=JSON.stringify([list.map(p=>p.id),edges.map(r=>r.id),focusIds]);
   if(layoutSource!==data||layoutKey!==key){
     graphLayout=layoutGraph(list,edges,focusIds);
+    graphLayout.geometry=connectionGeometry(edges,graphLayout.positions);
     layoutSource=data;
     layoutKey=key;
   }
@@ -274,7 +275,7 @@ function graphView(){
   const roles=familyLabels(edges,subject);
   const lineageView=state.mode==='ancestors'||state.mode==='descendants';
   const highlighted=subject||(lineageView?state.branch:null);
-  const geometry=connectionGeometry(edges,graphLayout.positions);
+  const geometry=graphLayout.geometry;
   const nodes=list.map(p=>{
     const branch=geometry.childBranches.get(p.id);
     const colour=branch==null?'':'rail-'+branch;
@@ -1003,20 +1004,27 @@ function box(){
   const rect=panel?.getBoundingClientRect(),sheet=rect&&(rect.width>v.clientWidth*.75||mobileProfile.matches&&profileFolded);
   return {x:10,y:top,w:Math.max(60,(rect&&!sheet?rect.left:v.clientWidth)-20),h:Math.max(60,(sheet?rect.top-8:bottom)-top)};
 }
-function centerPeople(ids,pair=false){
+function centerFocus(){
+  const ids=defaultPair();
   const points=ids.map(id=>graphLayout.positions.get(id)).filter(Boolean);
   if(!points.length)return fitGraph();
-  const left=Math.min(...points.map(p=>p.x)),right=Math.max(...points.map(p=>p.x+CARD_W));
-  const y=points[0].y+PORTRAIT;
-  const b=box();
-  const scale=pair?Math.min(1.12,b.w/(right-left),Math.max(.91,b.h/520)):Math.max(.7,Math.min(1.15,b.w/CARD_W,b.h/(2*(CARD_H-PORTRAIT))));
-  state.camera=centered(b,{x:(left+right)/2,y},scale);
-  focusCentered=pair;
+  const parents=visibleRelationships(data,state.showTentative)
+    .filter(r=>parentEdge(r)&&ids.includes(r.target_id))
+    .map(r=>graphLayout.positions.get(r.source_id)).filter(Boolean);
+  state.camera=openingCamera(box(),points,parents,{width:CARD_W,radius:PORTRAIT});
+  focusCentered=true;
   fitted=false;
   applyCamera();
 }
-function centerFocus(){centerPeople(defaultPair(),true);}
-function centerPerson(id){centerPeople([id]);}
+function centerPerson(id){
+  const point=graphLayout.positions.get(id);
+  if(!point)return fitGraph();
+  const b=box();
+  const scale=Math.max(.7,Math.min(1.15,b.w/CARD_W,b.h/(2*(CARD_H-PORTRAIT))));
+  state.camera=centered(b,{x:point.x+CARD_W/2,y:point.y+PORTRAIT},scale);
+  focusCentered=fitted=false;
+  applyCamera();
+}
 function fitGraph(){
   focusCentered=false;
   fitted=true;
@@ -1055,7 +1063,8 @@ function paint(){
   if(zoomLabel.textContent!==percentage)zoomLabel.textContent=percentage;
   stage.style.transform=`translate(${c.x}px,${c.y}px) scale(${c.scale})`;
   stage.classList.toggle('overview',c.scale<.47);
-  stage.classList.toggle('compact',c.scale>=.47&&c.scale<.76);
+  stage.classList.toggle('compact',c.scale>=.47&&c.scale<.82);
+  stage.classList.toggle('medium',c.scale>=.82&&c.scale<1);
   stage.classList.toggle('tiny',c.scale<.27);
 
   // Empty space can be intentional. Offer a way back without moving the tree.

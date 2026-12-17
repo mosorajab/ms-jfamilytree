@@ -56,3 +56,25 @@ export function reanchor(camera,box,previous,next,preferred,offset={x:0,y:0}) {
   const a=previous.get(anchor), b=next.get(anchor);
   return {scale,x:x+(a.x-b.x)*scale,y:y+(a.y-b.y)*scale};
 }
+
+// Keep the couple horizontally centred. On wide screens allow a little more
+// room above them for parents without zooming out to illegible labels.
+export function openingCamera(box,couple,parents,{width,radius}) {
+  const left=Math.min(...couple.map(p=>p.x));
+  const right=Math.max(...couple.map(p=>p.x))+width;
+  const focus={x:(left+right)/2,y:couple[0].y+radius};
+  const limit=box.w/(right-left);
+  if(!parents.length||box.h<480){
+    return centered(box,focus,Math.min(limit,.96));
+  }
+  const span=Math.max(...parents.map(p=>Math.abs(p.x+width/2-focus.x)+width/2));
+  const above=focus.y-Math.min(...parents.map(p=>p.y))+12;
+  // On phones, fit the vertical generations while leaving side branches
+  // available by panning. Fitting the full horizontal span would hide names.
+  const narrow=box.w<850;
+  const fitParents=Math.min(narrow ? .98 : box.w/(2*span),box.h*.62/above);
+  const scale=Math.min(limit,1.05,Math.max(narrow ? .86 : .7,fitParents));
+  const camera=centered(box,focus,scale);
+  camera.y+=Math.max(0,Math.min(box.h*.12,above*scale-box.h/2));
+  return camera;
+}

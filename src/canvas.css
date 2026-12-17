@@ -221,6 +221,7 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
 /* Cover the centre of a continuous stem only where a label is visible. */
 .portrait .caption,.portrait .lineage{border-radius:6px}
 .portrait .caption{background:var(--paper);box-shadow:0 0 0 3px var(--paper)}
+.medium .caption{font-size:16px;line-height:18px}
 .compact .caption{font-size:19px;line-height:20px}
 .compact .origin{gap:10px}
 .overview .avatar{font-size:27px}
@@ -264,9 +265,15 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
   color:#556668;text-wrap:balance;background:var(--paper);box-shadow:0 0 0 3px var(--paper);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
+.medium .lineage{font-size:13px}
 .portrait.relative .lineage{background:#e3eeea;color:#184943;box-shadow:none;border-radius:16px;padding:3px 10px;font-weight:650}
 .field .overview .lineage,.field .compact .portrait:not(.relative) .lineage{display:none}
-.field .overview .edge[class*="rail-"]{stroke-width:1}
+.field .overview .edge[class*="rail-"]{stroke-width:2.5}
+.field .overview .edge.highlight{stroke-width:4}
+.field .compact .edge[class*="rail-"]:not(.highlight,.active,.lit){stroke-width:2.3}
+.field .overview:not(.tiny) .portrait:is(.origin,.chosen,.common) .caption{
+  visibility:visible;margin-top:5px;font-size:28px;line-height:30px;-webkit-line-clamp:2
+}
 
 /* Keep the selected family legible as the canvas zooms out. */
 .tracing{--trace-ink:#072f30;--trace-width:3.8px}
