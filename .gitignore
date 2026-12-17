@@ -1,0 +1,10 @@
+# Personal archive files and runtime data must never be committed.
+seed/
+data/
+backups/
+*.private.json
+family-tree.json
+archive.json
+*-archive-*.json
+node_modules/
+.DS_Store
