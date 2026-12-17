@@ -141,7 +141,7 @@ function edgeMarkup(edges,positions){
     const path=`<path d="${d}" class="${classes}" data-members="${html(JSON.stringify(ids))}"><title>${html(label(r.type))} · ${html(label(r.status))}</title></path>`;
     const [,x,y]=d.match(/^M([\d.]+) ([\d.]+)/)||[];
     const halo=parentEdge(r)?`<path d="${d}" class="rail-clearance"/>`:'';
-    return halo+path+(r.type==='adoptive_parent'?`<path d="${d}" class="split"/>`:'')+
+    return halo+path+
       (uncertain(r.status)?`<text class="question-mark" x="${+x+6}" y="${+y-6}">?</text>`:'');
   });
   for(const {x,y} of rings)markup.push(`<path d="M${x} ${y-5}l5 5-5 5-5-5Z" fill="#926632"/>`);
@@ -168,7 +168,7 @@ function canvasMenu(){
     <label class="switch-label"><input id="tentative" type="checkbox" ${state.showTentative?'checked':''}><span class="switch"></span> Include research</label>
     <details><summary>Help &amp; legend</summary>
       <p>Drag or scroll in any direction. Pinch or use + and − to zoom. Back retraces your visits. Press / to search, arrows to move and Home to return to the couple.</p>
-      <p>Follow one colour from parents to children. Dots mark junctions and gaps show where lines cross. Select a person to see how their relatives connect. A diamond marks marriage, dotted brackets show siblings and double lines show adoption. Dashed lines with ? indicate uncertain research. A star marks a shared ancestor.</p>
+      <p>Follow one colour from parents to children. Dots mark junctions and gaps show where lines cross. Select a person to see how their relatives connect. A diamond marks marriage and dotted brackets show siblings. Dashed lines with ? indicate uncertain research. A star marks a shared ancestor.</p>
     </details>
     <h3>Explore</h3>
     ${nav.slice(1).map(([view,i,title])=>btn('navigate',icon(i)+title,`data-view="${view}"`)).join('')}

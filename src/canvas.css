@@ -15,8 +15,6 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
 .field .sibling {stroke:#71867e;stroke-dasharray:1 4}
 .field .uncertain {stroke:#ae7636;stroke-dasharray:6 5}
 .field :is(.active,.lit,.highlight){stroke:var(--pine);stroke-width:2.8}
-.field .adoptive_parent {stroke-width:5}
-.split {stroke:var(--paper);stroke-width:2;fill:none}
 .question-mark {font-weight:700;fill:var(--bronze);paint-order:stroke;stroke:var(--paper);stroke-width:4px}
 .portrait {
   position:absolute;display:flex;flex-direction:column;align-items:center;gap:9px;
@@ -124,8 +122,6 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
 .overview .edge.spouse{stroke-width:1.4}
 .overview .edge.sibling{stroke-dasharray:1 2}
 .overview .edge.uncertain{stroke-dasharray:3 2}
-.overview .adoptive_parent{stroke-width:3}
-.overview .split{vector-effect:non-scaling-stroke;stroke-width:1}
 .tiny .avatar{font-size:0;transform:scale(1.55);outline:3px solid #829889}
 .tiny .origin .avatar{transform:scale(1.95)}
 .tiny .edge{stroke-width:.85;stroke:#819688}
@@ -159,7 +155,6 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
 .field .edge[class*="rail-"]:not(.uncertain,.lit,.active,.highlight){stroke:var(--rail);stroke-width:2}
 .rail-clearance{fill:none;stroke:var(--paper);stroke-width:7}
 .junction{fill:var(--rail,#567369)}
-.field .edge.adoptive_parent{stroke-width:5!important}
 .field .spouse{stroke:#ad7a37;stroke-width:2.2}
 .field .portrait .avatar{background:#e4ede6;color:#325847;box-shadow:0 0 0 1px #b7cdbd}
 .field .portrait.origin .avatar{background:var(--pine);color:white;box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--bronze),0 0 0 6px var(--paper),0 0 0 7px #bc995f}
