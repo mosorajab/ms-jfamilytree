@@ -1,9 +1,10 @@
-# Personal archive files and runtime data must never be committed.
+# Local runtime data and personal exports are excluded. The published dataset is explicitly allowed.
 seed/
 data/
 backups/
 *.private.json
 family-tree.json
+!/site-data/family-tree.json
 archive.json
 *-archive-*.json
 node_modules/

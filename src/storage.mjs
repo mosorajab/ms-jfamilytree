@@ -1,7 +1,6 @@
 import {validate} from './model.mjs';
 
 const DB_NAME='ms-jfamilytree-archive-v1';
-const emptyArchive=()=>({version:'1.0.0',as_of:new Date().toISOString().slice(0,10),focus_ids:[],people:[],relationships:[],events:[],notes:[],open_questions:[]});
 let database;
 function openDatabase(){
   if(!database)database=new Promise((resolve,reject)=>{
@@ -34,11 +33,24 @@ async function transaction(names,mode,operation){
 }
 function assertValid(data){const problems=validate(data);if(problems.length)throw new Error(problems.join('\n'));}
 function backupName(revision){return new Date().toISOString().replaceAll(':','-').replace('.','-')+'-'+revision+'.json';}
+async function loadPublishedArchive(){
+  const response=await fetch(new URL('../site-data/family-tree.json',import.meta.url));
+  if(!response.ok)throw new Error('The published family archive could not be loaded. Please try again.');
+  const data=await response.json();
+  assertValid(data);
+  return data;
+}
 async function readArchive(){
+  const existing=await transaction(['archive'],'readonly',tx=>requestResult(tx.objectStore('archive').get('current')));
+  if(existing?.data?.people?.length)return existing;
+  // Fetch the published family records before opening a write transaction.
+  const data=await loadPublishedArchive();
   return transaction(['archive'],'readwrite',async tx=>{
     const store=tx.objectStore('archive');
-    let record=await requestResult(store.get('current'));
-    if(!record){record={revision:crypto.randomUUID(),data:emptyArchive()};await requestResult(store.put(record,'current'));}
+    const current=await requestResult(store.get('current'));
+    if(current?.data?.people?.length)return current;
+    const record={revision:crypto.randomUUID(),data};
+    await requestResult(store.put(record,'current'));
     return record;
   });
 }
@@ -59,7 +71,7 @@ async function replaceArchive(data,revision,backup){
     return next;
   });
 }
-/** Browser-local API. No archive records are sent over HTTP. */
+/** Load the published family dataset once; subsequent edits and backups are browser-local. */
 export async function archiveApi(path,method='GET',payload){
   if(path==='archive'&&method==='GET')return readArchive();
   if(path==='archive'&&method==='PUT')return replaceArchive(payload.data,payload.revision);

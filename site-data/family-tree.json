@@ -1,0 +1,2501 @@
+{
+  "version": "1.0.0",
+  "as_of": "2026-12-17",
+  "focus_ids": [
+    "jahaan",
+    "ms"
+  ],
+  "people": [
+    {
+      "id": "jahaan",
+      "display_name": "Jahaan Ismail",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": "Youngest of three; focus person."
+    },
+    {
+      "id": "ms",
+      "display_name": "Mohamed Sohail Rajab",
+      "aliases": "MS; Sohail",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": "Focus person."
+    },
+    {
+      "id": "ebrahim",
+      "display_name": "Ebrahim Suleman Ismail",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "shameema",
+      "display_name": "Shameema Ismail",
+      "aliases": "",
+      "maiden_name": "Azmuth",
+      "birth_date": "1963-08-24",
+      "birth_precision": "day",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "solly",
+      "display_name": "Suleman Ismail",
+      "aliases": "Solly",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "hamida",
+      "display_name": "Hamida Khan",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "wahab",
+      "display_name": "Wahab Suleman Ismail",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "jameela",
+      "display_name": "Jameela Osman",
+      "aliases": "",
+      "maiden_name": "Ismail",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "shereen",
+      "display_name": "Shereen Akbar",
+      "aliases": "",
+      "maiden_name": "Ismail",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "umar_ismail",
+      "display_name": "Umar Ismail",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "nooreen",
+      "display_name": "Nooreen Ismail",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "javed",
+      "display_name": "Javed Ismail",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "ijaaz",
+      "display_name": "Ijaaz Deen Meeajane",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "amal",
+      "display_name": "Amal Fatima Meeajane",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "mariam",
+      "display_name": "Mariam Karodia",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "aishah",
+      "display_name": "Aishah",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "umar_javed",
+      "display_name": "Umar",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "iqbal",
+      "display_name": "Iqbal Meeajane",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "saira",
+      "display_name": "Saira Meeajane",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "sameer",
+      "display_name": "Sameer Meeajane",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "najma",
+      "display_name": "Najma Azmuth",
+      "aliases": "Najmunnisa; Nani",
+      "maiden_name": "",
+      "birth_date": "1937-05-17",
+      "birth_precision": "day",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "living",
+      "record_status": "family_reported",
+      "notes": "Birth field is registered date; self-reported actual date 1937-04-17."
+    },
+    {
+      "id": "shaukat",
+      "display_name": "Shaukat Ally Azmuth",
+      "aliases": "Nanapapa",
+      "maiden_name": "",
+      "birth_date": "1933-05-24",
+      "birth_precision": "day",
+      "death_date": "2020-11",
+      "death_precision": "month",
+      "life_status": "deceased",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "ashraffa",
+      "display_name": "Ashraffa Azmuth",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "1962",
+      "birth_precision": "approx_year",
+      "death_date": "1972",
+      "death_precision": "approx_year",
+      "life_status": "deceased",
+      "record_status": "family_reported",
+      "notes": "About one year older than Shameema; died aged 10 of leukaemia. Dates are inferred estimates."
+    },
+    {
+      "id": "farahnaaz",
+      "display_name": "Farahnaaz Khan",
+      "aliases": "",
+      "maiden_name": "Azmuth",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "mohamed_azmuth",
+      "display_name": "Mohamed Azmuth",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "saleem",
+      "display_name": "Saleem Khan",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "sajjaad",
+      "display_name": "Sajjaad Khan",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "imaan",
+      "display_name": "Imaan Khan",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "sana",
+      "display_name": "Sana Khan",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "sanobar",
+      "display_name": "Sanobar",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "marjaan",
+      "display_name": "Marjaan",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "hammad",
+      "display_name": "Hammad",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "ishaaq",
+      "display_name": "Ishaaq Lakhi",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "nura",
+      "display_name": "Nura",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "zuleikha",
+      "display_name": "Zuleikha Haffejee",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "hannah",
+      "display_name": "Hannah",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "ismail_b",
+      "display_name": "Ismail Badrudeen",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "amma",
+      "display_name": "Amma",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "placeholder",
+      "notes": "Actual name unknown; called Amma by Najma."
+    },
+    {
+      "id": "umar_b",
+      "display_name": "Umar",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "deceased",
+      "record_status": "family_reported",
+      "notes": "Born before Najma; died very young."
+    },
+    {
+      "id": "rashida",
+      "display_name": "Rashida",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "living",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "kamrunnisa",
+      "display_name": "Kamrunnisa",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "deceased",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "abdurrahman",
+      "display_name": "Abdurrahman",
+      "aliases": "Raymond",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "deceased",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "gifai",
+      "display_name": "Gifai",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "deceased",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "ashraf",
+      "display_name": "Ashraf",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "deceased",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "kamal",
+      "display_name": "Kamaluddin",
+      "aliases": "Kamal",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "living",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "aman",
+      "display_name": "Aman",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "living",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "b_parent_1",
+      "display_name": "Unknown parent A of Ismail and Sakina",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "placeholder",
+      "notes": ""
+    },
+    {
+      "id": "b_parent_2",
+      "display_name": "Unknown parent B of Ismail and Sakina",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "placeholder",
+      "notes": ""
+    },
+    {
+      "id": "sakina",
+      "display_name": "Sakina",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "najmunnisa_layla",
+      "display_name": "Najmunnisa",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": "Sakina’s daughter; distinct person from Najma."
+    },
+    {
+      "id": "layla",
+      "display_name": "Rehana Rajab",
+      "aliases": "Layla; Laila",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "abdul_qadir",
+      "display_name": "Abdul Qadir Rajab",
+      "aliases": "Dada",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "shakeel",
+      "display_name": "Shakeel Rajab",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "zakia",
+      "display_name": "Zakia Rajab",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "fahim",
+      "display_name": "Fahim Jamadar",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "gulshad",
+      "display_name": "Gulshad Begum Cassim",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "deceased",
+      "record_status": "family_reported",
+      "notes": "",
+      "occupation": "",
+      "source": ""
+    },
+    {
+      "id": "ziyad",
+      "display_name": "Mohamed Ziyad",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "1994",
+      "birth_precision": "year",
+      "death_date": "1996",
+      "death_precision": "year",
+      "life_status": "deceased",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "aslam",
+      "display_name": "Aslam Kassim",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "maryam",
+      "display_name": "Maryam Vinoos",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": "Spelling V-I-N-O-O-S explicitly dictated."
+    },
+    {
+      "id": "parzana",
+      "display_name": "Parzana Kassim",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "yo",
+      "display_name": "Yaseen Umar Rajab",
+      "aliases": "Y.O.; possible archival variant Yasin (Omar) Rajab",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": "User gave Yaseen Umar; Rajab surname from family context."
+    },
+    {
+      "id": "aisha_yo",
+      "display_name": "Aisha",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "razia",
+      "display_name": "Razia",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "fauzia",
+      "display_name": "Fauzia",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "mumtaz",
+      "display_name": "Mumtaz",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": ""
+    },
+    {
+      "id": "riyaz",
+      "display_name": "Riyaz",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "family_reported",
+      "notes": "Youngest of sibling group."
+    },
+    {
+      "id": "fahim_ancestor",
+      "display_name": "Unnamed sibling — Fahim branch",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "placeholder",
+      "notes": ""
+    },
+    {
+      "id": "fahim_grandparent",
+      "display_name": "Unnamed grandparent of Fahim",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "placeholder",
+      "notes": ""
+    },
+    {
+      "id": "fahim_parent",
+      "display_name": "Unnamed parent of Fahim",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "placeholder",
+      "notes": ""
+    },
+    {
+      "id": "zuleikha_ancestor",
+      "display_name": "Unnamed brother — Haffejee branch",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "placeholder",
+      "notes": ""
+    },
+    {
+      "id": "zuleikha_mother",
+      "display_name": "Unnamed mother of Zuleikha",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "placeholder",
+      "notes": ""
+    },
+    {
+      "id": "rosendeen_hajee",
+      "display_name": "Hajee Rosendeen Rajab",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "1887",
+      "birth_precision": "year",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "archival_candidate",
+      "notes": ""
+    },
+    {
+      "id": "rosendeen_sr",
+      "display_name": "Mr Rosendeen",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "archival_candidate",
+      "notes": ""
+    },
+    {
+      "id": "rajab_mohamed",
+      "display_name": "Mohamed Rajab",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "1913-04-12",
+      "birth_precision": "day",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "archival_candidate",
+      "notes": ""
+    },
+    {
+      "id": "rajab_habib",
+      "display_name": "Habib Mohamed Rajab",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "1915-07-18",
+      "birth_precision": "day",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "archival_candidate",
+      "notes": ""
+    },
+    {
+      "id": "rajab_majid",
+      "display_name": "Abdul Majid Rajab",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "1918",
+      "birth_precision": "year",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "archival_candidate",
+      "notes": ""
+    },
+    {
+      "id": "rajab_akbar",
+      "display_name": "Akbar Rajab",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "archival_candidate",
+      "notes": ""
+    },
+    {
+      "id": "rajab_idris",
+      "display_name": "Suleman Idris Rajab",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "archival_candidate",
+      "notes": ""
+    },
+    {
+      "id": "rajab_daughter",
+      "display_name": "Unnamed daughter of Hajee Rosendeen",
+      "aliases": "",
+      "maiden_name": "",
+      "birth_date": "",
+      "birth_precision": "",
+      "death_date": "",
+      "death_precision": "",
+      "life_status": "unknown",
+      "record_status": "archival_candidate",
+      "notes": ""
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r001",
+      "source_id": "jahaan",
+      "target_id": "ms",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r002",
+      "source_id": "ebrahim",
+      "target_id": "shameema",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r003",
+      "source_id": "solly",
+      "target_id": "hamida",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r004",
+      "source_id": "solly",
+      "target_id": "ebrahim",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "1",
+      "notes": ""
+    },
+    {
+      "id": "r005",
+      "source_id": "hamida",
+      "target_id": "ebrahim",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "1",
+      "notes": ""
+    },
+    {
+      "id": "r006",
+      "source_id": "solly",
+      "target_id": "wahab",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "2",
+      "notes": ""
+    },
+    {
+      "id": "r007",
+      "source_id": "hamida",
+      "target_id": "wahab",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "2",
+      "notes": ""
+    },
+    {
+      "id": "r008",
+      "source_id": "solly",
+      "target_id": "jameela",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "3",
+      "notes": ""
+    },
+    {
+      "id": "r009",
+      "source_id": "hamida",
+      "target_id": "jameela",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "3",
+      "notes": ""
+    },
+    {
+      "id": "r010",
+      "source_id": "solly",
+      "target_id": "shereen",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "4",
+      "notes": ""
+    },
+    {
+      "id": "r011",
+      "source_id": "hamida",
+      "target_id": "shereen",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "4",
+      "notes": ""
+    },
+    {
+      "id": "r012",
+      "source_id": "solly",
+      "target_id": "umar_ismail",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "5",
+      "notes": ""
+    },
+    {
+      "id": "r013",
+      "source_id": "hamida",
+      "target_id": "umar_ismail",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "5",
+      "notes": ""
+    },
+    {
+      "id": "r014",
+      "source_id": "ebrahim",
+      "target_id": "nooreen",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "1",
+      "notes": ""
+    },
+    {
+      "id": "r015",
+      "source_id": "shameema",
+      "target_id": "nooreen",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "1",
+      "notes": ""
+    },
+    {
+      "id": "r016",
+      "source_id": "ebrahim",
+      "target_id": "javed",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "2",
+      "notes": ""
+    },
+    {
+      "id": "r017",
+      "source_id": "shameema",
+      "target_id": "javed",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "2",
+      "notes": ""
+    },
+    {
+      "id": "r018",
+      "source_id": "ebrahim",
+      "target_id": "jahaan",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "3",
+      "notes": ""
+    },
+    {
+      "id": "r019",
+      "source_id": "shameema",
+      "target_id": "jahaan",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "3",
+      "notes": ""
+    },
+    {
+      "id": "r020",
+      "source_id": "nooreen",
+      "target_id": "ijaaz",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r021",
+      "source_id": "nooreen",
+      "target_id": "amal",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r022",
+      "source_id": "ijaaz",
+      "target_id": "amal",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r023",
+      "source_id": "javed",
+      "target_id": "mariam",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r024",
+      "source_id": "javed",
+      "target_id": "aishah",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r025",
+      "source_id": "mariam",
+      "target_id": "aishah",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r026",
+      "source_id": "javed",
+      "target_id": "umar_javed",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r027",
+      "source_id": "mariam",
+      "target_id": "umar_javed",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r028",
+      "source_id": "iqbal",
+      "target_id": "saira",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r029",
+      "source_id": "iqbal",
+      "target_id": "ijaaz",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "1",
+      "notes": ""
+    },
+    {
+      "id": "r030",
+      "source_id": "saira",
+      "target_id": "ijaaz",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "1",
+      "notes": ""
+    },
+    {
+      "id": "r031",
+      "source_id": "iqbal",
+      "target_id": "sameer",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "2",
+      "notes": ""
+    },
+    {
+      "id": "r032",
+      "source_id": "saira",
+      "target_id": "sameer",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "2",
+      "notes": ""
+    },
+    {
+      "id": "r033",
+      "source_id": "najma",
+      "target_id": "shaukat",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r034",
+      "source_id": "najma",
+      "target_id": "ashraffa",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "1",
+      "notes": ""
+    },
+    {
+      "id": "r035",
+      "source_id": "shaukat",
+      "target_id": "ashraffa",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "1",
+      "notes": ""
+    },
+    {
+      "id": "r036",
+      "source_id": "najma",
+      "target_id": "shameema",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "2",
+      "notes": ""
+    },
+    {
+      "id": "r037",
+      "source_id": "shaukat",
+      "target_id": "shameema",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "2",
+      "notes": ""
+    },
+    {
+      "id": "r038",
+      "source_id": "najma",
+      "target_id": "farahnaaz",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "3",
+      "notes": ""
+    },
+    {
+      "id": "r039",
+      "source_id": "shaukat",
+      "target_id": "farahnaaz",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "3",
+      "notes": ""
+    },
+    {
+      "id": "r040",
+      "source_id": "najma",
+      "target_id": "mohamed_azmuth",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "4",
+      "notes": ""
+    },
+    {
+      "id": "r041",
+      "source_id": "shaukat",
+      "target_id": "mohamed_azmuth",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "4",
+      "notes": ""
+    },
+    {
+      "id": "r042",
+      "source_id": "farahnaaz",
+      "target_id": "saleem",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r043",
+      "source_id": "farahnaaz",
+      "target_id": "sajjaad",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "1",
+      "notes": ""
+    },
+    {
+      "id": "r044",
+      "source_id": "saleem",
+      "target_id": "sajjaad",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "1",
+      "notes": ""
+    },
+    {
+      "id": "r045",
+      "source_id": "farahnaaz",
+      "target_id": "imaan",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "2",
+      "notes": ""
+    },
+    {
+      "id": "r046",
+      "source_id": "saleem",
+      "target_id": "imaan",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "2",
+      "notes": ""
+    },
+    {
+      "id": "r047",
+      "source_id": "farahnaaz",
+      "target_id": "sana",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "3",
+      "notes": ""
+    },
+    {
+      "id": "r048",
+      "source_id": "saleem",
+      "target_id": "sana",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "3",
+      "notes": ""
+    },
+    {
+      "id": "r049",
+      "source_id": "sajjaad",
+      "target_id": "sanobar",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r050",
+      "source_id": "sajjaad",
+      "target_id": "marjaan",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "1",
+      "notes": ""
+    },
+    {
+      "id": "r051",
+      "source_id": "sanobar",
+      "target_id": "marjaan",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "1",
+      "notes": ""
+    },
+    {
+      "id": "r052",
+      "source_id": "sajjaad",
+      "target_id": "hammad",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "2",
+      "notes": ""
+    },
+    {
+      "id": "r053",
+      "source_id": "sanobar",
+      "target_id": "hammad",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "2",
+      "notes": ""
+    },
+    {
+      "id": "r054",
+      "source_id": "imaan",
+      "target_id": "ishaaq",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r055",
+      "source_id": "imaan",
+      "target_id": "nura",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r056",
+      "source_id": "ishaaq",
+      "target_id": "nura",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r057",
+      "source_id": "mohamed_azmuth",
+      "target_id": "zuleikha",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r058",
+      "source_id": "mohamed_azmuth",
+      "target_id": "hannah",
+      "type": "adoptive_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r059",
+      "source_id": "zuleikha",
+      "target_id": "hannah",
+      "type": "adoptive_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r060",
+      "source_id": "ismail_b",
+      "target_id": "amma",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r061",
+      "source_id": "ismail_b",
+      "target_id": "umar_b",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "Umar older than Najma; Najma eldest surviving child. Exact ordinal not independently established."
+    },
+    {
+      "id": "r062",
+      "source_id": "amma",
+      "target_id": "umar_b",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "Umar older than Najma; Najma eldest surviving child. Exact ordinal not independently established."
+    },
+    {
+      "id": "r063",
+      "source_id": "ismail_b",
+      "target_id": "najma",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "Umar older than Najma; Najma eldest surviving child. Exact ordinal not independently established."
+    },
+    {
+      "id": "r064",
+      "source_id": "amma",
+      "target_id": "najma",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "Umar older than Najma; Najma eldest surviving child. Exact ordinal not independently established."
+    },
+    {
+      "id": "r065",
+      "source_id": "ismail_b",
+      "target_id": "rashida",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r066",
+      "source_id": "amma",
+      "target_id": "rashida",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r067",
+      "source_id": "ismail_b",
+      "target_id": "kamrunnisa",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r068",
+      "source_id": "amma",
+      "target_id": "kamrunnisa",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r069",
+      "source_id": "ismail_b",
+      "target_id": "abdurrahman",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r070",
+      "source_id": "amma",
+      "target_id": "abdurrahman",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r071",
+      "source_id": "ismail_b",
+      "target_id": "gifai",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r072",
+      "source_id": "amma",
+      "target_id": "gifai",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r073",
+      "source_id": "ismail_b",
+      "target_id": "ashraf",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r074",
+      "source_id": "amma",
+      "target_id": "ashraf",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r075",
+      "source_id": "ismail_b",
+      "target_id": "kamal",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r076",
+      "source_id": "amma",
+      "target_id": "kamal",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r077",
+      "source_id": "ismail_b",
+      "target_id": "aman",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r078",
+      "source_id": "amma",
+      "target_id": "aman",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r079",
+      "source_id": "b_parent_1",
+      "target_id": "ismail_b",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r080",
+      "source_id": "b_parent_2",
+      "target_id": "ismail_b",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r081",
+      "source_id": "b_parent_1",
+      "target_id": "sakina",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r082",
+      "source_id": "b_parent_2",
+      "target_id": "sakina",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r083",
+      "source_id": "sakina",
+      "target_id": "najmunnisa_layla",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r084",
+      "source_id": "najmunnisa_layla",
+      "target_id": "layla",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r085",
+      "source_id": "abdul_qadir",
+      "target_id": "layla",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r086",
+      "source_id": "abdul_qadir",
+      "target_id": "shakeel",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "Shakeel described as older than Zakia; completeness of sibling group to verify."
+    },
+    {
+      "id": "r087",
+      "source_id": "layla",
+      "target_id": "shakeel",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "Shakeel described as older than Zakia; completeness of sibling group to verify."
+    },
+    {
+      "id": "r088",
+      "source_id": "abdul_qadir",
+      "target_id": "zakia",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "Shakeel described as older than Zakia; completeness of sibling group to verify."
+    },
+    {
+      "id": "r089",
+      "source_id": "layla",
+      "target_id": "zakia",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "Shakeel described as older than Zakia; completeness of sibling group to verify."
+    },
+    {
+      "id": "r090",
+      "source_id": "zakia",
+      "target_id": "fahim",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r091",
+      "source_id": "shakeel",
+      "target_id": "gulshad",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r092",
+      "source_id": "shakeel",
+      "target_id": "ziyad",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "1",
+      "notes": ""
+    },
+    {
+      "id": "r093",
+      "source_id": "gulshad",
+      "target_id": "ziyad",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "1",
+      "notes": ""
+    },
+    {
+      "id": "r094",
+      "source_id": "shakeel",
+      "target_id": "ms",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "2",
+      "notes": ""
+    },
+    {
+      "id": "r095",
+      "source_id": "gulshad",
+      "target_id": "ms",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "2",
+      "notes": ""
+    },
+    {
+      "id": "r096",
+      "source_id": "aslam",
+      "target_id": "maryam",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r097",
+      "source_id": "aslam",
+      "target_id": "gulshad",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "1",
+      "notes": ""
+    },
+    {
+      "id": "r098",
+      "source_id": "maryam",
+      "target_id": "gulshad",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "1",
+      "notes": ""
+    },
+    {
+      "id": "r099",
+      "source_id": "aslam",
+      "target_id": "parzana",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "2",
+      "notes": ""
+    },
+    {
+      "id": "r100",
+      "source_id": "maryam",
+      "target_id": "parzana",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "2",
+      "notes": ""
+    },
+    {
+      "id": "r101",
+      "source_id": "yo",
+      "target_id": "aisha_yo",
+      "type": "spouse",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r102",
+      "source_id": "yo",
+      "target_id": "abdul_qadir",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r103",
+      "source_id": "aisha_yo",
+      "target_id": "abdul_qadir",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r104",
+      "source_id": "abdul_qadir",
+      "target_id": "razia",
+      "type": "sibling",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "Placed with Dada based on later explicit correction; original account began with Shakeel being one of five. Verify generation for all siblings."
+    },
+    {
+      "id": "r105",
+      "source_id": "yo",
+      "target_id": "razia",
+      "type": "biological_parent",
+      "status": "inferred",
+      "child_order": "",
+      "notes": "Inferred from Dada sibling placement; full sibling parentage and generation need verification."
+    },
+    {
+      "id": "r106",
+      "source_id": "aisha_yo",
+      "target_id": "razia",
+      "type": "biological_parent",
+      "status": "inferred",
+      "child_order": "",
+      "notes": "Inferred from Dada sibling placement; full sibling parentage and generation need verification."
+    },
+    {
+      "id": "r107",
+      "source_id": "abdul_qadir",
+      "target_id": "fauzia",
+      "type": "sibling",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "Placed with Dada based on later explicit correction; original account began with Shakeel being one of five. Verify generation for all siblings."
+    },
+    {
+      "id": "r108",
+      "source_id": "yo",
+      "target_id": "fauzia",
+      "type": "biological_parent",
+      "status": "inferred",
+      "child_order": "",
+      "notes": "Inferred from Dada sibling placement; full sibling parentage and generation need verification."
+    },
+    {
+      "id": "r109",
+      "source_id": "aisha_yo",
+      "target_id": "fauzia",
+      "type": "biological_parent",
+      "status": "inferred",
+      "child_order": "",
+      "notes": "Inferred from Dada sibling placement; full sibling parentage and generation need verification."
+    },
+    {
+      "id": "r110",
+      "source_id": "abdul_qadir",
+      "target_id": "mumtaz",
+      "type": "sibling",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "Placed with Dada based on later explicit correction; original account began with Shakeel being one of five. Verify generation for all siblings."
+    },
+    {
+      "id": "r111",
+      "source_id": "yo",
+      "target_id": "mumtaz",
+      "type": "biological_parent",
+      "status": "inferred",
+      "child_order": "",
+      "notes": "Inferred from Dada sibling placement; full sibling parentage and generation need verification."
+    },
+    {
+      "id": "r112",
+      "source_id": "aisha_yo",
+      "target_id": "mumtaz",
+      "type": "biological_parent",
+      "status": "inferred",
+      "child_order": "",
+      "notes": "Inferred from Dada sibling placement; full sibling parentage and generation need verification."
+    },
+    {
+      "id": "r113",
+      "source_id": "abdul_qadir",
+      "target_id": "riyaz",
+      "type": "sibling",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": "Placed with Dada based on later explicit correction; original account began with Shakeel being one of five. Verify generation for all siblings."
+    },
+    {
+      "id": "r114",
+      "source_id": "yo",
+      "target_id": "riyaz",
+      "type": "biological_parent",
+      "status": "inferred",
+      "child_order": "",
+      "notes": "Inferred from Dada sibling placement; full sibling parentage and generation need verification."
+    },
+    {
+      "id": "r115",
+      "source_id": "aisha_yo",
+      "target_id": "riyaz",
+      "type": "biological_parent",
+      "status": "inferred",
+      "child_order": "",
+      "notes": "Inferred from Dada sibling placement; full sibling parentage and generation need verification."
+    },
+    {
+      "id": "r116",
+      "source_id": "b_parent_1",
+      "target_id": "fahim_ancestor",
+      "type": "biological_parent",
+      "status": "provisional",
+      "child_order": "",
+      "notes": "Reported sibling of Ismail and Sakina; name unknown."
+    },
+    {
+      "id": "r117",
+      "source_id": "b_parent_2",
+      "target_id": "fahim_ancestor",
+      "type": "biological_parent",
+      "status": "provisional",
+      "child_order": "",
+      "notes": "Reported sibling of Ismail and Sakina; name unknown."
+    },
+    {
+      "id": "r118",
+      "source_id": "fahim_ancestor",
+      "target_id": "fahim_grandparent",
+      "type": "biological_parent",
+      "status": "provisional",
+      "child_order": "",
+      "notes": "Reported three child links; verify exact generations."
+    },
+    {
+      "id": "r119",
+      "source_id": "fahim_grandparent",
+      "target_id": "fahim_parent",
+      "type": "biological_parent",
+      "status": "provisional",
+      "child_order": "",
+      "notes": "Reported three child links; verify exact generations."
+    },
+    {
+      "id": "r120",
+      "source_id": "fahim_parent",
+      "target_id": "fahim",
+      "type": "biological_parent",
+      "status": "provisional",
+      "child_order": "",
+      "notes": "Reported three child links; verify exact generations."
+    },
+    {
+      "id": "r121",
+      "source_id": "b_parent_1",
+      "target_id": "zuleikha_ancestor",
+      "type": "biological_parent",
+      "status": "provisional",
+      "child_order": "",
+      "notes": "May be same individual as Fahim ancestor; do not merge yet."
+    },
+    {
+      "id": "r122",
+      "source_id": "b_parent_2",
+      "target_id": "zuleikha_ancestor",
+      "type": "biological_parent",
+      "status": "provisional",
+      "child_order": "",
+      "notes": "May be same individual as Fahim ancestor; do not merge yet."
+    },
+    {
+      "id": "r123",
+      "source_id": "zuleikha_ancestor",
+      "target_id": "zuleikha_mother",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r124",
+      "source_id": "zuleikha_mother",
+      "target_id": "zuleikha",
+      "type": "biological_parent",
+      "status": "family_reported",
+      "child_order": "",
+      "notes": ""
+    },
+    {
+      "id": "r125",
+      "source_id": "rosendeen_sr",
+      "target_id": "rosendeen_hajee",
+      "type": "biological_parent",
+      "status": "archival_candidate",
+      "child_order": "",
+      "notes": "Reported third son in 1960 Who’s Who."
+    },
+    {
+      "id": "r126",
+      "source_id": "rosendeen_hajee",
+      "target_id": "rajab_mohamed",
+      "type": "biological_parent",
+      "status": "archival_candidate",
+      "child_order": "",
+      "notes": "Reported son #1 among sons; Y.O. identity match not independently confirmed."
+    },
+    {
+      "id": "r127",
+      "source_id": "rosendeen_hajee",
+      "target_id": "rajab_habib",
+      "type": "biological_parent",
+      "status": "archival_candidate",
+      "child_order": "",
+      "notes": "Reported son #2 among sons; Y.O. identity match not independently confirmed."
+    },
+    {
+      "id": "r128",
+      "source_id": "rosendeen_hajee",
+      "target_id": "rajab_majid",
+      "type": "biological_parent",
+      "status": "archival_candidate",
+      "child_order": "",
+      "notes": "Reported son #3 among sons; Y.O. identity match not independently confirmed."
+    },
+    {
+      "id": "r129",
+      "source_id": "rosendeen_hajee",
+      "target_id": "yo",
+      "type": "biological_parent",
+      "status": "archival_candidate",
+      "child_order": "",
+      "notes": "Reported son #4 among sons; Y.O. identity match not independently confirmed."
+    },
+    {
+      "id": "r130",
+      "source_id": "rosendeen_hajee",
+      "target_id": "rajab_akbar",
+      "type": "biological_parent",
+      "status": "archival_candidate",
+      "child_order": "",
+      "notes": "Reported son #5 among sons; Y.O. identity match not independently confirmed."
+    },
+    {
+      "id": "r131",
+      "source_id": "rosendeen_hajee",
+      "target_id": "rajab_idris",
+      "type": "biological_parent",
+      "status": "archival_candidate",
+      "child_order": "",
+      "notes": "Reported son #6 among sons; Y.O. identity match not independently confirmed."
+    },
+    {
+      "id": "r132",
+      "source_id": "rosendeen_hajee",
+      "target_id": "rajab_daughter",
+      "type": "biological_parent",
+      "status": "archival_candidate",
+      "child_order": "",
+      "notes": "Birth order unknown."
+    }
+  ],
+  "events": [
+    {
+      "id": "e001",
+      "type": "marriage",
+      "person_ids": [
+        "najma",
+        "shaukat"
+      ],
+      "date": "1960-12-25",
+      "date_precision": "day",
+      "place": "",
+      "status": "family_reported",
+      "detail": ""
+    },
+    {
+      "id": "e002",
+      "type": "birth_recollection",
+      "person_ids": [
+        "najma"
+      ],
+      "date": "1937-04-17",
+      "date_precision": "day",
+      "place": "",
+      "status": "oral_recollection",
+      "detail": "Najma says father registered her birth late."
+    },
+    {
+      "id": "e003",
+      "type": "registered_birth",
+      "person_ids": [
+        "najma"
+      ],
+      "date": "1937-05-17",
+      "date_precision": "day",
+      "place": "",
+      "status": "family_reported",
+      "detail": ""
+    }
+  ],
+  "notes": [
+    {
+      "id": "n001",
+      "person_ids": [
+        "najma",
+        "ismail_b"
+      ],
+      "kind": "oral_history",
+      "status": "family_reported",
+      "text": "Najma speaks fluent Urdu. Her father insisted his children speak the language of his parents. Najma is a principal source of the family archive.",
+      "source": "Family oral history, supplied by Jahaan, 16–17 Dec 2026"
+    },
+    {
+      "id": "n002",
+      "person_ids": [
+        "najma"
+      ],
+      "kind": "residence",
+      "status": "family_reported",
+      "text": "Grew up on Berg Street, Pietermaritzburg, Natal (modern name Hoosen Haffejee Street, as previously researched). Berg spelling explicitly confirmed.",
+      "source": "Family oral history, supplied by Jahaan, 16–17 Dec 2026"
+    },
+    {
+      "id": "n003",
+      "person_ids": [
+        "najma"
+      ],
+      "kind": "birth",
+      "status": "oral_recollection",
+      "text": "Najma recalls 17 April 1937 as actual birth date; registered 17 May 1937. She attributes this to late registration by her father.",
+      "source": "Family oral history, supplied by Jahaan, 16–17 Dec 2026"
+    },
+    {
+      "id": "n004",
+      "person_ids": [
+        "ashraffa",
+        "najma",
+        "shaukat",
+        "shameema",
+        "farahnaaz",
+        "mohamed_azmuth"
+      ],
+      "kind": "oral_history",
+      "status": "family_reported",
+      "text": "Ashraffa was approximately a year older than Shameema and died of leukaemia aged ten. Her passing had a profound impact on her parents and siblings.",
+      "source": "Family oral history, supplied by Jahaan, 16–17 Dec 2026"
+    },
+    {
+      "id": "n005",
+      "person_ids": [
+        "yo",
+        "abdul_qadir"
+      ],
+      "kind": "business_history",
+      "status": "family_reported",
+      "text": "Y.O. belonged to the prominent Rajab family of Durban, remembered as cinema owners across the province in the 1960s and 1970s. Extent of provincial ownership remains unverified.",
+      "source": "Family oral history, supplied by Jahaan, 16–17 Dec 2026"
+    },
+    {
+      "id": "n006",
+      "person_ids": [
+        "abdul_qadir",
+        "layla"
+      ],
+      "kind": "heritage",
+      "status": "family_reported",
+      "text": "Historic family residence Salamat, Clare Estate, Durban. Grandparents reside on an estate built next door. Jahaan describes the estate as still beautiful, with strong nostalgia and family history. Her view that nostalgia explains their attachment is interpretation. Exact current residential address intentionally omitted from portable export.",
+      "source": "Family oral history, supplied by Jahaan, 16–17 Dec 2026"
+    },
+    {
+      "id": "n007",
+      "person_ids": [
+        "yo",
+        "rosendeen_hajee"
+      ],
+      "kind": "archival_research",
+      "status": "archival_candidate",
+      "text": "Prior conversation reported a possible match to Yasin (Omar) Rajab, fourth son of Hajee Rosendeen, in the 1960 South African Indian Who’s Who, p. 186. Reported Durban birth, Depot Road Indian School and private tuition, directorships of Summit Furnishers, Century Upholstery Works and Shah Jehan Cinema, photography hobby. Verify against scan and confirm identity with family.",
+      "source": "Prior assistant research summary; not re-verified for this handover. https://gldc.ukzn.ac.za/wp-content/uploads/2021/04/South_African_Indian_Who_Who_1960_pt7_P_R.pdf#page=13"
+    },
+    {
+      "id": "n008",
+      "person_ids": [
+        "yo"
+      ],
+      "kind": "archival_research",
+      "status": "archival_candidate",
+      "text": "Prior conversation reported Shah Jehan Cinema (1956, Grey Street), Shiraz Cinema (1968, Rajab Centre, Victoria Street), Isfahan Cinema (1976, approximately 750 seats). Independently verify dates, ownership and details before publication.",
+      "source": "Prior assistant research summary; original supporting citations not available in this export."
+    },
+    {
+      "id": "n009",
+      "person_ids": [
+        "abdul_qadir",
+        "layla"
+      ],
+      "kind": "archival_research",
+      "status": "archival_candidate",
+      "text": "Prior conversation reported Salamat was a 32-room Spanish-Moorish mansion overlooking the Umgeni valley, housing around 40 relatives, with Oriental art, Ming vases, tapestries and Persian carpets; reportedly featured in South African Panorama, August 1968. Verify original publication.",
+      "source": "Prior assistant research summary; not re-verified for handover."
+    },
+    {
+      "id": "n010",
+      "person_ids": [
+        "najma",
+        "shaukat"
+      ],
+      "kind": "relationship_hypothesis",
+      "status": "provisional",
+      "text": "Possibly related through their parents, perhaps first cousins of one another. If parents were first cousins, Najma and Shaukat would be second cousins. No ancestry edges added until confirmed.",
+      "source": "Family oral history, supplied by Jahaan, 16–17 Dec 2026"
+    },
+    {
+      "id": "n011",
+      "person_ids": [
+        "jahaan",
+        "ms"
+      ],
+      "kind": "relationship",
+      "status": "family_reported",
+      "text": "Third cousins once removed through parents of Ismail Badrudeen and Sakina. Ismail and Sakina siblings; Najma and Najmunnisa first cousins; Shameema and Rehana second cousins; Jahaan and Shakeel third cousins. Couple learned of shared ancestry later.",
+      "source": "Family oral history, supplied by Jahaan, 16–17 Dec 2026"
+    },
+    {
+      "id": "n012",
+      "person_ids": [
+        "fahim",
+        "zakia",
+        "jahaan",
+        "ms"
+      ],
+      "kind": "relationship_hypothesis",
+      "status": "provisional",
+      "text": "If Fahim is great-grandchild of the unnamed sibling, Fahim and Jahaan third cousins, Fahim and Zakia third cousins, and Fahim and MS third cousins once removed.",
+      "source": "Family oral history, supplied by Jahaan, 16–17 Dec 2026"
+    },
+    {
+      "id": "n013",
+      "person_ids": [
+        "mohamed_azmuth",
+        "zuleikha"
+      ],
+      "kind": "relationship",
+      "status": "family_reported",
+      "text": "Reported second cousins: their mothers were first cousins; their maternal grandfathers brothers. Exact names of Zuleikha’s mother and grandfather unknown.",
+      "source": "Family oral history, supplied by Jahaan, 16–17 Dec 2026"
+    },
+    {
+      "id": "n014",
+      "person_ids": [
+        "ms",
+        "ziyad"
+      ],
+      "kind": "scope",
+      "status": "family_reported",
+      "text": "Mohamed Ziyad is MS’s elder brother; other sibling relationships deliberately excluded at family request. Do not infer further details.",
+      "source": "Family oral history, supplied by Jahaan, 16–17 Dec 2026"
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "q01",
+      "topic": "Badrudeen ancestors",
+      "detail": "Identify parents of Ismail Badrudeen and Sakina, all their siblings, and spouses; distinguish Fahim and Zuleikha branches or merge only with evidence.",
+      "status": "open"
+    },
+    {
+      "id": "q02",
+      "topic": "Amma",
+      "detail": "Confirm full name, maiden surname and origins.",
+      "status": "open"
+    },
+    {
+      "id": "q03",
+      "topic": "Najma sibling group",
+      "detail": "Confirm birth order, Gifai spelling, dates, spouses and descendants; Umar died young.",
+      "status": "open"
+    },
+    {
+      "id": "q04",
+      "topic": "Azmuth ancestry",
+      "detail": "Identify Shaukat Ally’s parents and confirm possible biological link to Najma.",
+      "status": "open"
+    },
+    {
+      "id": "q05",
+      "topic": "Fahim",
+      "detail": "Confirm names and exact three descendant steps in Jamadar lineage.",
+      "status": "open"
+    },
+    {
+      "id": "q06",
+      "topic": "Haffejee",
+      "detail": "Confirm mother and maternal grandfather names and relationship to Ismail.",
+      "status": "open"
+    },
+    {
+      "id": "q07",
+      "topic": "Rajab sibling generation",
+      "detail": "Original narration first referred to Shakeel as one of five, then attributed Riyaz, Razia, Fauzia and Mumtaz to Dada. Later correction explicitly called Mumtaz Dada’s sister. Current graph follows Dada placement; verify all four and birth order, Riyaz youngest.",
+      "status": "open"
+    },
+    {
+      "id": "q08",
+      "topic": "Y.O. archive",
+      "detail": "Verify Yasin (Omar) Rajab is Yaseen Umar; confirm parentage and archive dates, cinema history.",
+      "status": "open"
+    },
+    {
+      "id": "q09",
+      "topic": "Ismail branch",
+      "detail": "Add spouses and children of Ebrahim’s siblings.",
+      "status": "open"
+    },
+    {
+      "id": "q10",
+      "topic": "Kassim branch",
+      "detail": "Add more Kassim/Vinoos ancestry and Parzana’s family.",
+      "status": "open"
+    },
+    {
+      "id": "q11",
+      "topic": "Dates and places",
+      "detail": "Collect exact birth/death/marriage dates (especially Ashraffa, Nanapapa’s death day), origins, and verified spellings.",
+      "status": "open"
+    },
+    {
+      "id": "q12",
+      "topic": "Salamat",
+      "detail": "Collect historical photographs, floor plans, magazine references, cinema records and oral interviews with permission.",
+      "status": "open"
+    }
+  ]
+}
