@@ -839,7 +839,7 @@
     },
     {
       "id": "fauzia",
-      "display_name": "Fauzia",
+      "display_name": "Fozia",
       "aliases": "",
       "maiden_name": "",
       "birth_date": "",
@@ -848,7 +848,9 @@
       "death_precision": "",
       "life_status": "unknown",
       "record_status": "family_reported",
-      "notes": ""
+      "notes": "",
+      "occupation": "",
+      "source": ""
     },
     {
       "id": "mumtaz",
