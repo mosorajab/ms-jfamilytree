@@ -189,11 +189,17 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
 .canvas .profile-footer{grid-template-columns:1fr;gap:8px}
 .canvas .profile-footer .person-actions{padding:0}
 .canvas .profile-footer .button.full+.button.full{margin:0}
-@media(max-width:850px){
+/* Compact controls also cover phones turned sideways. */
+@media(max-width:850px),(max-height:520px) and (pointer:coarse){
   .canvas{--pad:12px}
-  .floating h1{height:44px;font-size:15px;gap:7px;padding:0 12px 0 7px}
+  /* Keep the archive heading available to screen readers. */
+  .floating h1{
+    position:absolute;width:1px;height:1px;padding:0;border:0;
+    overflow:hidden;clip-path:inset(50%)
+  }
+  .corner{margin-left:auto;gap:8px}
   .corner .tool{display:flex;width:44px;height:44px;padding:0}
-  .corner span,.canvas .global-search,.searching h1,.searching .corner,.canvas>.tool{display:none}
+  .corner span,.canvas .global-search,.searching .corner,.canvas>.tool{display:none}
   .canvas .searching .global-search{display:block;position:relative;left:0;transform:none;width:100%;max-width:none}
   .canvas .search-box{padding-right:3px;height:44px}
   .canvas .search-box input{font-size:16px}
@@ -205,15 +211,39 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
   .dock .divider{margin:0 3px}
   .canvas .dock [data-action=focus-couple],.dock [data-action=fit]{padding:0 11px}
   .flags button{padding:4px 8px;font-size:12px}
+
+  .canvas :is(.corner .tool,.dock,.search-box){
+    border:1px solid #ffffffbd;
+    box-shadow:inset 0 1px 1px #ffffffed,inset 0 -1px 2px #18444112,
+      0 0 0 .5px #163b391c,0 3px 12px #17393612,0 9px 26px -10px #1739362b;
+  }
+  @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+    .canvas :is(.corner .tool,.dock,.search-box){
+      background:linear-gradient(155deg,#ffffffaf,#ffffff50 52%,#ffffff85);
+      -webkit-backdrop-filter:blur(14px) saturate(155%);
+      backdrop-filter:blur(14px) saturate(155%);
+    }
+  }
+  .canvas .search-box:focus-within{background-color:#ffffff87;outline:2px solid #27635b}
+  .canvas .corner .tool,.canvas .dock .tool{
+    color:#112f30;
+    text-shadow:0 1px 2px #ffffffc9;
+  }
+  .canvas .corner .tool svg,.canvas .dock .tool svg{filter:drop-shadow(0 1px 1px #ffffffbd)}
+  .canvas .dock .divider{background:#16363338}
+  .canvas .dock [data-action=focus-couple],.canvas .dock [data-action=focus-couple]:hover{
+    color:#103f3b;background:#377f771f;
+    box-shadow:inset 0 0 0 1px #28655b1f,inset 0 1px 1px #ffffffb3;
+  }
+  .canvas .corner .tool:is(:active,[aria-expanded=true]),.canvas .dock .tool:enabled:active{
+    background-color:#b6d8d3ad
+  }
 }
 
 @media(max-height:520px){
   .canvas{--pad:6px}
   .canvas .profile-panel{width:42vw;top:60px;bottom:66px}
   .hint{display:none}
-}
-@media(max-width:370px){
-  .floating h1 svg{display:none}
 }
 /* Cover the centre of a continuous stem only where a label is visible. */
 .portrait .caption,.portrait .lineage{border-radius:6px}
@@ -337,7 +367,6 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
   .dock .divider{margin:0 1px}
   .canvas .dock [data-action=focus-couple]{padding:0 9px}
   .canvas .dock [data-action=focus-couple] svg{display:none}
-  .floating h1{font-size:14px;padding:0 10px}
 }
 .field .compact .relative .lineage{font-size:17px;line-height:19px}
 .field .compact .relative .caption{font-size:20px;line-height:21px}
@@ -401,7 +430,7 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
 
 
 @media(prefers-reduced-transparency:reduce){
-  .canvas :is(.paper,.profile-panel,.search-results),.corner .tool,.canvas>.tool{
+  .canvas :is(.paper,.profile-panel,.search-results,.corner .tool,.search-box),.canvas>.tool{
     background:#fff;
     -webkit-backdrop-filter:none;
     backdrop-filter:none;
