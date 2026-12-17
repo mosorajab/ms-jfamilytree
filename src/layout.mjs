@@ -384,6 +384,35 @@ function verticalChannel(preferred,top,bottom,positions) {
   return preferred-overlap[0]<overlap[1]-preferred?overlap[0]:overlap[1];
 }
 
+// Round only turns. Keep shared endpoints exact, even on very short runs.
+const BEND=12;
+function route(...points){
+  const line=[];
+  for(const point of points){
+    const [x,y]=point, b=line.at(-1), a=line.at(-2);
+    if(b&&b[0]===x&&b[1]===y)continue;
+    if(a&&((a[0]===x&&b[0]===x)||(a[1]===y&&b[1]===y)))line.pop();
+    line.push(point);
+  }
+  let [x,y]=line[0], d=`M${x} ${y}`;
+  function straight(u,v){
+    if(x!==u)d+=` H${u}`;
+    if(y!==v)d+=` V${v}`;
+    x=u;y=v;
+  }
+  for(let i=1;i<line.length-1;i++){
+    const [a,b]=line[i-1],[u,v]=line[i],[c,e]=line[i+1];
+    const before=Math.hypot(u-a,v-b),after=Math.hypot(c-u,e-v);
+    const r=Math.min(BEND,i===1?before:before/2,i===line.length-2?after:after/2);
+    straight(u+Math.sign(a-u)*r,v+Math.sign(b-v)*r);
+    x=u+Math.sign(c-u)*r;
+    y=v+Math.sign(e-v)*r;
+    d+=` Q${u} ${v} ${x} ${y}`;
+  }
+  straight(...line.at(-1));
+  return d;
+}
+
 /** Route connections with shared family rails and separate lanes in each gap.
  * Each path retains the original relationship type and confidence. */
 export function connectionGeometry(edges,positions) {
@@ -420,7 +449,9 @@ export function connectionGeometry(edges,positions) {
       const intervening=[...positions.values()].some(p=>p.y===a.y&&p.x>left.x&&p.x<right.x);
       if (intervening) {
         const rail=a.y+CARD_H+11;
-        addPath(`M${cardCenter(left)} ${a.y+2*PORTRAIT} V${rail} H${cardCenter(right)} V${a.y+2*PORTRAIT}`,r);
+        const start=a.y+2*PORTRAIT;
+        addPath(route([cardCenter(left),start],[cardCenter(left),rail],
+          [cardCenter(right),rail],[cardCenter(right),start]),r);
       } else {
         addPath(`M${x1} ${y} H${x2}`,r);
         if (r.type==='spouse') rings.push({x:(x1+x2)/2,y,span:x2-x1+2*PORTRAIT,partners:[r.source_id,r.target_id]});
@@ -428,7 +459,9 @@ export function connectionGeometry(edges,positions) {
     } else {
       const top=a.y<b.y?a:b,bottom=a.y<b.y?b:a;
       const channel=verticalChannel(cardCenter(top),top.y,bottom.y,positions);
-      addPath(`M${cardCenter(top)} ${top.y+2*PORTRAIT} V${top.y+CARD_H+18} H${channel} V${bottom.y-18} H${cardCenter(bottom)} V${bottom.y}`,r);
+      const start=top.y+CARD_H+18, end=bottom.y-18;
+      addPath(route([cardCenter(top),top.y+2*PORTRAIT],[cardCenter(top),start],
+        [channel,start],[channel,end],[cardCenter(bottom),end],[cardCenter(bottom),bottom.y]),r);
     }
   }
 
@@ -484,18 +517,30 @@ export function connectionGeometry(edges,positions) {
       for(const child of family.children){
         if(!childBranches.has(child))childBranches.set(child,branch);
       }
-      if (paired) addPath(`M${mid} ${sourceY+PORTRAIT} V${start}`,r,members);
-      else for (const x of sourceXs) addPath(`M${x} ${sourceY+2*PORTRAIT} V${start} H${mid}`,r,[parents[sourceXs.indexOf(x)],...family.children]);
-      addPath(`M${mid} ${start} H${trunk} V${rail} M${left} ${rail} H${right}`,r,members);
-      // Keep junctions with their rail when highlighting one family.
+      const splitParents=sourceXs.length>1&&!paired;
+      if(splitParents)sourceXs.forEach((x,i)=>addPath(route([x,sourceY+2*PORTRAIT],[x,start],[mid,start]),
+        r,[parents[i],...family.children]));
+
+      // Bend the two outer stems into the rail. Interior stems and aligned
+      // parent/child stems meet the rail at a T, never on a curve.
+      const taps=[...new Set([trunk,...targetXs])].sort((a,b)=>a-b);
+      const attach=x=>{
+        if(taps.length===1||x===trunk&&targetXs.includes(x))return x;
+        if(x===left)return x+Math.min(BEND,(taps[1]-x)/2);
+        if(x===right)return x-Math.min(BEND,(x-taps.at(-2))/2);
+        return x;
+      };
+      const origin=splitParents?start:sourceY+(paired?PORTRAIT:2*PORTRAIT);
+      const stem=route([mid,origin],[mid,start],[trunk,start],[trunk,rail],[attach(trunk),rail]);
+      const bar=attach(left)===attach(right)?'':` M${attach(left)} ${rail} H${attach(right)}`;
+      addPath(stem+bar,r,members);
       const junction=(x,y)=>dots.push({x,y,branch,ids:members,relationship:r});
-      if(targetXs.length>1){
-        for(const x of new Set([trunk,...targetXs])){
-          if(x>left&&x<right)junction(x,rail);
-        }
+      for(const x of taps){
+        if((x>left&&x<right)||(taps.length>1&&x===trunk&&targetXs.includes(x)))junction(x,rail);
       }
-      for (const x of targetXs) addPath(`M${x} ${rail} V${targetY}`,r,[...parents,family.children[targetXs.indexOf(x)]]);
-      if (sourceXs.length>1&&!paired) junction(mid,start);
+      targetXs.forEach((x,i)=>addPath(route([attach(x),rail],[x,rail],[x,targetY]),
+        r,[...parents,family.children[i]]));
+      if(splitParents)junction(mid,start);
     }
   }
 
@@ -506,8 +551,10 @@ export function connectionGeometry(edges,positions) {
     const points=ids.map(id=>positions.get(id));
     const xs=points.map(p=>p.x+CARD_W/2+11);
     const y=points[0].y, rail=y-9;
-    const stems=xs.map(x=>`M${x} ${rail} V${y+3}`).join(' ');
-    addPath(`M${Math.min(...xs)} ${rail} H${Math.max(...xs)} ${stems}`,links[0],ids);
+    const left=Math.min(...xs),right=Math.max(...xs);
+    const bracket=route([left,y+3],[left,rail],[right,rail],[right,y+3]);
+    const stems=xs.filter(x=>x!==left&&x!==right).map(x=>`M${x} ${rail} V${y+3}`);
+    addPath([bracket,...stems].join(' '),links[0],ids);
   }
   return {paths,rings,dots,childBranches};
 }

@@ -53,9 +53,16 @@ for(const research of [false,true]){
     const {paths,rings}=connectionGeometry(edges,graph.positions);
     for(const {d,ids,relationship} of paths){
       let x,y;
-      for(const [,cmd,a,b] of d.matchAll(/([MHV])(-?[\d.]+)(?: (-?[\d.]+))?/g)){
-        if(cmd==='M'){x=+a;y=+b;continue;}
-        const nx=cmd==='H'?+a:x,ny=cmd==='V'?+a:y;
+      for(const [,cmd,args] of d.matchAll(/([MHVQ])([^MHVQ]+)/g)){
+        const [a,b,c,e]=args.trim().split(/\s+/).map(Number);
+        if(cmd==='M'){x=a;y=b;continue;}
+        // A rounded corner stays inside the box spanned by its endpoints.
+        const nx=cmd==='Q'?c:cmd==='H'?a:x,ny=cmd==='Q'?e:cmd==='V'?a:y;
+        assert.ok(Number.isFinite(nx+ny),d);
+        if(cmd==='Q'){
+          assert.ok((a===x&&b===ny)||(a===nx&&b===y),d);
+          close(Math.abs(nx-x),Math.abs(ny-y));
+        }
         if(cmd==='V'&&relationship.type==='biological_parent'){
           for(const ring of rings){
             if(ring.y<=Math.min(y,ny)||ring.y>=Math.max(y,ny))continue;
@@ -156,4 +163,25 @@ test('each junction belongs to the same family as the connecting rail',()=>{
     assert.ok(rail);
     assert.deepEqual(dot.ids,rail.ids);
   }
+});
+
+
+test('outer children meet a rounded rail and the centre remains a junction',()=>{
+  const positions=new Map([['parent',{x:200,y:0}],['a',{x:0,y:240}],['b',{x:400,y:240}]]);
+  const edges=['a','b'].map(target_id=>({type:'biological_parent',source_id:'parent',target_id}));
+  const {paths,dots}=connectionGeometry(edges,positions);
+  const [rail,a,b]=paths.map(path=>path.d);
+  assert.deepEqual(dots.map(dot=>[dot.x,dot.y]),[[271,215]]);
+  assert.match(rail,/M83 215 H459$/);
+  assert.equal(a,'M83 215 Q71 215 71 227 V240');
+  assert.equal(b,'M459 215 Q471 215 471 227 V240');
+});
+
+test('short offset bends meet halfway and a centred child connects straight down',()=>{
+  const positions=new Map([['parent',{x:100,y:0}],['child',{x:108,y:240}]]);
+  const edges=[{type:'adoptive_parent',source_id:'parent',target_id:'child'}];
+  const draw=()=>connectionGeometry(edges,positions).paths.map(path=>path.d);
+  assert.deepEqual(draw(),['M171 56 V211 Q171 215 175 215','M175 215 Q179 215 179 219 V240']);
+  positions.get('child').x=100;
+  assert.deepEqual(draw(),['M171 56 V215','M171 215 V240']);
 });

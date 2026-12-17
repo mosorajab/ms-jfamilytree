@@ -1,7 +1,7 @@
 import {MAX_PHOTO_BYTES,drawPhoto} from './photo.mjs?v=photo1';
 import {centered,fit,resize,anchored,constrain,scrollDelta,reveal,reanchor} from './camera.mjs?v=explore1';
 import {statuses,types,label,uncertain,indexing,parentEdge,visibleRelationships,kinship,generationTitle,relatives,searchPeople,formatDate,years,validate,redact,familyConnection,stepLabel} from './model.mjs?v=ancestry1';
-import {layoutGraph,connectionGeometry,CARD_W,CARD_H,PORTRAIT,collapseBranches} from './layout.mjs?v=focus1';
+import {layoutGraph,connectionGeometry,CARD_W,CARD_H,PORTRAIT,collapseBranches} from './layout.mjs?v=curves1';
 import {legacyCopies,legacyExport,login,logout,isAdmin,publish,readArchive,publishPhoto} from './storage.mjs?v=photo1';
 const $=selector=>document.querySelector(selector);
 const html=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -148,17 +148,28 @@ function edgeMarkup(edges,{paths,rings,dots},subject){
     const layer=connectedCouple(partners)?trace:context;
     layer.push(`<rect class="couple" x="${x-width/2}" y="${y-height/2}" width="${width}" height="${height}" rx="${height/2}"/>`);
   }
+  // Each family shares one clearance pass, so a child's halo can clear
+  // unrelated crossings without cutting a notch in its own horizontal line.
+  const groups=new Map();
   for(const segment of paths){
     const {d,relationship:r,ids,branch}=segment;
     const selected=active(segment);
-    const layer=selected?trace:context;
+    if(!groups.has(r))groups.set(r,[{clear:[],ink:[]},{clear:[],ink:[]}]);
+    const {clear,ink}=groups.get(r)[Number(selected)];
     const classes=['edge',branch==null?'':'rail-'+branch,r.type,uncertain(r.status)?'uncertain':'',state.mode==='shared'?'highlight':'',selected?'active':''].join(' ');
-    if(parentEdge(r))layer.push(`<path d="${d}" class="rail-clearance"/>`);
-    layer.push(`<path d="${d}" class="${classes}" data-members="${html(JSON.stringify(ids))}"><title>${html(label(r.type))} · ${html(label(r.status))}</title></path>`);
+    if(parentEdge(r))clear.push(d);
+    ink.push(`<path d="${d}" class="${classes}" data-members="${html(JSON.stringify(ids))}"><title>${html(label(r.type))} · ${html(label(r.status))}</title></path>`);
     if(uncertain(r.status)){
       const [,x,y]=d.match(/^M([\d.]+) ([\d.]+)/)||[];
-      layer.push(`<text class="question-mark" x="${+x+6}" y="${+y-6}">?</text>`);
+      ink.push(`<text class="question-mark" x="${+x+6}" y="${+y-6}">?</text>`);
     }
+  }
+  for(const pair of groups.values()){
+    pair.forEach(({clear,ink},i)=>{
+      const layer=i?trace:context;
+      if(clear.length)layer.push(`<path d="${clear.join(' ')}" class="rail-clearance"/>`);
+      layer.push(...ink);
+    });
   }
   for(const {x,y,partners} of rings){
     const layer=connectedCouple(partners)?trace:context;
@@ -353,7 +364,7 @@ function portraitActions(person){
   if(!upload&&!remove)return '';
   return `<div class="person-actions">${upload}${remove}</div>`;
 }
-const mobileProfile=matchMedia('(max-width: 850px)');
+const mobileProfile=matchMedia('(max-width: 850px), (max-height: 520px) and (pointer: coarse)');
 let profileFolded=false;
 
 function treeAvatar(person,branches){
@@ -377,9 +388,9 @@ function profileHandle(person,branches){
     <strong class="panel-name">${titleText}</strong>
     <button type="button" data-action="fold-profile" aria-label="${title}" aria-expanded="${!profileFolded}">
       <span class="sheet-grip"></span>
+      ${portrait}
       <span class="sheet-name">${titleText}</span>
-      <span class="sheet-command">${profileFolded?'Profile':'Collapse'}</span>
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6l6 6 6-6" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>
+      ${icon('down',17)}
     </button>
     ${tool('locate-person','locate','Centre on this person')}
     ${btn('dismiss-panel',icon('close',19),'aria-label="Close profile"','icon-button flat')}
@@ -396,7 +407,6 @@ function foldProfile(folded){
   const button=bar.querySelector('[data-action="fold-profile"]');
   button.setAttribute('aria-expanded',String(!folded));
   button.setAttribute('aria-label',folded?'Expand profile':'Collapse profile');
-  bar.querySelector('.sheet-command').textContent=folded?'Profile':'Collapse';
   if(folded)panel.scrollTop=0;
   viewBox=box();
   paint();
@@ -990,7 +1000,7 @@ function box(){
   const v=$('#graph-viewport'),panel=$('.canvas .profile-panel');
   const top=Math.max($('.floating').getBoundingClientRect().bottom,$('.flags').getBoundingClientRect().bottom)+12;
   const bottom=$('.dock').getBoundingClientRect().top-10;
-  const rect=panel?.getBoundingClientRect(),sheet=rect&&rect.width>v.clientWidth*.75;
+  const rect=panel?.getBoundingClientRect(),sheet=rect&&(rect.width>v.clientWidth*.75||mobileProfile.matches&&profileFolded);
   return {x:10,y:top,w:Math.max(60,(rect&&!sheet?rect.left:v.clientWidth)-20),h:Math.max(60,(sheet?rect.top-8:bottom)-top)};
 }
 function centerPeople(ids,pair=false){

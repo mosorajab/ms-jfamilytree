@@ -212,30 +212,30 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
   .canvas .dock [data-action=focus-couple],.dock [data-action=fit]{padding:0 11px}
   .flags button{padding:4px 8px;font-size:12px}
 
-  .canvas :is(.corner .tool,.dock,.search-box){
+  .canvas :is(.corner .tool,.dock,.search-box,.profile-panel.folded){
     border:1px solid #ffffffbd;
     box-shadow:inset 0 1px 1px #ffffffed,inset 0 -1px 2px #18444112,
       0 0 0 .5px #163b391c,0 3px 12px #17393612,0 9px 26px -10px #1739362b;
   }
   @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
-    .canvas :is(.corner .tool,.dock,.search-box){
+    .canvas :is(.corner .tool,.dock,.search-box,.profile-panel.folded){
       background:linear-gradient(155deg,#ffffffaf,#ffffff50 52%,#ffffff85);
       -webkit-backdrop-filter:blur(14px) saturate(155%);
       backdrop-filter:blur(14px) saturate(155%);
     }
   }
   .canvas .search-box:focus-within{background-color:#ffffff87;outline:2px solid #27635b}
-  .canvas .corner .tool,.canvas .dock .tool{
+  .canvas .corner .tool,.canvas .dock .tool,.canvas .folded .sheet-bar button{
     color:#112f30;
     text-shadow:0 1px 2px #ffffffc9;
   }
-  .canvas .corner .tool svg,.canvas .dock .tool svg{filter:drop-shadow(0 1px 1px #ffffffbd)}
+  .canvas .corner .tool svg,.canvas .dock .tool svg,.canvas .folded .sheet-bar svg{filter:drop-shadow(0 1px 1px #ffffffbd)}
   .canvas .dock .divider{background:#16363338}
   .canvas .dock [data-action=focus-couple],.canvas .dock [data-action=focus-couple]:hover{
     color:#103f3b;background:#377f771f;
     box-shadow:inset 0 0 0 1px #28655b1f,inset 0 1px 1px #ffffffb3;
   }
-  .canvas .corner .tool:is(:active,[aria-expanded=true]),.canvas .dock .tool:enabled:active{
+  .canvas .corner .tool:is(:active,[aria-expanded=true]),.canvas .dock .tool:enabled:active,.canvas .folded .sheet-bar button:active{
     background-color:#b6d8d3ad
   }
 }
@@ -284,7 +284,7 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
 .rail-2{--rail:#ba876b;--tint:#f1e1d5;--monogram:#7c4931}
 .rail-3{--rail:#6a8fb1;--tint:#dce7f3;--monogram:#304f73}
 .field .edge[class*="rail-"]:not(.uncertain,.lit,.active,.highlight){stroke:var(--rail);stroke-width:1.8}
-.rail-clearance{fill:none;stroke:var(--paper);stroke-width:7}
+.rail-clearance{fill:none;stroke:var(--paper);stroke-width:7;stroke-linejoin:round}
 .junction{fill:var(--rail,#567369)}
 .portrait .lineage{
   margin-top:-5px;max-width:100%;font-size:12px;line-height:15px;font-weight:450;
@@ -308,7 +308,7 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
 .field .tracing .trace .uncertain{stroke-dasharray:8 7}
 .field .tracing .trace .sibling:not(.uncertain){stroke-dasharray:1 7}
 .field .tracing .portrait:not(.relative,.preview,:focus-visible){opacity:.28}
-.field .tracing .portrait.chosen .avatar{outline:3.5px solid var(--trace-ink)}
+.field .tracing .portrait.chosen .avatar{outline:3.5px solid var(--trace-ink);box-shadow:0 0 0 5px var(--paper)}
 @media(hover:hover){
   .field .tracing .portrait:not(.relative):hover{opacity:1}
 }
@@ -382,15 +382,13 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
 .sheet-bar .panel-name{flex:1;min-width:0;padding:6px 0 6px 10px;font-size:17px;font-weight:650;line-height:1.2;letter-spacing:-.025em;overflow-wrap:anywhere}
 .sheet-bar [data-action="fold-profile"]{display:none}
 .sheet-bar .tool,.sheet-bar .icon-button{flex:none}
-@media(max-width:850px){
+@media(max-width:850px),(max-height:520px) and (pointer:coarse){
   .canvas .profile-panel{max-height:max(246px,38dvh)}
   .branch-actions{gap:5px;padding:0 9px 5px}
   .canvas .branch-actions .button{font-size:clamp(11px,3.2vw,13px);padding:8px 1px}
   .canvas .profile-panel .profile-top{padding:8px 12px}
   .sheet-bar{padding:6px 4px 5px 10px}
   .sheet-bar .panel-name{display:none}
-  .folded .sheet-bar{padding-block:1px}
-  .folded .photo-control,.folded .sheet-bar>.avatar{display:none}
   .canvas .relatives .relative-link{padding-block:8px}
   .sheet-bar [data-action="fold-profile"]{
     display:flex;align-items:center;min-width:0;flex:1;gap:7px;padding:8px 4px 0 9px;
@@ -400,15 +398,34 @@ body.exploring {overflow:hidden;overscroll-behavior:none}
   .sheet-bar [data-action="fold-profile"]:active{cursor:grabbing}
   .sheet-grip{position:absolute;top:6px;left:calc(50% - 18px);width:36px;height:4px;background:#c8d2cf;border-radius:6px}
   .sheet-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
-  .sheet-command{font-size:12px;font-weight:500}
   .sheet-bar svg{flex:none}
-  .canvas .profile-panel.folded{top:auto;bottom:calc(var(--bottom) + 64px);max-height:none;overflow:hidden;border-radius:25px}
-  .canvas .profile-panel.folded>:not(.sheet-bar){display:none}
-  .folded .sheet-bar{border:0}
-  .folded [data-action="fold-profile"] svg{transform:rotate(180deg)}
+  /* The folded sheet shares the dock's glass and 44px hit targets. */
+  .canvas .profile-panel.folded{
+    top:auto;bottom:calc(var(--bottom) + 64px);left:var(--pad);right:var(--pad);
+    margin-inline:auto;width:auto;max-width:356px;max-height:none;overflow:hidden;border-radius:30px
+  }
+  .canvas .profile-panel.folded>:not(.sheet-bar),
+  .folded .sheet-bar>:is(.photo-control,.avatar),.folded .sheet-grip,
+  .profile-panel:not(.folded) [data-action=fold-profile] .avatar{display:none}
+  .folded .sheet-bar{position:relative;padding:4px;background:transparent;border:0}
+  .folded .sheet-bar button{
+    padding:0;border:0;background:transparent;border-radius:24px;height:44px;outline-offset:-2px
+  }
+  .folded .sheet-bar [data-action=fold-profile]{gap:9px;padding:0 10px 0 4px}
+  .folded .sheet-bar .avatar.relative-avatar{width:34px;height:34px;font-size:12px}
+  .folded .sheet-name{font-size:14px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+  .folded .sheet-bar [data-action=fold-profile] svg{transform:rotate(180deg)}
+  .folded .sheet-bar :is(.tool,.icon-button){width:44px}
+  .folded .sheet-bar :is(.tool,.icon-button) svg{width:18px;height:18px}
+  .folded .sheet-bar [data-action=locate-person]{position:relative}
+  .folded .sheet-bar [data-action=locate-person]::before{
+    content:"";position:absolute;left:0;width:1px;height:18px;background:#16363338
+  }
+  @media(hover:hover){
+    .canvas .folded .sheet-bar button:hover{background:#ffffff6b}
+  }
   .canvas .profile-panel:not(.folded) .sheet-name{white-space:normal;overflow-wrap:anywhere;line-height:1.2;font-size:15px}
   .canvas .profile-panel:not(.folded) [data-action=fold-profile]{height:auto;min-height:50px;padding-block:11px 5px}
-  .canvas .profile-panel:not(.folded) .sheet-command{display:none}
 }
 @media(max-width:850px) and (orientation:portrait){
   .canvas .profile-panel{top:auto;left:var(--pad);width:auto}
