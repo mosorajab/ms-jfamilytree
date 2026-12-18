@@ -1,5 +1,5 @@
 import {MAX_PHOTO_BYTES,drawPhoto} from './photo.mjs?v=photo1';
-import {openingCamera,centered,fit,resize,anchored,constrain,scrollDelta,reveal,reanchor} from './camera.mjs?v=spacing1';
+import {openingCamera,centered,fit,resizeExploration,usableBox,anchored,constrain,scrollDelta,reveal,reanchor} from './camera.mjs?v=controls2';
 import {statuses,types,label,uncertain,indexing,parentEdge,visibleRelationships,kinship,generationTitle,relatives,searchPeople,formatDate,years,validate,redact,familyConnection,stepLabel} from './model.mjs?v=ancestry1';
 import {layoutGraph,connectionGeometry,CARD_W,CARD_H,PORTRAIT,collapseBranches} from './layout.mjs?v=spacing1';
 import {legacyCopies,legacyExport,login,logout,isAdmin,publish,readArchive,publishPhoto} from './storage.mjs?v=photo1';
@@ -10,6 +10,7 @@ const icon=(name,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 2
 icons.ancestors='<circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="12" cy="19" r="3"/><path d="M5 8v4h14V8m-7 4v4"/>';
 icons.descendants='<g transform="rotate(180 12 12)">'+icons.ancestors+'</g>';
 icons.trash='<path d="M4 6h16m-11 0V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7"/>';
+icons.home='<path d="m3 10 8-7a1.5 1.5 0 0 1 2 0l8 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2Z"/>';
 icons.back='<path d="M10 6l-6 6 6 6M4 12h16"/>';
 icons.forward='<path d="M14 6l6 6-6 6M4 12h16"/>';
 icons.expand='<path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M3 3l6 6m6 6 6 6M3 21l6-6m6-6 6-6"/>';
@@ -294,7 +295,8 @@ function graphView(){
   const pairNames=state.compare.map(name).join(' & ');
   const summary=result.common.some(c=>!c.n||!c.m)?'Direct ancestry':relationText(result);
   return `<main class="canvas" style="--card:${CARD_W}px;--height:${CARD_H}px;--radius:${PORTRAIT}px">
-    <div class="field" id="graph-viewport" tabindex="0" role="region" aria-label="Family tree. Use arrow keys to move, plus and minus to zoom, Home to return to MS and J.">
+    <div class="tree-bounds" aria-hidden="true"></div>
+    <div class="field" id="graph-viewport" tabindex="0" role="region" aria-label="Family tree. Use arrow keys to move, plus and minus to zoom, Home to return to the starting couple.">
       <div class="graph-stage ${subject?'tracing':''}" id="graph-stage" style="width:${graphLayout.width}px;height:${graphLayout.height}px">
         <svg class="edges" width="${graphLayout.width}" height="${graphLayout.height}" aria-hidden="true">${edgeMarkup(edges,geometry,subject)}</svg>${nodes}
       </div>
@@ -305,7 +307,10 @@ function graphView(){
         <div class="search-box paper">${icon('search',19)}<input id="global-search" autocomplete="off" placeholder="Find a family member…" aria-label="Find a family member"><kbd>/</kbd>${tool('close-search','close','Close search')}</div>
         <div id="search-results" class="search-results" hidden></div>
       </div>
-      <div class="corner">${tool('open-search','search','Search family')}${btn('menu',icon('menu',20)+'<span>Menu</span>','aria-label="Menu" aria-expanded="false" aria-controls="tree-menu"','tool paper')}</div>
+      <div class="corner">
+        ${tool('open-search','search','Search family')}
+        ${btn('focus-ancestry',icon('link',18)+'<span>Shared ancestry</span>','aria-label="Shared ancestry" title="Shared ancestry"','tool ancestry-tool')}
+        ${btn('menu',icon('menu',20)+'<span>Menu</span>','aria-label="Menu" aria-expanded="false" aria-controls="tree-menu"','tool paper')}</div>
       ${canvasMenu()}
     </header>
     <div class="flags">
@@ -316,7 +321,7 @@ function graphView(){
           ${icon('edit',15)}
         </button>
         ${tool('full-tree','close','Return to full tree')}
-      </div>`:state.mode!=='all'?btn('full-tree',html(branch)+icon('close',15),'title="Return to full tree"','paper'):''}
+      </div>`:state.mode!=='all'?btn('full-tree','<span>'+html(branch)+'</span>'+icon('close',15),'title="Return to full tree"','paper'):''}
       ${state.showTentative?btn('research-off','Research on'+icon('close',15),'','paper'):''}
       ${state.collapsed.size?btn('clear-collapse','Expand all'+icon('plus',15),'','paper'):''}
     </div>
@@ -327,13 +332,13 @@ function graphView(){
       ${tool('forward','forward','Next view')}
       <span class="divider"></span>
       ${tool('zoom-out','minus','Zoom out')}
-      <span class="zoom-level" aria-hidden="true"></span>
+      <button type="button" class="zoom-level" data-action="actual-size" aria-label="Reset zoom to 100%" title="Reset zoom to 100%"></button>
       ${tool('zoom-in','plus','Zoom in')}
       <span class="divider"></span>
-      ${tool('focus-couple','locate','Back to MS & J','<span>MS &amp; J</span>')}
+      ${tool('focus-couple','home','Home · Return to the starting couple')}
       ${tool('fit','fit','Fit tree','<span>Fit tree</span>')}
+      ${tool('fullscreen',expanded?'close':'expand',expanded?'Exit full screen':'Full screen')}
     </nav>
-    ${tool('fullscreen',expanded?'close':'expand',expanded?'Exit full screen':'Full screen')}
     ${!hintSeen&&!inspector?'<div class="hint paper"><span>Drag or scroll to explore</span><small>Drag to move · Pinch to zoom</small></div>':''}
     ${inspector?profile(geometry.childBranches):''}
   </main>`;
@@ -365,7 +370,7 @@ function portraitActions(person){
   if(!upload&&!remove)return '';
   return `<div class="person-actions">${upload}${remove}</div>`;
 }
-const mobileProfile=matchMedia('(max-width: 850px), (max-height: 520px) and (pointer: coarse)');
+const mobileProfile=matchMedia('(max-width: 850px), (max-height: 520px)');
 let profileFolded=false;
 
 function treeAvatar(person,branches){
@@ -754,7 +759,7 @@ function snapshot(){
   const {mode,selected,branch,collapsed,camera,showTentative,profileTab,compare}=state;
   return {
     tree:{mode,selected,branch,collapsed:new Set(collapsed),camera:{...camera},showTentative,profileTab,compare:[...compare]},
-    inspector,profileFolded,bounds:box(),positions:graphLayout.positions,
+    inspector,profileFolded,focusCentered,fitted,bounds:box(),positions:graphLayout.positions,
     scroll:$('.canvas .profile-panel')?.scrollTop||0
   };
 }
@@ -774,7 +779,8 @@ function restore(visit){
   inspector=visit.inspector;
   if(inspector)rememberPerson(state.selected);
   profileFolded=visit.profileFolded;
-  focusCentered=fitted=false;
+  focusCentered=visit.focusCentered;
+  fitted=visit.fitted;
   render({visit});
 }
 function render({visit,target,locate=false,anchor}={}){
@@ -798,9 +804,12 @@ function render({visit,target,locate=false,anchor}={}){
       const centre={x:CARD_W/2,y:PORTRAIT};
       state.camera=reanchor(state.camera,bounds,oldPositions,graphLayout.positions,anchor||(inspector?state.selected:null),centre);
     }
-    if(visit)state.camera=resize(state.camera,bounds,b);
+    if(visit&&boundsChanged(bounds,b)){
+      if(focusCentered||fitted)state.camera=null;
+      else resizeView(bounds,b);
+    }
   }
-  initGraph(target,locate);
+  initGraph(target,locate,visit?.fitted);
   historyButtons();
   const stage=$('#graph-stage');
   if(previous&&target&&previous!==stage.style.transform&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -998,11 +1007,22 @@ function overviewMap() {
 }
 
 function box(){
-  const v=$('#graph-viewport'),panel=$('.canvas .profile-panel');
-  const top=Math.max($('.floating').getBoundingClientRect().bottom,$('.flags').getBoundingClientRect().bottom)+12;
-  const bottom=$('.dock').getBoundingClientRect().top-10;
-  const rect=panel?.getBoundingClientRect(),sheet=rect&&(rect.width>v.clientWidth*.75||mobileProfile.matches&&profileFolded);
-  return {x:10,y:top,w:Math.max(60,(rect&&!sheet?rect.left:v.clientWidth)-20),h:Math.max(60,(sheet?rect.top-8:bottom)-top)};
+  const rect=selector=>$(selector)?.getBoundingClientRect();
+  const flags=$('.flags');
+  return usableBox(rect('.tree-bounds'),rect('.floating'),rect('.dock'),
+    flags.childElementCount?flags.getBoundingClientRect():null,
+    rect('.canvas .profile-panel'),mobileProfile.matches&&profileFolded);
+}
+function boundsChanged(a,b){
+  return ['x','y','w','h'].some(key=>Math.abs(a[key]-b[key])>.25);
+}
+function resizeView(prev,next){
+  // A lineage opens at the upper or lower edge. Keep that starting person
+  // in view on rotation unless the visitor has already panned away.
+  const lineage=state.mode==='ancestors'||state.mode==='descendants';
+  const person=graphLayout.positions.get(inspector?state.selected:lineage?state.branch:null);
+  const card=person?{...person,w:CARD_W,h:CARD_H}:null;
+  state.camera=resizeExploration(state.camera,prev,next,card,PORTRAIT);
 }
 function centerFocus(){
   const ids=defaultPair();
@@ -1025,11 +1045,11 @@ function centerPerson(id){
   focusCentered=fitted=false;
   applyCamera();
 }
-function fitGraph(){
+function fitGraph(animate=true){
   focusCentered=false;
   fitted=true;
   state.camera=fit(box(),graphLayout);
-  applyCamera(true);
+  applyCamera(animate);
 }
 function moved(){
   $('#graph-stage').getAnimations().forEach(a=>a.cancel());
@@ -1126,10 +1146,11 @@ function openLineage(){
   focusCentered=fitted=false;
   applyCamera();
 }
-function initGraph(target,locate){
+function initGraph(target,locate,restoreFit=false){
   const v=$('#graph-viewport');
   if(target&&state.camera)revealPerson(target,locate);
   else if(state.camera)applyCamera();
+  else if(restoreFit)fitGraph(false);
   else if(state.mode==='all')centerFocus();
   else if(state.mode==='ancestors'||state.mode==='descendants')openLineage();
   else if(state.mode==='shared'&&fit(box(),graphLayout).scale<.64){
@@ -1173,13 +1194,16 @@ function initGraph(target,locate){
   resizeObserver=new ResizeObserver(()=>{
     if(!v.isConnected)return;
     const prev=viewBox,next=box();
-    if(['x','y','w','h'].every(k=>prev[k]===next[k]))return;
+    if(!boundsChanged(prev,next))return;
     if(focusCentered)centerFocus();
-    else if(fitted)fitGraph();
-    else {state.camera=resize(state.camera,prev,next);applyCamera();}
+    else if(fitted)fitGraph(false);
+    else {resizeView(prev,next);applyCamera();}
     viewBox=next;
   });
-  resizeObserver.observe(v);
+  // Safe-area insets and the panel can settle after the viewport rotates.
+  for(const node of document.querySelectorAll('#graph-viewport,.tree-bounds,.canvas .dock,.canvas .flags,.canvas .profile-panel')){
+    resizeObserver.observe(node);
+  }
   const map=$('.overview-map');
   function moveMap(event){
     const rect=map.getBoundingClientRect();
@@ -1490,6 +1514,7 @@ document.addEventListener('click',event=>{const b=event.target.closest('[data-ac
       break;
     }
     case'clear-collapse':rememberView();state.collapsed.clear();render();break;
+    case'actual-size':zoom(1/state.camera.scale);break;
     case'zoom-in':zoom(1.25);break;
     case'zoom-out':zoom(.8);break;
     case'fit':rememberView();moved();fitGraph();break;

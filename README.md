@@ -6,7 +6,7 @@ An interactive, responsive genealogy archive for the Ismail–Rajab family. GitH
 
 Visit [the live family archive](https://mosorajab.github.io/ms-jfamilytree/). The tree opens automatically with Jahaan Ismail and Mohamed Sohail Rajab at the centre, with every family record available to browse and search. The current published archive contains 79 people, 132 relationships, three events, 14 notes and 12 research questions. The site and the published JSON are accessible to the public.
 
-Drag or scroll to explore. Pinch or use the zoom buttons to change scale. Fit tree shows the visible branches. Back to MS & J returns to the couple. Select a portrait to open a profile, press / to search, or use Menu for research, the minimap and other sections.
+Drag or scroll to explore. Pinch or use the zoom buttons to change scale. Fit tree shows the visible branches. The Home icon returns to the starting couple. Use the arrows to retrace your steps. On landscape phones the controls move to the left and profiles open on the right. On desktop, click the zoom percentage to return to 100%. Select a portrait to open a profile, press / to search, or use Menu for research, the minimap and other sections.
 
 ## Publish from a phone
 

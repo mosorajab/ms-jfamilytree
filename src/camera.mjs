@@ -9,6 +9,35 @@ export function fit(box,graph) {
 export function resize(c,a,b) {
   return {...c,x:c.x+b.x-a.x+(b.w-a.w)/2,y:c.y+b.y-a.y+(b.h-a.h)/2};
 }
+// Use the measured controls so the same framing works with safe areas, a
+// portrait sheet, a side inspector, or the vertical navigation on short screens.
+export function usableBox(safe,header,dock,flags,panel,folded=false){
+  const side=dock.right<=(safe.left+safe.right)/2;
+  // On a tablet a centred bottom sheet can be narrower than the canvas.
+  const sheet=panel&&(folded||Math.abs(panel.left+panel.right-safe.left-safe.right)<2);
+  const x=side?dock.right+10:safe.left;
+  const right=panel&&!sheet?panel.left-10:safe.right;
+  const top=side?safe.top:header.bottom+8;
+  const y=flags?Math.max(top,flags.bottom+8):top;
+  let bottom=side?safe.bottom:dock.top-8;
+  if(sheet)bottom=Math.min(bottom,panel.top-8);
+  return {x,y,w:Math.max(60,right-x),h:Math.max(60,bottom-y)};
+}
+
+// Keep the same point in view on manual zoom. If a selected portrait was
+// visible, carry it to the same relative position in the new usable space.
+export function resizeExploration(camera,prev,next,card,radius){
+  if(card){
+    const px=card.x+card.w/2,py=card.y+radius;
+    const u=(camera.x+px*camera.scale-prev.x)/prev.w;
+    const v=(camera.y+py*camera.scale-prev.y)/prev.h;
+    if(u>=0&&u<=1&&v>=0&&v<=1){
+      return reveal({...camera,x:next.x+next.w*u-px*camera.scale,
+        y:next.y+next.h*v-py*camera.scale},next,card,radius);
+    }
+  }
+  return resize(camera,prev,next);
+}
 export function anchored(c,x,y,scale) {
   return {scale,x:x-(x-c.x)*scale/c.scale,y:y-(y-c.y)*scale/c.scale};
 }
@@ -64,9 +93,13 @@ export function openingCamera(box,couple,parents,{width,radius}) {
   const right=Math.max(...couple.map(p=>p.x))+width;
   const focus={x:(left+right)/2,y:couple[0].y+radius};
   const limit=box.w/(right-left);
-  if(!parents.length||box.h<480){
-    return centered(box,focus,Math.min(limit,.96));
+  if(box.h<480){
+    // In landscape the portrait and its caption should sit together in
+    // the middle of the short dimension, with room for the lines above.
+    const scale=Math.min(limit,1,Math.max(.72,box.h/435));
+    return centered(box,{x:focus.x,y:focus.y+radius},scale);
   }
+  if(!parents.length)return centered(box,focus,Math.min(limit,.96));
   const span=Math.max(...parents.map(p=>Math.abs(p.x+width/2-focus.x)+width/2));
   const above=focus.y-Math.min(...parents.map(p=>p.y))+12;
   // On phones, fit the vertical generations while leaving side branches

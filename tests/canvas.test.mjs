@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {openingCamera,fit,centered,anchored,resize,constrain,scrollDelta,reveal,reanchor} from '../src/camera.mjs';
+import {openingCamera,fit,centered,anchored,resize,resizeExploration,usableBox,constrain,scrollDelta,reveal,reanchor} from '../src/camera.mjs';
 import {layoutGraph,connectionGeometry,collapseBranches,CARD_W,CARD_H,PORTRAIT} from '../src/layout.mjs';
 import {visibleRelationships,uncertain,parentEdge} from '../src/model.mjs';
 const data=JSON.parse(await readFile(new URL('../site-data/family-tree.json',import.meta.url)));
@@ -14,6 +14,38 @@ test('opening point stays centred after rotation or resizing',()=>{
   assert.deepEqual(resize(c,phone,desktop),centered(desktop,p,1.12));
   close(screen(c,p).x,195);
   close(screen(c,p).y,421.5);
+});
+test('framing uses the space between controls, safe areas and a landscape profile',()=>{
+  const safe={left:54,right:790,top:8,bottom:361};
+  const header={bottom:52},dock={right:108,top:34};
+  const panel={left:490,right:790,top:60};
+  assert.deepEqual(usableBox(safe,header,dock,null,panel),{x:118,y:8,w:362,h:353});
+  assert.deepEqual(usableBox(safe,header,dock,{bottom:52},null),{x:118,y:60,w:672,h:301});
+  assert.deepEqual(usableBox(safe,header,dock,null,{...panel,top:307},true),{x:118,y:8,w:672,h:291});
+});
+test('centred profiles reserve only the bottom on portrait phones and tablets',()=>{
+  for(const width of [390,768]){
+    const safe={left:12,right:width-12,top:12,bottom:832};
+    const dock={top:776,right:width/2+150};
+    const left=Math.max(12,(width-480)/2);
+    const panel={left,right:width-left,top:480};
+    assert.deepEqual(usableBox(safe,{bottom:56},dock,null,panel),{x:12,y:64,w:width-24,h:408});
+    assert.deepEqual(usableBox(safe,{bottom:56},dock,null,null),{x:12,y:64,w:width-24,h:704});
+  }
+});
+test('rotating keeps a visible selection in view at the same zoom without recalling a panned-away person',()=>{
+  const wide={x:118,y:8,w:362,h:353};
+  const card={x:100,y:100,w:CARD_W,h:CARD_H};
+  const start={x:35,y:470,scale:1.2};
+  const rotated=resizeExploration(start,phone,wide,card,PORTRAIT);
+  close(rotated.scale,start.scale);
+  const point=screen(rotated,card);
+  assert.ok(point.x>=wide.x&&point.x+CARD_W*rotated.scale<=wide.x+wide.w);
+  close(point.y+CARD_H*rotated.scale,wide.y+wide.h);
+  const away={...start,x:-500};
+  assert.deepEqual(resizeExploration(away,phone,wide,card,PORTRAIT),resize(away,phone,wide));
+  const noSelection=resizeExploration(start,phone,wide,null,PORTRAIT);
+  assert.deepEqual(resizeExploration(noSelection,wide,phone,null,PORTRAIT),start);
 });
 test('pinch with simultaneous movement preserves the point between fingers',()=>{
   const start={x:100,y:200},p={x:350,y:400};
@@ -195,7 +227,7 @@ test('opening frame keeps both portraits central and shows their parents on a wi
   const parents=edges.filter(r=>parentEdge(r)&&data.focus_ids.includes(r.target_id))
     .map(r=>positions.get(r.source_id));
   const wide={x:10,y:80,w:1420,h:735};
-  for(const box of [phone,wide]){
+  for(const box of [phone,wide,{x:118,y:8,w:672,h:353},{x:114,y:8,w:446,h:240}]){
     const camera=openingCamera(box,couple,parents,{width:CARD_W,radius:PORTRAIT});
     const xs=couple.map(p=>screen(camera,p).x+CARD_W/2*camera.scale);
     close((xs[0]+xs[1])/2,box.x+box.w/2);
