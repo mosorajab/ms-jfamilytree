@@ -3,11 +3,45 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {openingCamera,fit,centered,anchored,resize,resizeExploration,usableBox,constrain,scrollDelta,reveal,reanchor} from '../src/camera.mjs';
 import {layoutGraph,connectionGeometry,collapseBranches,CARD_W,CARD_H,PORTRAIT} from '../src/layout.mjs';
-import {visibleRelationships,uncertain,parentEdge} from '../src/model.mjs';
+import {visibleRelationships,uncertain,parentEdge,relatives} from '../src/model.mjs';
 const data=JSON.parse(await readFile(new URL('../site-data/family-tree.json',import.meta.url)));
 const phone={x:10,y:74,w:370,h:695},desktop={x:10,y:78,w:1260,h:562};
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,`${a} ≠ ${b}`);
 const screen=(c,p)=>({x:c.x+p.x*c.scale,y:c.y+p.y*c.scale});
+test('Najma’s descendants occupy successive rows in the full, research and descendant views',()=>{
+  const generations=[
+    ['najma'],
+    ['ashraffa','shameema','farahnaaz','mohamed_azmuth'],
+    ['nooreen','javed','jahaan','sajjaad','imaan','sana','hannah'],
+    ['amal','umar_javed','aishah','marjaan','nura','hammad']
+  ];
+  for(const view of ['all','research','descendants']){
+    const edges=visibleRelationships(data,view==='research');
+    const ids=view==='descendants'?relatives(data,'najma','down'):new Set(edges.flatMap(r=>[r.source_id,r.target_id]));
+    const {positions}=layoutGraph(data.people.filter(p=>ids.has(p.id)),edges,data.focus_ids);
+    const rows=[...new Set([...positions.values()].map(p=>p.y))].sort((a,b)=>a-b);
+    const start=rows.indexOf(positions.get('najma').y);
+    for(const [depth,ids] of generations.entries()){
+      for(const id of ids)assert.equal(positions.get(id).y,rows[start+depth],view+' '+id);
+    }
+  }
+});
+
+test('cousins stay aligned when a marriage joins unequal lines and a younger generation is added',()=>{
+  const edges=[['root','a'],['root','b'],['a','left'],['b','right'],['other','p'],['p','q'],['q','partner'],
+    ['left','partner','spouse'],['left','child'],['right','cousin','adoptive_parent'],['cousin','baby']]
+    .map(([source_id,target_id,type='biological_parent'])=>({source_id,target_id,type}));
+  const people=[...new Set(edges.flatMap(r=>[r.source_id,r.target_id]))].map(id=>({id}));
+  for(const links of [edges,edges.slice().reverse()]){
+    const {positions}=layoutGraph(people,links);
+    const y=id=>positions.get(id).y;
+    assert.equal(y('left'),y('partner'));
+    assert.equal(y('left'),y('right'));
+    assert.equal(y('child'),y('cousin'));
+    assert.ok(y('baby')>y('child'));
+  }
+});
+
 test('opening point stays centred after rotation or resizing',()=>{
   const p={x:1600,y:900};
   const c=centered(phone,p,1.12);

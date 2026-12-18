@@ -38,11 +38,33 @@ function generationGraph(ids,parents,root) {
     }
   }
   if (queue.length!==groups.size) return null;
+  // A marriage can join branches of unequal depth. Each group contains
+  // siblings and their partners, so its different households' children
+  // are peers. Compute their row before moving anyone, then carry each
+  // adjustment down the branch, including any younger generations.
+  const cohort=new Map();
+  for(const g of queue){
+    const row=Math.max(...[...g.out].map(key=>groups.get(key).rank));
+    for(const key of g.out)cohort.set(key,Math.max(cohort.get(key)||0,row));
+  }
+  for(const g of queue){
+    g.rank=Math.max(g.rank,cohort.get(g.key)||0);
+    for(const key of g.out){
+      const child=groups.get(key);
+      child.rank=Math.max(child.rank,g.rank+1);
+    }
+  }
+
   // Each family whose own ancestors are unknown can sit next to its children.
   // A longer ancestral path elsewhere in the tree should not put it at the top.
   for (const g of queue.slice().reverse()) {
     if (g.out.size) g.rank=Math.min(...[...g.out].map(key=>groups.get(key).rank))-1;
   }
+  // A cross-generation marriage can move a whole component down. Remove
+  // empty ranks without changing the order of any parents and children.
+  const occupied=[...new Set(queue.map(g=>g.rank))].sort((a,b)=>a-b);
+  const index=new Map(occupied.map((rank,i)=>[rank,i]));
+  for(const g of queue)g.rank=index.get(g.rank);
   return groups;
 }
 
@@ -123,6 +145,7 @@ export function layoutGraph(people,edges,focusIds=[]) {
   }
 
   const rankOf=new Map([...groups.values()].flatMap(g=>g.ids.map(id=>[id,g.rank])));
+  const spansRows=parentLinks.some(r=>rankOf.get(r.target_id)>rankOf.get(r.source_id)+1);
   const partners=disjointSets(ids);
   for (const [a,b] of unions) if(rankOf.get(a)===rankOf.get(b)) partners.join(a,b);
 
@@ -137,7 +160,10 @@ export function layoutGraph(people,edges,focusIds=[]) {
     (rows[g.rank]??=[]).push(g);
   }
   const rowWidth=row=>row.reduce((sum,g)=>sum+g.width,0)+(row.length-1)*gap;
-  const width=Math.max(400,...rows.map(rowWidth))+PAD*2;
+  const widest=Math.max(...rows.map(rowWidth));
+  // Allow an interlinked branch to slide by up to a couple on each side.
+  const slack=spansRows?Math.min(widest*.2,2*(2*CARD_W+X_GAP)):0;
+  const width=Math.max(400,widest+slack)+PAD*2;
   const peopleOrder=new Map(ids.map((id,i)=>[id,i]));
   const orderOf=unit=>Math.min(...unit.ids.map(id=>peopleOrder.get(id)));
   const center=id=>positions.get(id).x+CARD_W/2;
@@ -152,6 +178,9 @@ export function layoutGraph(people,edges,focusIds=[]) {
       x+=gap-innerGap;
     }
   }
+  // With a link spanning rows, start from the far side so ancestors can
+  // approach the centre from either side of a joined household.
+  if(spansRows)for(const row of rows)row.reverse();
   rows.forEach(packRow);
 
   // Sweep from ancestors down and descendants up to keep connected branches
@@ -183,6 +212,18 @@ export function layoutGraph(people,edges,focusIds=[]) {
     }
   }
 
+  // Siblings and spouses determine generation, but a chain of marriages
+  // can join several families into a single block. On interlinked branches
+  // let the final ordering move households independently within their row.
+  if(spansRows){
+    for(const [rank,row] of rows.entries()){
+      const units=row.flatMap(g=>g.units);
+      const width=units.reduce((sum,u)=>sum+u.width+innerGap,-innerGap);
+      rows[rank]=[{units,width,ids:units.flatMap(u=>u.ids)}];
+    }
+    rows.forEach(packRow);
+  }
+
   // Score alternative orders without splitting couples or changing recorded birth order.
   const layoutLinks=links.filter(r=>r.type!=='spouse');
   // Keep sibling households contiguous, even when a spouse comes from
@@ -207,15 +248,19 @@ export function layoutGraph(people,edges,focusIds=[]) {
       }
     }
   }
-  const siblingSets=[...children.values()].filter(group=>group.length>1);
+  const siblingSets=[...children.values()].filter(group=>group.length>1).map(group=>{
+    const units=[...new Set(group.map(id=>households.get(id)))];
+    const occupied=units.reduce((sum,unit)=>sum+unit.width,0)+innerGap*(units.length-1);
+    // A pair of siblings is especially easy to lose among other households.
+    const penalty=spansRows?(group.length===2?3:1):8;
+    return {units,occupied,penalty};
+  });
   function connectorCost() {
     let separation=0;
-    for(const group of siblingSets){
-      const units=new Set(group.map(id=>households.get(id)));
-      const xs=[...units].map(unit=>positions.get(unit.ids[0]).x);
-      const ends=[...units].map(unit=>positions.get(unit.ids.at(-1)).x+CARD_W);
-      const occupied=[...units].reduce((sum,unit)=>sum+unit.width,0);
-      separation+=Math.max(0,Math.max(...ends)-Math.min(...xs)-occupied-innerGap*(units.size-1));
+    for(const {units,occupied,penalty} of siblingSets){
+      const xs=units.map(unit=>positions.get(unit.ids[0]).x);
+      const ends=units.map(unit=>positions.get(unit.ids.at(-1)).x+CARD_W);
+      separation+=penalty*Math.max(0,Math.max(...ends)-Math.min(...xs)-occupied);
     }
     let crossings=0;
     for(const [a,b] of pairs){
@@ -223,7 +268,7 @@ export function layoutGraph(people,edges,focusIds=[]) {
       const below=center(a.child)-center(b.child);
       if(above*below<0)crossings++;
     }
-    return crossings*CARD_W*3+8*separation+layoutLinks.reduce((sum,r)=>{
+    return crossings*CARD_W*3+separation+layoutLinks.reduce((sum,r)=>{
       const distance=Math.abs(center(r.source_id)-center(r.target_id));
       return sum+(distance+distance*distance/width)*(r.type==='sibling' ? .6 : weight(r.source_id,r.target_id));
     },0);
@@ -384,7 +429,10 @@ export function layoutGraph(people,edges,focusIds=[]) {
   for(const [rank,row] of rows.entries()){
     if(rank){
       const oldY=positions.get(row[0].ids[0]).y;
-      const count=lanes.get(oldY)?.length||0;
+      const rails=lanes.get(oldY)||[];
+      // A routed stem that skips a generation also needs room to turn.
+      const long=rails.some(lane=>lane.some(f=>oldY-f.sourceY>CARD_H+Y_GAP));
+      const count=long?Math.max(3,rails.length):rails.length;
       y+=CARD_H+Math.max(60,Y_GAP+(count-3)*LANE_STEP);
     }
     for(const group of row)for(const id of group.ids)positions.get(id).y=y;
