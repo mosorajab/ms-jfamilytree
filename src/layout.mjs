@@ -1,6 +1,6 @@
 import {parentEdge} from './model.mjs';
 
-export const CARD_W=142, CARD_H=151, X_GAP=10, Y_GAP=84, PORTRAIT=28, PAD=32;
+export const CARD_W=142, CARD_H=151, X_GAP=10, Y_GAP=96, PORTRAIT=28, PAD=32;
 
 function disjointSets(ids) {
   const parents = new Map(ids.map(id => [id,id]));
@@ -107,12 +107,19 @@ function siblingOrder(a,b,parentRecords) {
 
 // Sort sibling units using recorded birth order as a precedence constraint.
 // A comparator alone can violate an order when a unit joins two families.
-function orderSiblingUnits(units,desired,parentRecords,orderOf) {
-  const available=units.slice().sort((a,b)=>desired.get(a)-desired.get(b)||orderOf(a)-orderOf(b));
+function orderSiblingUnits(available,parentRecords,related) {
   const ordered=[];
-  while (available.length) {
-    const index=available.findIndex(unit=>available.every(other=>other===unit||siblingOrder(other,unit,parentRecords)>=0));
-    ordered.push(available.splice(Math.max(0,index),1)[0]);
+  while(available.length){
+    const eligible=unit=>available.every(other=>other===unit||siblingOrder(other,unit,parentRecords)>=0);
+    let next;
+    if(related&&ordered.length){
+      // When both partners have siblings in this row, finish the family
+      // already in progress before starting the other partner's family.
+      const peers=available.filter(u=>related(u,ordered.at(-1))&&eligible(u));
+      next=(ordered.length>1&&peers.find(u=>related(u,ordered.at(-2))))||peers[0];
+    }
+    next=next||available.find(eligible)||available[0];
+    ordered.push(available.splice(available.indexOf(next),1)[0]);
   }
   return ordered;
 }
@@ -163,7 +170,7 @@ export function layoutGraph(people,edges,focusIds=[]) {
   const widest=Math.max(...rows.map(rowWidth));
   // Allow an interlinked branch to slide by up to a couple on each side.
   const slack=spansRows?Math.min(widest*.2,2*(2*CARD_W+X_GAP)):0;
-  const width=Math.max(400,widest+slack)+PAD*2;
+  let width=Math.max(400,widest+slack)+PAD*2;
   const peopleOrder=new Map(ids.map((id,i)=>[id,i]));
   const orderOf=unit=>Math.min(...unit.ids.map(id=>peopleOrder.get(id)));
   const center=id=>positions.get(id).x+CARD_W/2;
@@ -204,7 +211,8 @@ export function layoutGraph(people,edges,focusIds=[]) {
       const row=rows[rank];
       for (const g of row) {
         const desired=new Map(g.units.map(u=>[u,desiredCenter(u,up)]));
-        g.units=orderSiblingUnits(g.units,desired,parentRecords,orderOf);
+        const byPosition=g.units.slice().sort((a,b)=>desired.get(a)-desired.get(b)||orderOf(a)-orderOf(b));
+        g.units=orderSiblingUnits(byPosition,parentRecords);
       }
       const desired=new Map(row.map(g=>[g,desiredCenter(g,up)]));
       row.sort((a,b)=>desired.get(a)-desired.get(b)||orderOf(a)-orderOf(b));
@@ -324,6 +332,37 @@ export function layoutGraph(people,edges,focusIds=[]) {
   }
   shortenConnections();
 
+  // The two sides of a marriage can connect to different sibling groups.
+  // Record adjacency using actual siblings, including those whose parents
+  // are unknown. A shared rank alone does not imply a family relationship.
+  const neighbours=new Map();
+  function connect(a,b){
+    if(!neighbours.has(a))neighbours.set(a,new Set());
+    neighbours.get(a).add(b);
+  }
+  for(const [a,b] of siblings){
+    connect(a,b);
+    connect(b,a);
+  }
+  function related(a,b){
+    return a.ids.some(id=>b.ids.some(other=>neighbours.get(id)?.has(other)||
+      parents.get(id)?.some(p=>parents.get(other)?.includes(p))));
+  }
+
+  // Reassemble the family blocks after optimising individual households.
+  if(spansRows){
+    const familyOf=new Map();
+    for(const group of groups.values())for(const unit of group.units)familyOf.set(unit,group);
+    const midpoint=units=>units.reduce((sum,u)=>sum+center(u.ids[0]),0)/units.length;
+    for(const [rank,row] of rows.entries()){
+      const families=new Map();
+      for(const unit of row[0].units)addTo(families,familyOf.get(unit),unit);
+      row[0].units=[...families.values()].sort((a,b)=>midpoint(a)-midpoint(b))
+        .flatMap(sequence=>orderSiblingUnits(sequence,parentRecords,related));
+      packRow(row,rank);
+    }
+  }
+
   // Within a couple, let each partner face their own parents.
   const meanCenter=members=>members.reduce((s,id)=>s+center(id),0)/members.length;
   for(const row of rows)for(const {units} of row)for(const u of units){
@@ -337,21 +376,21 @@ export function layoutGraph(people,edges,focusIds=[]) {
     u.ids.reverse();
   }
 
-  // Fit individual households into each row. A spouse may belong to a different
-  // sibling group, so the whole generation cannot move as a single block.
   const tracks=rows.map(row=>{
     let used=PAD;
-    const units=[];
-    for(const g of row){
-      for(const u of g.units){
-        u.offset=used;
-        used+=u.width+innerGap;
-        units.push(u);
-      }
-      used+=gap-innerGap;
+    const units=row.flatMap(g=>g.units);
+    for(const [i,u] of units.entries()){
+      const prev=units[i-1];
+      u.siblings=!!prev&&related(prev,u);
+      u.gap=u.siblings?18:54;
+      if(i)used+=u.gap;
+      u.offset=used;
+      used+=u.width;
     }
-    return {units,free:Math.max(0,width-used+gap-PAD)};
+    return {units,used};
   });
+  width=Math.max(width,...tracks.map(track=>track.used+PAD));
+  for(const track of tracks)track.free=width-track.used-PAD;
   // Use a shared starting point for both parents when they form a couple.
   // Split links that genuinely come from different households.
   const anchors=[];
@@ -360,7 +399,7 @@ export function layoutGraph(people,edges,focusIds=[]) {
     for(const id of sources)addTo(byUnit,households.get(id),id);
     for(const [parent,ids] of byUnit){
       const size=Math.max(...ids.map(id=>children.get(id).length));
-      const strength=(focal.has(child)?10:1)/Math.sqrt(size);
+      const strength=(focal.has(child)?6:1)/Math.sqrt(size);
       anchors.push({child,unit:households.get(child),parent,ids,strength});
     }
   }
@@ -370,9 +409,16 @@ export function layoutGraph(people,edges,focusIds=[]) {
   // remaining extra space is non-decreasing from left to right.
   function align({units,free}){
     const blocks=[];
-    for(const u of units){
+    // Give adjacent siblings a common offset before fitting the space
+    // between families. This keeps their gap fixed even in sparse rows.
+    for(const [i,u] of units.entries()){
       const x=positions.get(u.ids[0]).x;
-      blocks.push({count:1,w:u.w,total:(x-u.offset)*u.w+u.dx});
+      if(!u.siblings)blocks.push({count:0,w:0,total:0});
+      const block=blocks.at(-1);
+      block.count++;
+      block.w+=u.w;
+      block.total+=(x-u.offset)*u.w+u.dx;
+      if(units[i+1]?.siblings)continue;
       while(blocks.length>1){
         const a=blocks.at(-2),b=blocks.at(-1);
         if(a.total/a.w<=b.total/b.w)break;
@@ -412,14 +458,30 @@ export function layoutGraph(people,edges,focusIds=[]) {
       const distance=Math.abs(delta)/CARD_W;
       pull(unit,parent,delta,strength*(1+(distance/2.5)**2+1/(distance+.07)));
     }
-    for(const row of rows)for(const {units} of row){
+    for(const {units} of tracks){
       for(let i=1;i<units.length;i++){
         const a=units[i-1],b=units[i];
-        const slack=center(b.ids[0])-center(a.ids.at(-1))-CARD_W-innerGap;
-        pull(a,b,slack,3);
+        const slack=center(b.ids[0])-center(a.ids.at(-1))-CARD_W-b.gap;
+        if(!b.siblings)pull(a,b,slack,6);
       }
     }
     if(Math.max(...tracks.map(align))<.05)break;
+  }
+  // Shift complete generations together so an unusually wide branch
+  // does not pull all the longest connectors in the same direction.
+  for(let rank=1;rank<rows.length;rank++){
+    const below=id=>rankOf.get(id)>=rank;
+    const spans=parentLinks.filter(r=>!below(r.source_id)&&below(r.target_id))
+      .map(r=>center(r.source_id)-center(r.target_id));
+    if(!spans.length)continue;
+    const limit=7*CARD_W;
+    const low=Math.max(...spans)-limit,high=Math.min(...spans)+limit;
+    const target=low>high?(low+high)/2:Math.min(high,Math.max(0,low));
+    if(!target)continue;
+    const points=ids.filter(below).map(id=>positions.get(id));
+    const xs=points.map(p=>p.x);
+    const delta=Math.max(PAD-Math.min(...xs),Math.min(target,width-PAD-CARD_W-Math.max(...xs)));
+    for(const p of points)p.x+=delta;
   }
   // Reserve vertical room only for the lanes this generation actually uses.
   // Changing row heights preserves order, so the same routing applies after packing.
@@ -489,7 +551,7 @@ function route(...points){
 }
 
 const cardCenter=p=>p.x+CARD_W/2;
-const LANE_STEP=15;
+const LANE_STEP=20;
 function familyLanes(parentsByChild,positions){
   const families=new Map();
   for (const [child,links] of parentsByChild) {
@@ -528,6 +590,7 @@ function familyLanes(parentsByChild,positions){
     // Route overlapping families in the order that crosses the fewest stems.
     // The first lane is closest to the children. Where two rails overlap,
     // only the lower trunk and the upper children's drops can cross.
+    familiesInRow.sort((a,b)=>a.trunk-b.trunk);
     const lanes=[];
     function conflicts(lower,upper){
       const inside=(x,f)=>x>f.left&&x<f.right;
@@ -558,7 +621,7 @@ function familyLanes(parentsByChild,positions){
 /** Route connections with shared family rails and separate lanes in each gap.
  * Each path retains the original relationship type and confidence. */
 export function connectionGeometry(edges,positions) {
-  const childBranches=new Map();
+  const childBranches=new Map(), parentPaths=new Map();
   const paths=[], rings=[], dots=[], parentsByChild=new Map(), siblingGroups=new Map();
   const spouses=new Set();
   const pairKey=(a,b)=>JSON.stringify([a,b].sort());
@@ -620,8 +683,8 @@ export function connectionGeometry(edges,positions) {
         if(!childBranches.has(child))childBranches.set(child,branch);
       }
       const splitParents=sourceXs.length>1&&!paired;
-      if(splitParents)sourceXs.forEach((x,i)=>addPath(route([x,sourceY+2*PORTRAIT],[x,start],[mid,start]),
-        r,[parents[i],...family.children]));
+      const arms=splitParents?sourceXs.map(x=>route([x,sourceY+2*PORTRAIT],[x,start],[mid,start])):[];
+      arms.forEach((arm,i)=>addPath(arm,r,[parents[i],...family.children]));
 
       // Bend the two outer stems into the rail. Interior stems and aligned
       // parent/child stems meet the rail at a T, never on a curve.
@@ -640,8 +703,15 @@ export function connectionGeometry(edges,positions) {
       for(const x of taps){
         if((x>left&&x<right)||(taps.length>1&&x===trunk&&targetXs.includes(x)))junction(x,rail);
       }
-      targetXs.forEach((x,i)=>addPath(route([attach(x),rail],[x,rail],[x,targetY]),
-        r,[...parents,family.children[i]]));
+      targetXs.forEach((x,i)=>{
+        const child=family.children[i];
+        const drop=route([attach(x),rail],[x,rail],[x,targetY]);
+        addPath(drop,r,[...parents,child]);
+        // Trace just the portion of the shared rail between this child
+        // and the parent stem. Reuse its bends and crossing positions.
+        const section=attach(x)===attach(trunk)?'':' H'+attach(x);
+        addTo(parentPaths,child,{parents,relationship:r,d:[...arms,stem+section,drop].join(' ')});
+      });
       if(splitParents)junction(mid,start);
     }
   }
@@ -658,7 +728,7 @@ export function connectionGeometry(edges,positions) {
     const stems=xs.filter(x=>x!==left&&x!==right).map(x=>`M${x} ${rail} V${y+3}`);
     addPath([bracket,...stems].join(' '),links[0],ids);
   }
-  return {paths,rings,dots,childBranches};
+  return {paths,rings,dots,childBranches,parentPaths};
 }
 
 // A child shared with a still-visible branch remains reachable through it.

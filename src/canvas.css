@@ -283,7 +283,7 @@ button:not([data-action=fold-profile]),summary,[role=button]{touch-action:manipu
 .rail-2{--rail:#ba876b;--tint:#f1e1d5;--monogram:#7c4931}
 .rail-3{--rail:#6a8fb1;--tint:#dce7f3;--monogram:#304f73}
 .field .edge[class*="rail-"]:not(.uncertain,.lit,.active,.highlight){stroke:var(--rail);stroke-width:1.8}
-.rail-clearance{fill:none;stroke:var(--paper);stroke-width:7;stroke-linejoin:round}
+.rail-clearance{fill:none;stroke:var(--paper);stroke-width:9;stroke-linejoin:round}
 .junction{fill:var(--rail,#567369)}
 .portrait .lineage{
   margin-top:-5px;max-width:100%;font-size:12px;line-height:15px;font-weight:450;
@@ -301,6 +301,16 @@ button:not([data-action=fold-profile]),summary,[role=button]{touch-action:manipu
 }
 
 /* Keep the selected family legible as the canvas zooms out. */
+.parent-guide{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.parent-guide .guide-clear{stroke:var(--paper);stroke-width:8px}
+.parent-guide .guide-ink{stroke:#075454;stroke-width:4px}
+.parent-guide .guide-ink.uncertain{stroke:#976322;stroke-dasharray:6 5}
+.overview .parent-guide path{vector-effect:non-scaling-stroke}
+.overview .parent-guide .guide-clear{stroke-width:4px}
+.overview .parent-guide .guide-ink{stroke-width:2px}
+.field .portrait.parent-hit .avatar{outline:2.5px solid #075454;outline-offset:4px}
+.field .portrait.parent-hit .caption{color:#075454}
+.field .compact .portrait.chosen .lineage{display:-webkit-box}
 .tracing{--trace-ink:#072f30;--trace-width:3.8px}
 .tracing.compact{--trace-width:4.8px}
 .tracing.overview{--trace-width:6px}

@@ -1,7 +1,7 @@
 import {MAX_PHOTO_BYTES,drawPhoto} from './photo.mjs?v=photo1';
 import {openingCamera,centered,fit,resizeExploration,usableBox,anchored,constrain,scrollDelta,reveal,reanchor} from './camera.mjs?v=controls2';
 import {statuses,types,label,uncertain,indexing,parentEdge,visibleRelationships,kinship,generationTitle,relatives,searchPeople,formatDate,years,validate,redact,familyConnection,stepLabel} from './model.mjs?v=ancestry1';
-import {layoutGraph,connectionGeometry,CARD_W,CARD_H,PORTRAIT,collapseBranches} from './layout.mjs?v=generations1';
+import {layoutGraph,connectionGeometry,CARD_W,CARD_H,PORTRAIT,collapseBranches} from './layout.mjs?v=households1';
 import {legacyCopies,legacyExport,login,logout,isAdmin,publish,readArchive,publishPhoto} from './storage.mjs?v=photo1';
 const $=selector=>document.querySelector(selector);
 const html=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -210,7 +210,7 @@ function canvasMenu(){
     ${btn('fullscreen',icon('expand')+(expanded?'Exit full screen':'Full screen'))}
     <label class="switch-label"><input id="tentative" type="checkbox" ${state.showTentative?'checked':''}><span class="switch"></span> Include research</label>
     <details><summary>Help &amp; legend</summary>
-      <p>Drag or scroll in any direction. Pinch or use + and − to zoom. Use Back and Forward or the [ and ] keys to retrace visits. Press / to search, arrows to move and Home to return to the couple.</p>
+      <p>Hover or focus a child to trace their parents. Tap a portrait to keep connections highlighted. Drag or scroll in any direction. Pinch or use + and − to zoom. Use Back and Forward or the [ and ] keys to retrace visits. Press / to search, arrows to move and Home to return to the couple.</p>
       <p>Follow one colour from parents to children. Dots mark junctions and gaps show where lines cross. Select a person to see how their relatives connect. A diamond marks marriage and dotted brackets link siblings when no shared parent is visible. Dashed lines with ? indicate uncertain research. Choose Shared ancestry to compare two people. A star marks a shared ancestor.</p>
     </details>
     <h3>Explore</h3>
@@ -281,7 +281,8 @@ function graphView(){
     const branch=geometry.childBranches.get(p.id);
     const colour=branch==null?'':'rail-'+branch;
     const role=roles.get(p.id);
-    const detail=role||(comparing&&focus.has(p.id)?'Selected person':parentCaption(p.id,edges));
+    const detail=p.id===subject?(parentCaption(p.id,edges)||role):
+      role||(comparing&&focus.has(p.id)?'Selected person':parentCaption(p.id,edges));
     const pos=graphLayout.positions.get(p.id);
     const ancestor=shared.has(p.id)&&state.mode==='shared';
     const status=uncertain(p.record_status)?'?':ancestor?'★':state.collapsed.has(p.id)?'+':'';
@@ -298,7 +299,7 @@ function graphView(){
     <div class="tree-bounds" aria-hidden="true"></div>
     <div class="field" id="graph-viewport" tabindex="0" role="region" aria-label="Family tree. Use arrow keys to move, plus and minus to zoom, Home to return to the starting couple.">
       <div class="graph-stage ${subject?'tracing':''}" id="graph-stage" style="width:${graphLayout.width}px;height:${graphLayout.height}px">
-        <svg class="edges" width="${graphLayout.width}" height="${graphLayout.height}" aria-hidden="true">${edgeMarkup(edges,geometry,subject)}</svg>${nodes}
+        <svg class="edges" width="${graphLayout.width}" height="${graphLayout.height}" aria-hidden="true">${edgeMarkup(edges,geometry,subject)}<g class="parent-guide" aria-hidden="true"></g></svg>${nodes}
       </div>
     </div>
     <header class="floating">
@@ -1180,9 +1181,23 @@ function initGraph(target,locate,restoreFit=false){
     }
   }
   else fitGraph();
+  const portraits=new Map([...v.querySelectorAll('.portrait')].map(node=>[node.dataset.id,node]));
+  const guide=v.querySelector('.parent-guide');
+  const pinned=inspector?state.selected:null;
+  let traced;
+  function traceParents(id){
+    if(traced===id)return;
+    traced=id;
+    for(const node of v.querySelectorAll('.parent-hit'))node.classList.remove('parent-hit');
+    const paths=graphLayout.geometry.parentPaths.get(id)||[];
+    for(const path of paths)for(const parent of path.parents)portraits.get(parent)?.classList.add('parent-hit');
+    guide.innerHTML=paths.map(({d,relationship})=>
+      `<path class="guide-clear" d="${d}"/><path class="guide-ink${uncertain(relationship.status)?' uncertain':''}" d="${d}"/>`
+    ).join('');
+  }
+  traceParents(pinned);
   if(inspector){
     bindProfileSwipe();
-    const portraits=new Map([...v.querySelectorAll('.portrait')].map(node=>[node.dataset.id,node]));
     for(const link of document.querySelectorAll('.relative-link')){
       const node=portraits.get(link.dataset.id);
       if(!node)continue;
@@ -1214,13 +1229,27 @@ function initGraph(target,locate,restoreFit=false){
     map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);moveMap(e);};
     map.onpointermove=e=>{if(map.hasPointerCapture(e.pointerId))moveMap(e);};
   }
+  // A preview never opens a profile, changes history or moves the tree.
+  // Touch selection uses the same path and keeps it when the sheet folds.
+  v.onpointerover=e=>{
+    if(pinned||pointers.size||e.pointerType!=='mouse'||e.buttons)return;
+    traceParents(e.target.closest('.portrait')?.dataset.id);
+  };
+  v.onpointerleave=()=>traceParents(pinned);
   v.onfocusin=e=>{
     if(pointers.size||!e.target.matches('.portrait:focus-visible'))return;
     const r=e.target.getBoundingClientRect(),b=box();
     if(r.left<b.x||r.right>b.x+b.w||r.top<b.y||r.bottom>b.y+b.h||state.camera.scale<.47){moved();revealPerson(e.target.dataset.id);}
-    for(const line of v.querySelectorAll('.edge'))line.classList.toggle('lit',JSON.parse(line.dataset.members).includes(e.target.dataset.id));
+    const id=e.target.dataset.id;
+    traceParents(id);
+    if(!graphLayout.geometry.parentPaths.has(id)){
+      for(const line of v.querySelectorAll('.edge'))line.classList.toggle('lit',JSON.parse(line.dataset.members).includes(id));
+    }
   };
-  v.onfocusout=()=>v.querySelectorAll('.lit').forEach(el=>el.classList.remove('lit'));
+  v.onfocusout=()=>{
+    v.querySelectorAll('.lit').forEach(el=>el.classList.remove('lit'));
+    traceParents(pinned);
+  };
   v.addEventListener('wheel',e=>{
     if(e.metaKey||e.ctrlKey&&e.deltaMode!==0)return;
     e.preventDefault();
@@ -1238,6 +1267,7 @@ function initGraph(target,locate,restoreFit=false){
   }
   v.onpointerdown = event => {
     if (event.button !== 0) return;
+    traceParents(pinned);
     const target = event.target.closest('button') || v;
     target.setPointerCapture(event.pointerId);
     if (!pointers.size) dragging = false;

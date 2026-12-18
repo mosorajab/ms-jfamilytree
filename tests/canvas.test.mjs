@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {openingCamera,fit,centered,anchored,resize,resizeExploration,usableBox,constrain,scrollDelta,reveal,reanchor} from '../src/camera.mjs';
-import {layoutGraph,connectionGeometry,collapseBranches,CARD_W,CARD_H,PORTRAIT} from '../src/layout.mjs';
+import {layoutGraph,connectionGeometry,collapseBranches,CARD_W,CARD_H,PORTRAIT,X_GAP} from '../src/layout.mjs';
 import {visibleRelationships,uncertain,parentEdge,relatives} from '../src/model.mjs';
 const data=JSON.parse(await readFile(new URL('../site-data/family-tree.json',import.meta.url)));
 const phone={x:10,y:74,w:370,h:695},desktop={x:10,y:78,w:1260,h:562};
@@ -40,6 +40,40 @@ test('cousins stay aligned when a marriage joins unequal lines and a younger gen
     assert.equal(y('child'),y('cousin'));
     assert.ok(y('baby')>y('child'));
   }
+});
+
+test('every ancestry and descendant view respects generation and parent order',()=>{
+  for(const research of [false,true]){
+    const links=visibleRelationships(data,research);
+    for(const person of data.people)for(const direction of ['up','down']){
+      const ids=relatives(data,person.id,direction,research);
+      if(ids.size<2)continue;
+      const edges=links.filter(r=>ids.has(r.source_id)&&ids.has(r.target_id));
+      const {positions}=layoutGraph(data.people.filter(p=>ids.has(p.id)),edges,data.focus_ids);
+      const rows=[...new Set([...positions.values()].map(p=>p.y))].sort((a,b)=>a-b);
+      const rank=id=>rows.indexOf(positions.get(id).y);
+      // These ancestors reach the two spouses by paths a generation apart.
+      // Keep the couple together and allow the extra row only on the shorter line.
+      const joined=direction==='down'&&data.focus_ids.every(id=>ids.has(id));
+      for(const r of edges){
+        const gap=rank(r.target_id)-rank(r.source_id);
+        const jump=joined&&['ismail_b','zuleikha_ancestor'].includes(r.source_id);
+        assert.equal(gap,parentEdge(r)?(jump?2:1):0,person.id+' '+direction+' '+r.id);
+      }
+    }
+  }
+});
+
+test('parent guides end at the right child and omit the rest of a shared rail',()=>{
+  const positions=new Map([['p',{x:200,y:0}],['a',{x:0,y:250}],['b',{x:400,y:250}]]);
+  const edges=['a','b'].map(target_id=>({source_id:'p',target_id,type:'biological_parent'}));
+  const {parentPaths}=connectionGeometry(edges,positions);
+  assert.deepEqual([...parentPaths.keys()],['a','b']);
+  const left=parentPaths.get('a')[0],right=parentPaths.get('b')[0];
+  assert.deepEqual(left.parents,['p']);
+  assert.match(left.d,/^M271 56 V225 H83 .*71 237 V250$/);
+  assert.doesNotMatch(left.d,/459|471/);
+  assert.match(right.d,/^M271 56 V225 H459 .*471 237 V250$/);
 });
 
 test('opening point stays centred after rotation or resizing',()=>{
@@ -104,6 +138,53 @@ for(const research of [false,true]){
   const linked=new Set(edges.flatMap(r=>[r.source_id,r.target_id]));
   const people=data.people.filter(p=>research||!uncertain(p.record_status)&&(p.record_status!=='placeholder'||linked.has(p.id)));
   const graph=layoutGraph(people,edges,data.focus_ids);
+  test(`all parent lines, sibling groups and household gaps, research ${research}`,()=>{
+    const {positions}=graph;
+    const {parentPaths}=connectionGeometry(edges,positions);
+    const parents=id=>edges.filter(r=>parentEdge(r)&&r.target_id===id).map(r=>r.source_id);
+    const rows=[...new Set([...positions.values()].map(p=>p.y))].sort((a,b)=>a-b);
+    const rank=id=>rows.indexOf(positions.get(id).y);
+    for(const {id} of people){
+      const expected=parents(id);
+      const traced=(parentPaths.get(id)||[]).flatMap(path=>path.parents);
+      assert.deepEqual(traced.sort(),expected.sort(),id);
+      for(const parent of expected){
+        const sharedLine=['ismail_b','amma'].includes(parent)||(research&&parent==='zuleikha_ancestor');
+        assert.equal(rank(id)-rank(parent),sharedLine?2:1,parent+' → '+id);
+      }
+    }
+    // Adjacent couples count as a single household. Keep sibling households
+    // together and make every change of family visibly wider.
+    for(const y of rows){
+      const units=[];
+      for(const [id,p] of [...positions].filter(([,p])=>p.y===y).sort((a,b)=>a[1].x-b[1].x)){
+        const prev=units.at(-1);
+        const gap=prev?p.x-prev.right:0;
+        if(prev&&Math.abs(gap-X_GAP)<.01){
+          prev.ids.push(id);
+          prev.right=p.x+CARD_W;
+        }else units.push({ids:[id],right:p.x+CARD_W,gap});
+      }
+      for(const [i,u] of units.entries()){
+        if(!i)continue;
+        const shared=units[i-1].ids.flatMap(parents).some(p=>u.ids.flatMap(parents).includes(p));
+        assert.ok(shared?u.gap<30:u.gap>=50,u.ids+' gap '+u.gap);
+      }
+    }
+    for(const parent of ['najma','ismail_b','abdul_qadir','yo','rosendeen_hajee','javed','sajjaad']){
+      const children=edges.filter(r=>r.source_id===parent&&parentEdge(r)).map(r=>r.target_id);
+      const family=new Set(children);
+      for(const {source_id:a,target_id:b,type} of edges){
+        if(type!=='spouse')continue;
+        if(children.includes(a))family.add(b);
+        if(children.includes(b))family.add(a);
+      }
+      const xs=children.map(id=>positions.get(id).x);
+      for(const [id,p] of positions)if(p.y===positions.get(children[0]).y&&p.x>Math.min(...xs)&&p.x<Math.max(...xs)){
+        assert.ok(family.has(id),id+' separates children of '+parent);
+      }
+    }
+  });
   test(`fit respects toolbar bounds and limits overscroll, research ${research}`,()=>{
     assert.equal(graph.positions.size,people.length);
     for(const box of [phone,desktop]){
