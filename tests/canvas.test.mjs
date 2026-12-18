@@ -444,3 +444,26 @@ test('nested families prefer one trunk crossing over two child crossings',()=>{
   const y=id=>Number(rails.find(p=>p.relationship.source_id===id).d.match(/ M[\d.]+ ([\d.]+)/)[1]);
   assert.ok(y('a')<y('b'));
 });
+
+test('the opening view clears the toolbar when four generations fit without losing the children',()=>{
+  const links=visibleRelationships(data,false);
+  const linked=new Set(links.flatMap(r=>[r.source_id,r.target_id]));
+  const {positions}=layoutGraph(data.people.filter(p=>linked.has(p.id)),links,data.focus_ids);
+  const couple=data.focus_ids.map(id=>positions.get(id));
+  const parents=links.filter(r=>parentEdge(r)&&data.focus_ids.includes(r.target_id))
+    .map(r=>positions.get(r.source_id));
+  const dimensions={width:CARD_W,radius:PORTRAIT,height:CARD_H};
+  const wide={x:16,y:72,w:1408,h:748};
+  const camera=openingCamera(wide,couple,parents,{...dimensions,positions});
+  const original=openingCamera(wide,couple,parents,dimensions);
+  close(camera.x,original.x);
+  close(camera.scale,original.scale);
+  const rows=[...new Set([...positions.values()].map(p=>p.y))].sort((a,b)=>a-b);
+  const row=rows.indexOf(couple[0].y);
+  assert.ok(camera.y+rows[row-2]*camera.scale>=wide.y+8-.001);
+  assert.ok(camera.y+(rows[row+1]+CARD_H)*camera.scale<=wide.y+wide.h-8);
+  for(const box of [phone,desktop,{x:90,y:8,w:720,h:346}]){
+    assert.deepEqual(openingCamera(box,couple,parents,{...dimensions,positions}),
+      openingCamera(box,couple,parents,dimensions));
+  }
+});

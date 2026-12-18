@@ -88,7 +88,7 @@ export function reanchor(camera,box,previous,next,preferred,offset={x:0,y:0}) {
 
 // Keep the couple horizontally centred. On wide screens allow a little more
 // room above them for parents without zooming out to illegible labels.
-export function openingCamera(box,couple,parents,{width,radius}) {
+export function openingCamera(box,couple,parents,{width,radius,height,positions}) {
   const left=Math.min(...couple.map(p=>p.x));
   const right=Math.max(...couple.map(p=>p.x))+width;
   const focus={x:(left+right)/2,y:couple[0].y+radius};
@@ -109,5 +109,20 @@ export function openingCamera(box,couple,parents,{width,radius}) {
   const scale=Math.min(limit,1.05,Math.max(narrow ? .86 : .7,fitParents));
   const camera=centered(box,focus,scale);
   camera.y+=Math.max(0,Math.min(box.h*.12,above*scale-box.h/2));
+  // If the next older row would sit under the toolbar, use available
+  // space below the children. Never trade away a full row or zoom out.
+  if(!narrow && positions && height){
+    const parentTop=Math.min(...parents.map(p=>p.y));
+    let older=-Infinity, younger=Infinity;
+    for(const {x,y} of positions.values()){
+      const middle=camera.x+(x+width/2)*scale;
+      if(middle<box.x || middle>box.x+box.w)continue;
+      if(y<parentTop)older=Math.max(older,y);
+      if(y>couple[0].y)younger=Math.min(younger,y);
+    }
+    const shift=box.y+8-(camera.y+older*scale);
+    const remaining=box.y+box.h-8-(camera.y+(younger+height)*scale);
+    if(shift>0 && shift<=remaining && shift<=box.h*.12)camera.y+=shift;
+  }
   return camera;
 }

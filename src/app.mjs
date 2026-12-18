@@ -1,19 +1,23 @@
 import {MAX_PHOTO_BYTES,drawPhoto} from './photo.mjs?v=photo1';
-import {openingCamera,centered,fit,resizeExploration,usableBox,anchored,constrain,scrollDelta,reveal,reanchor} from './camera.mjs?v=controls2';
+import {openingCamera,centered,fit,resizeExploration,usableBox,anchored,constrain,scrollDelta,reveal,reanchor} from './camera.mjs?v=canopy1';
 import {statuses,types,label,uncertain,indexing,parentEdge,visibleRelationships,kinship,generationTitle,relatives,searchPeople,formatDate,years,validate,redact,familyConnection,stepLabel} from './model.mjs?v=ancestry1';
 import {layoutGraph,connectionGeometry,CARD_W,CARD_H,PORTRAIT,collapseBranches} from './layout.mjs?v=routes1';
 import {legacyCopies,legacyExport,login,logout,isAdmin,publish,readArchive,publishPhoto} from './storage.mjs?v=photo1';
 const $=selector=>document.querySelector(selector);
 const html=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const icons={tree:'<path d="M12 3v5m-7 8v-5h14v5M12 8v3"/><rect x="9" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/>',people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m5 9v-2a5 5 0 0 0-4-5"/>',link:'<path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-2 2m3 6a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l2-2"/>',book:'<path d="M12 5v15M3 5c4-2 6-1 9 1 3-2 5-3 9-1v14c-4-2-6-1-9 1-3-2-5-3-9-1z"/>',research:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5m-10-8h.01M9 8a2 2 0 1 1 3 2c-1 .7-1 1-1 1.5"/>',database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',fit:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',chevron:'<path d="m9 18 6-6-6-6"/>',down:'<path d="m6 9 6 6 6-6"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',edit:'<path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14z"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',check:'<path d="m5 12 4 4L19 6"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 17v4h16v-4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',camera:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="m7 6 2-3h6l2 3"/><circle cx="12" cy="13" r="4"/>',arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',collapse:'<path d="M5 12h14M12 5v.01M12 19v.01"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',heart:'<path d="M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 4 0 9 8 14 8-5 12-10 8-14z"/>'};
+const icons={tree:'<path d="M12 3v5m-7 8v-5h14v5M12 8v3"/><rect x="9" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/>',people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m5 9v-2a5 5 0 0 0-4-5"/>',link:'<path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-2 2m3 6a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l2-2"/>',book:'<path d="M12 5v15M3 5c4-2 6-1 9 1 3-2 5-3 9-1v14c-4-2-6-1-9 1-3-2-5-3-9-1z"/>',research:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5m-10-8h.01M9 8a2 2 0 1 1 3 2c-1 .7-1 1-1 1.5"/>',database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',fit:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><circle cx="12" cy="12" r="3"/>',chevron:'<path d="m9 18 6-6-6-6"/>',down:'<path d="m6 9 6 6 6-6"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',edit:'<path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14z"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',check:'<path d="m5 12 4 4L19 6"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 17v4h16v-4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',camera:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="m7 6 2-3h6l2 3"/><circle cx="12" cy="13" r="4"/>',arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',collapse:'<path d="M5 12h14M12 5v.01M12 19v.01"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',heart:'<path d="M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 4 0 9 8 14 8-5 12-10 8-14z"/>'};
 const icon=(name,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]||''}</svg>`;
 icons.ancestors='<circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="12" cy="19" r="3"/><path d="M5 8v4h14V8m-7 4v4"/>';
 icons.descendants='<g transform="rotate(180 12 12)">'+icons.ancestors+'</g>';
 icons.trash='<path d="M4 6h16m-11 0V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7"/>';
 icons.home='<path d="m3 10 8-7a1.5 1.5 0 0 1 2 0l8 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2Z"/>';
-icons.back='<path d="M10 6l-6 6 6 6M4 12h16"/>';
-icons.forward='<path d="M14 6l6 6-6 6M4 12h16"/>';
-icons.expand='<path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M3 3l6 6m6 6 6 6M3 21l6-6m6-6 6-6"/>';
+icons.back='<path d="m15 5-7 7 7 7"/>';
+icons.forward='<path d="m9 5 7 7-7 7"/>';
+icons.expand='<path d="M14 4h6v6m0-6-6 6m-4 10H4v-6m0 6 6-6"/>';
+icons.compare='<circle cx="9" cy="12" r="6.75"/><circle cx="15" cy="12" r="6.75"/>';
+icons.key='<path d="M10 5h10M10 12h10M10 19h10"/><circle cx="4" cy="5" r="1.5"/><path d="m4 10 2 2-2 2-2-2zM3 19h2"/>';
+icons.pan='<path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/>';
+const wordmark='<img class="archive-mark" src="./src/archive.svg" width="34" height="34" alt=""><span class="wordmark"><strong>MS &amp; J</strong> <small>Family Archive</small></span>';
 icons.locate='<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>';
 const state={view:'tree',mode:'all',showTentative:false,selected:null,branch:null,collapsed:new Set(),camera:null,personQuery:'',life:'all',personStatus:'all',profileTab:'overview',compare:[],backups:[],mobileMenu:false};
 let record, data, people, graphLayout, layoutSource, layoutKey, toastTimer;
@@ -117,7 +121,7 @@ document.addEventListener('visibilitychange',refresh);
 window.addEventListener('pageshow',e=>{if(e.persisted)refresh();});
 setInterval(refresh,45000);
 const nav=[['tree','tree','Family tree'],['people','people','Family members'],['compare','link','Relationships'],['stories','book','Stories & events'],['research','research','Research queue'],['storage','database','Archive & backups']];
-function shell(content){const focus=data.focus_ids.map(id=>people.get(id)).filter(Boolean);return `<header class="topbar"><button type="button" class="mobile-toggle icon-button" data-action="mobile-menu" aria-label="Open navigation">${icon('menu',23)}</button><a class="brand" href="#tree" data-action="navigate" data-view="tree"><span class="brand-icon">${icon('tree',25)}</span><span><strong>MS &amp; J</strong><small>FAMILY ARCHIVE</small></span></a><div class="global-search"><div class="search-box">${icon('search')}<input id="global-search" autocomplete="off" placeholder="Find a family member…" aria-label="Find a family member"><kbd>⌘ K</kbd></div><div id="search-results" class="search-results" hidden></div></div><div class="topbar-right">${adminButton()}${btn('new-person',icon('plus',18)+'<span>Add person</span>','aria-label="Add person"','button primary top-add')}</div></header><div class="workspace"><aside class="sidebar ${state.mobileMenu?'mobile-open':''}"><div class="side-label">EXPLORE</div><nav aria-label="Archive">${nav.map(([view,i,title])=>`<button class="nav-item ${state.view===view?'active':''}" data-action="navigate" data-view="${view}" ${state.view===view?'aria-current="page"':''}>${icon(i,19)}<span>${title}</span>${view==='research'?`<small>${data.open_questions.filter(q=>q.status==='open').length}</small>`:''}</button>`).join('')}</nav><div class="side-separator"></div><div class="side-label">FOCAL COUPLE</div><div class="focus-card"><div class="focus-avatars">${focus.map(p=>avatar(p,'focus-avatar')).join('')}</div>${focus.map(p=>personLink(p.id)).join('<span class="couple-amp">&</span>')}${btn('couple-ancestry','View shared ancestry '+icon('arrow',15),'','focus-link')}</div><div class="sidebar-bottom"><div class="local-indicator"><span></span> Published on GitHub</div><div class="archive-count">${data.people.length} records · ${data.relationships.length} links</div></div></aside><main id="main">${content}</main></div>`;}
+function shell(content){const focus=data.focus_ids.map(id=>people.get(id)).filter(Boolean);return `<header class="topbar"><button type="button" class="mobile-toggle icon-button" data-action="mobile-menu" aria-label="Open navigation">${icon('menu',23)}</button><a class="brand" href="#tree" data-action="navigate" data-view="tree">${wordmark}</a><div class="global-search"><div class="search-box">${icon('search')}<input id="global-search" autocomplete="off" placeholder="Find a family member…" aria-label="Find a family member"><kbd>⌘ K</kbd></div><div id="search-results" class="search-results" hidden></div></div><div class="topbar-right">${adminButton()}${btn('new-person',icon('plus',18)+'<span>Add person</span>','aria-label="Add person"','button primary top-add')}</div></header><div class="workspace"><aside class="sidebar ${state.mobileMenu?'mobile-open':''}"><div class="side-label">EXPLORE</div><nav aria-label="Archive">${nav.map(([view,i,title])=>`<button class="nav-item ${state.view===view?'active':''}" data-action="navigate" data-view="${view}" ${state.view===view?'aria-current="page"':''}>${icon(i,19)}<span>${title}</span>${view==='research'?`<small>${data.open_questions.filter(q=>q.status==='open').length}</small>`:''}</button>`).join('')}</nav><div class="side-separator"></div><div class="side-label">FOCAL COUPLE</div><div class="focus-card"><div class="focus-avatars">${focus.map(p=>avatar(p,'focus-avatar')).join('')}</div>${focus.map(p=>personLink(p.id)).join('<span class="couple-amp">&</span>')}${btn('couple-ancestry','View shared ancestry '+icon('arrow',15),'','focus-link')}</div><div class="sidebar-bottom"><div class="local-indicator"><span></span> Published on GitHub</div><div class="archive-count">${data.people.length} records · ${data.relationships.length} links</div></div></aside><main id="main">${content}</main></div>`;}
 function heading(title,subtitle,actions=''){return `<div class="page-heading"><div><h1>${title}</h1><p>${subtitle}</p></div><div class="heading-actions">${actions}</div></div>`;}
 function relationText(result){return html(result.label.replace(/^3rd cousins/,'Third cousins').replace(/^2nd cousins/,'Second cousins').replace(/^1st cousins/,'First cousins'));}
 function graphSubset(){
@@ -131,7 +135,7 @@ function graphSubset(){
   edges=edges.filter(r=>ids.has(r.source_id)&&ids.has(r.target_id));
   return {list:data.people.filter(p=>ids.has(p.id)),edges,result};
 }
-function edgeMarkup(edges,{paths,rings,dots},subject){
+function edgeMarkup(edges,{paths,rings,dots},subject,focus){
   const parents=new Set(edges.filter(r=>parentEdge(r)&&r.target_id===subject&&!uncertain(r.status)).map(r=>r.source_id));
   // A child's stem begins at the centre of the parents' marriage line.
   const connectedCouple=partners=>partners.includes(subject)||partners.every(id=>parents.has(id));
@@ -147,7 +151,8 @@ function edgeMarkup(edges,{paths,rings,dots},subject){
     const width=span+2*(PORTRAIT+9);
     const height=2*(PORTRAIT+9);
     const layer=connectedCouple(partners)?trace:context;
-    layer.push(`<rect class="couple" x="${x-width/2}" y="${y-height/2}" width="${width}" height="${height}" rx="${height/2}"/>`);
+    const focalPair=partners.every(id=>focus.has(id));
+    layer.push(`<rect class="couple${focalPair?' focal-pair':''}" x="${x-width/2}" y="${y-height/2}" width="${width}" height="${height}" rx="${height/2}"/>`);
   }
   // Each family shares one clearance pass, so a child's halo can clear
   // unrelated crossings without cutting a notch in its own horizontal line.
@@ -202,17 +207,44 @@ function selectMode(mode){
   render();
 }
 const tool=(action,symbol,title,text='')=>btn(action,icon(symbol,19)+text,`aria-label="${title}" title="${title}"`,'tool');
+function openTreeKey(){
+  const dialog=$('#record-dialog');
+  const row=(drawing,title,description)=>`<li>
+    <svg viewBox="0 0 64 38" width="64" height="38" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">${drawing}</svg>
+    <div><strong>${title}</strong><p>${description}</p></div></li>`;
+  dialog.innerHTML=`<section class="tree-key">
+    <header><h2 id="dialog-title">Reading the tree</h2>
+      ${btn('close-dialog',icon('close',20),'aria-label="Close tree key"','icon-button flat')}
+    </header>
+    <ul>
+      ${row('<g class="rail-0"><path d="M32 2v12M14 26v-7q0-5 5-5h26q5 0 5 5v7" stroke="var(--rail)"/><circle cx="32" cy="14" r="3.4" fill="var(--rail)"/><g fill="var(--tint)" stroke="var(--rail)"><circle cx="14" cy="28" r="7"/><circle cx="50" cy="28" r="7"/></g></g>',
+        'Parents and children','Follow the colour from parents to children. Colours repeat across families. They don’t indicate gender.')}
+      ${row('<path stroke="#b78744" d="M12 19h40"/><circle cx="12" cy="19" r="9" fill="#d3e6df"/><circle cx="52" cy="19" r="9" fill="#e3deef"/><path class="marriage" d="m32 12 7 7-7 7-7-7Z"/>',
+        'Marriage','A gold diamond joins partners.')}
+      ${row('<path stroke="#648b7d" d="M4 19h56M17 4v15"/><circle cx="17" cy="19" r="3.5" fill="#648b7d"/><path stroke="white" stroke-width="10" d="M46 5v28"/><path stroke="#9282b0" d="M46 5v28"/>',
+        'Junctions and crossings','A dot joins lines. A gap lets them cross without connecting.')}
+      ${row('<path stroke="#637e75" stroke-dasharray="1 5" d="M12 22V9h40v13"/><g fill="#d2e6de"><circle cx="12" cy="26" r="8"/><circle cx="52" cy="26" r="8"/></g>',
+        'Siblings','A dotted line links siblings when their shared parent isn’t shown.')}
+      ${row('<path stroke="#ad7332" stroke-dasharray="5 5" d="M4 19h56"/><circle cx="32" cy="19" r="11" fill="#93632e"/><text x="32" y="24" text-anchor="middle" fill="white">?</text>',
+        'Unconfirmed research','Dashed lines and question marks flag links or people still being researched.')}
+      ${row('<circle cx="32" cy="19" r="15" fill="#fae6be"/><text x="32" y="24" fill="#774711" text-anchor="middle">★</text>',
+        'Shared ancestors','Choose Shared ancestry to compare two people. Stars mark their common ancestors.')}
+    </ul>
+    <details><summary>Navigation and shortcuts</summary>
+      <p>Select a portrait to trace connections. Drag or scroll to move and pinch or use + and − to zoom. Back and Forward retrace your steps.</p>
+      <p>Use the arrow keys to move, / to search, [ and ] to retrace your steps and Home to return to the starting couple.</p>
+    </details>
+  </section>`;
+  dialog.showModal();
+}
 function canvasMenu(){
   return `<nav id="tree-menu" class="paper" aria-label="Archive" hidden>
     <h3>Tree options</h3>
-    ${btn('focus-ancestry',icon('tree')+'Shared ancestry')}
+    ${btn('focus-ancestry',icon('compare')+'Shared ancestry')}
     ${btn('map',icon('locate')+(showMap?'Hide':'Show')+' minimap')}
     ${btn('fullscreen',icon('expand')+(expanded?'Exit full screen':'Full screen'))}
     <label class="switch-label"><input id="tentative" type="checkbox" ${state.showTentative?'checked':''}><span class="switch"></span> Include research</label>
-    <details><summary>Help &amp; legend</summary>
-      <p>Hover or focus a child to trace their parents. Tap a portrait to keep connections highlighted. Drag or scroll in any direction. Pinch or use + and − to zoom. Use Back and Forward or the [ and ] keys to retrace visits. Press / to search, arrows to move and Home to return to the couple.</p>
-      <p>Follow one colour from parents to children. Dots mark junctions and gaps show where lines cross. Select a person to see how their relatives connect. A diamond marks marriage and dotted brackets link siblings when no shared parent is visible. Dashed lines with ? indicate uncertain research. Choose Shared ancestry to compare two people. A star marks a shared ancestor.</p>
-    </details>
+    ${btn('tree-key',icon('key')+'Tree key &amp; controls')}
     <h3>Explore</h3>
     ${nav.slice(1).map(([view,i,title])=>btn('navigate',icon(i)+title,`data-view="${view}"`)).join('')}
     <h3>${isAdmin()?'Admin mode':'Administration'}</h3>
@@ -258,11 +290,15 @@ function parentCaption(id,edges){
   return prefix+' '+parents.join(' & ');
 }
 
+function treeFocusIds(){
+  return state.mode==='shared'?state.compare:data.focus_ids;
+}
+
 function graphView(){
   const {list,edges,result}=graphSubset();
   // Selecting a portrait or changing profile tabs does not change topology.
   const comparing=state.mode==='shared';
-  const focusIds=comparing?state.compare:data.focus_ids;
+  const focusIds=treeFocusIds();
   const key=JSON.stringify([list.map(p=>p.id),edges.map(r=>r.id),focusIds]);
   if(layoutSource!==data||layoutKey!==key){
     graphLayout=layoutGraph(list,edges,focusIds);
@@ -299,18 +335,18 @@ function graphView(){
     <div class="tree-bounds" aria-hidden="true"></div>
     <div class="field" id="graph-viewport" tabindex="0" role="region" aria-label="Family tree. Use arrow keys to move, plus and minus to zoom, Home to return to the starting couple.">
       <div class="graph-stage ${subject?'tracing':''}" id="graph-stage" style="width:${graphLayout.width}px;height:${graphLayout.height}px">
-        <svg class="edges" width="${graphLayout.width}" height="${graphLayout.height}" aria-hidden="true">${edgeMarkup(edges,geometry,subject)}<g class="parent-guide" aria-hidden="true"></g></svg>${nodes}
+        <svg class="edges" width="${graphLayout.width}" height="${graphLayout.height}" aria-hidden="true">${edgeMarkup(edges,geometry,subject,focus)}<g class="parent-guide" aria-hidden="true"></g></svg>${nodes}
       </div>
     </div>
     <header class="floating">
-      <h1 class="paper">${icon('tree',20)}<span><strong>MS &amp; J</strong> Family Archive</span></h1>
+      <h1 class="paper">${wordmark}</h1>
       <div class="global-search">
         <div class="search-box paper">${icon('search',19)}<input id="global-search" autocomplete="off" placeholder="Find a family member…" aria-label="Find a family member"><kbd>/</kbd>${tool('close-search','close','Close search')}</div>
         <div id="search-results" class="search-results" hidden></div>
       </div>
       <div class="corner">
         ${tool('open-search','search','Search family')}
-        ${btn('focus-ancestry',icon('link',18)+'<span>Shared ancestry</span>','aria-label="Shared ancestry" title="Shared ancestry"','tool ancestry-tool')}
+        ${btn('focus-ancestry',icon('compare',20)+'<span>Shared ancestry</span>','aria-label="Shared ancestry" title="Shared ancestry"','tool ancestry-tool')}
         ${btn('menu',icon('menu',20)+'<span>Menu</span>','aria-label="Menu" aria-expanded="false" aria-controls="tree-menu"','tool paper')}</div>
       ${canvasMenu()}
     </header>
@@ -340,7 +376,8 @@ function graphView(){
       ${tool('fit','fit','Fit tree','<span>Fit tree</span>')}
       ${tool('fullscreen',expanded?'close':'expand',expanded?'Exit full screen':'Full screen')}
     </nav>
-    ${!hintSeen&&!inspector?'<div class="hint paper"><span>Drag or scroll to explore</span><small>Drag to move · Pinch to zoom</small></div>':''}
+    ${!inspector?btn('tree-key',icon('key',18)+'Tree key','aria-haspopup="dialog"','paper key-trigger'):''}
+    ${!hintSeen&&!inspector?`<div class="hint paper">${icon('pan',16)}<span>Drag or scroll to explore</span><small>Drag to move · Pinch to zoom</small></div>`:''}
     ${inspector?profile(geometry.childBranches):''}
   </main>`;
 }
@@ -377,7 +414,7 @@ let profileFolded=false;
 function treeAvatar(person,branches){
   const branch=branches.get(person.id);
   const tone=branch==null?'':'rail-'+branch;
-  if(data.focus_ids.includes(person.id))return avatar(person,'relative-avatar focal');
+  if(treeFocusIds().includes(person.id))return avatar(person,'relative-avatar focal');
   return avatar(person,'relative-avatar '+tone);
 }
 
@@ -512,7 +549,7 @@ function profile(branches=new Map()){
     ${portraitActions(p)}
   </div>`;
   const connections=`<div class="profile-section relatives">
-    ${inspector?btn('person-ancestry',icon('link',16)+' Find shared ancestry'+icon('chevron',15),'','ancestry-link'):''}
+    ${inspector?btn('person-ancestry',icon('compare',18)+' Find shared ancestry'+icon('chevron',15),'','ancestry-link'):''}
     ${connected.join('')||'<p class="muted">No recorded links.</p>'}
     ${btn('new-relationship',icon('plus',15)+' Add relationship','','button full')}
   </div>`;
@@ -595,7 +632,7 @@ function openAncestry(initial=[]){
         const info=distinguish(p).slice(3)||years(p);
         const detail=[researchOnly.has(p.id)?'Research':'',info].filter(Boolean).join(' · ');
         return `<button class="search-result" type="button" data-pick="${html(p.id)}">
-          ${avatar(p,'small-avatar')}<span><strong>${html(p.display_name)}</strong>
+          ${searchAvatar(p)}<span><strong>${html(p.display_name)}</strong>
           <small>${html(detail)}</small></span>${icon(p.id===pair[slot]?'check':'chevron',16)}
         </button>`;
       }).join('')||'<p role="status">No matches. Try another name or alias.</p>';
@@ -1032,7 +1069,7 @@ function centerFocus(){
   const parents=visibleRelationships(data,state.showTentative)
     .filter(r=>parentEdge(r)&&ids.includes(r.target_id))
     .map(r=>graphLayout.positions.get(r.source_id)).filter(Boolean);
-  state.camera=openingCamera(box(),points,parents,{width:CARD_W,radius:PORTRAIT});
+  state.camera=openingCamera(box(),points,parents,{width:CARD_W,height:CARD_H,radius:PORTRAIT,positions:graphLayout.positions});
   focusCentered=true;
   fitted=false;
   applyCamera();
@@ -1328,6 +1365,12 @@ function initGraph(target,locate,restoreFit=false){
     }
   };
 }
+function searchAvatar(person){
+  return state.view==='tree' && graphLayout
+    ?treeAvatar(person,graphLayout.geometry.childBranches)
+    :avatar(person,'small-avatar');
+}
+
 function searchDropdown(value){
   const el=$('#search-results');
   if(!el)return;
@@ -1339,7 +1382,7 @@ function searchDropdown(value){
   const results=found.map(p=>{
     const detail=(needsResearch(p.id)?'Research · ':'')+(distinguish(p).slice(3)||label(p.record_status));
     return `<button class="search-result" data-action="search-select" data-id="${html(p.id)}">
-      ${avatar(p,'small-avatar')}<span><strong>${html(p.display_name)}</strong><small>${html(detail)}</small></span>
+      ${searchAvatar(p)}<span><strong>${html(p.display_name)}</strong><small>${html(detail)}</small></span>
       ${icon('chevron',14)}
     </button>`;
   });
@@ -1507,6 +1550,10 @@ document.addEventListener('click',event=>{const b=event.target.closest('[data-ac
     case 'dismiss-panel':dismiss();break;
     case 'open-search':openSearch();break;
     case 'close-search':hideSearch();break;
+    case 'tree-key':
+      if(b.closest('#tree-menu'))$('[data-action="menu"]').focus({preventScroll:true});
+      openTreeKey();
+      break;
     case 'menu':menu($('#tree-menu').hidden);break;
     case 'map':showMap=!showMap;render();break;
     case 'research-off':toggleResearch(false);break;
