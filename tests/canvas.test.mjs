@@ -133,11 +133,75 @@ test('collapse retains a shared descendant reachable through another branch',()=
   const edges=[['a','b'],['b','c'],['x','c'],['c','d']].map(([source_id,target_id])=>({source_id,target_id,type:'biological_parent'}));
   assert.deepEqual([...collapseBranches(new Set('abcdx'),edges,new Set('a'))],['a','c','d','x']);
 });
+// Measure the rendered paths independently of the lane scoring function.
+// Segment the quadratic corners so a crossing on a bend counts too.
+function drawnCrossings(paths){
+  const lines=[];
+  for(const {d,relationship} of paths){
+    if(!parentEdge(relationship))continue;
+    let x,y;
+    function segment(nx,ny){
+      lines.push({x,y,dx:nx-x,dy:ny-y,source:relationship.source_id});
+      x=nx;
+      y=ny;
+    }
+    for(const [,command,args] of d.matchAll(/([MHVQ])([^MHVQ]+)/g)){
+      const [a,b,c,e]=args.trim().split(/\s+/).map(Number);
+      if(command==='M'){x=a;y=b;}
+      if(command==='H')segment(a,y);
+      if(command==='V')segment(x,a);
+      if(command==='Q'){
+        const startX=x,startY=y;
+        for(let i=1;i<=12;i++){
+          const t=i/12,u=1-t;
+          segment(u*u*startX+2*t*u*a+t*t*c,u*u*startY+2*t*u*b+t*t*e);
+        }
+      }
+    }
+  }
+  const hits=new Set();
+  for(let i=0;i<lines.length;i++)for(let j=i+1;j<lines.length;j++){
+    const a=lines[i],b=lines[j];
+    if(a.source===b.source)continue;
+    const det=a.dx*b.dy-a.dy*b.dx;
+    if(!det)continue;
+    const dx=b.x-a.x,dy=b.y-a.y;
+    const t=(dx*b.dy-dy*b.dx)/det,u=(dx*a.dy-dy*a.dx)/det;
+    if(t>=0&&t<=1&&u>=0&&u<=1){
+      hits.add([(a.x+t*a.dx).toFixed(2),(a.y+t*a.dy).toFixed(2)].join(','));
+    }
+  }
+  return hits.size;
+}
+
+test('an early turn lets two reversed households cross once without moving either sibling pair',()=>{
+  const edges=[['a','three'],['a','four'],['b','one'],['b','two']].map(([source_id,target_id])=>
+    ({source_id,target_id,type:'biological_parent'}));
+  const positions=new Map([['a',{x:100,y:0}],['b',{x:500,y:0}],
+    ['one',{x:0,y:250}],['two',{x:200,y:250}],['three',{x:400,y:250}],['four',{x:600,y:250}]]);
+  const original=structuredClone(positions);
+  const {paths,parentPaths}=connectionGeometry(edges,positions);
+  assert.equal(drawnCrossings(paths),1);
+  assert.deepEqual(positions,original);
+  for(const {source_id,target_id} of edges){
+    const [guide]=parentPaths.get(target_id);
+    assert.deepEqual(guide.parents,[source_id]);
+    const stem=paths.find(path=>path.relationship.source_id===source_id).d.split(' M')[0];
+    assert.ok(guide.d.startsWith(stem));
+    assert.ok(guide.d.endsWith('V250'));
+  }
+});
+
 for(const research of [false,true]){
   const edges=visibleRelationships(data,research);
   const linked=new Set(edges.flatMap(r=>[r.source_id,r.target_id]));
   const people=data.people.filter(p=>research||!uncertain(p.record_status)&&(p.record_status!=='placeholder'||linked.has(p.id)));
   const graph=layoutGraph(people,edges,data.focus_ids);
+  test(`parent line crossings stay below the former ten, research ${research}`,()=>{
+    const {paths}=connectionGeometry(edges,graph.positions);
+    const count=drawnCrossings(paths);
+    assert.ok(count<=(research?8:7),count+' parent line crossings');
+  });
   test(`all parent lines, sibling groups and household gaps, research ${research}`,()=>{
     const {positions}=graph;
     const {parentPaths}=connectionGeometry(edges,positions);

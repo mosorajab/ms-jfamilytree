@@ -485,7 +485,8 @@ export function layoutGraph(people,edges,focusIds=[]) {
   }
   // Reserve vertical room only for the lanes this generation actually uses.
   // Changing row heights preserves order, so the same routing applies after packing.
-  const lanes=familyLanes(parentRecords,positions);
+  const spouses=new Set(links.filter(r=>r.type==='spouse').map(r=>pairKey(r.source_id,r.target_id)));
+  const lanes=familyLanes(parentRecords,positions,spouses);
   // Y_GAP allows three parallel lines with clearance above and below.
   let y=PAD;
   for(const [rank,row] of rows.entries()){
@@ -551,8 +552,129 @@ function route(...points){
 }
 
 const cardCenter=p=>p.x+CARD_W/2;
-const LANE_STEP=20;
-function familyLanes(parentsByChild,positions){
+const LANE_STEP=20, RAIL_GAP=14;
+
+// Count intersections for one pair of horizontal sibling lines. Only the
+// lower family's stem and the upper family's child drops can cross.
+function crossingCost(lower,upper){
+  const inside=(x,f)=>x>f.left&&x<f.right;
+  return Number(inside(lower.trunk,upper))+upper.targetXs.filter(x=>inside(x,lower)).length;
+}
+function overlaps(a,b){
+  return b.right+RAIL_GAP>=a.left&&a.right+RAIL_GAP>=b.left;
+}
+
+// Start with a compact arrangement, inserting each family where it adds
+// the fewest crossings. Lane zero is closest to the children.
+function insertRails(families){
+  const lanes=[];
+  for(const family of families){
+    let best=Infinity,at=0,insert=false;
+    for(let i=0;i<=lanes.length;i++){
+      const extra=i===lanes.length||lanes[i].some(other=>overlaps(family,other));
+      let cost=extra?1:0;
+      for(let j=0;j<lanes.length;j++){
+        for(const other of lanes[j]){
+          if(!overlaps(family,other))continue;
+          cost+=4*(j<i?crossingCost(other,family):crossingCost(family,other));
+        }
+      }
+      if(cost<best){best=cost;at=i;insert=extra;}
+    }
+    if(insert)lanes.splice(at,0,[]);
+    lanes[at].push(family);
+  }
+  return lanes;
+}
+
+// Bound the subset search on large archives. Disjoint spans are independent.
+const EXACT_LIMIT=10;
+function orderRails(families){
+  const lanes=insertRails(families);
+  const order=lanes.flat(),n=order.length;
+  const costs=order.map(a=>order.map(b=>crossingCost(a,b)));
+  let cost=0,minimum=0;
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+    cost+=costs[i][j];
+    minimum+=Math.min(costs[i][j],costs[j][i]);
+  }
+  if(cost===minimum)return {lanes,cost};
+
+  // Try each family last in each subset. Appending one rail only adds
+  // intersections with the rails below it, independent of their order.
+  const all=(1<<n)-1;
+  const value=new Array(all+1).fill(Infinity),last=[];
+  value[0]=0;
+  for(let mask=1;mask<=all;mask++){
+    for(let i=n-1;i>=0;i--){
+      if(!(mask&(1<<i)))continue;
+      const rest=mask^(1<<i);
+      let score=value[rest];
+      for(let j=0;j<n;j++)if(rest&(1<<j))score+=costs[j][i];
+      if(score<value[mask]){value[mask]=score;last[mask]=i;}
+    }
+  }
+  if(value[all]>=cost)return {lanes,cost};
+
+  // Keep the relative order of overlapping rails, reusing space elsewhere.
+  const sorted=[];
+  for(let mask=all;mask;mask^=1<<last[mask])sorted.unshift(order[last[mask]]);
+  const packed=[];
+  for(const f of sorted){
+    let i=packed.length;
+    while(i&&!packed[i-1].some(other=>overlaps(f,other)))i--;
+    (packed[i]??=[]).push(f);
+  }
+  return {lanes:packed,cost:value[all]};
+}
+
+// A stem may turn below the parents before it joins the sibling line.
+// Try the nearest clear gaps first. Keep the original route on ties.
+function routeRails(families,prevY){
+  if(families.length===1)return [families];
+  if(families.length>EXACT_LIMIT)return insertRails(families);
+  let best=orderRails(families);
+  if(!best.cost)return best.lanes;
+  const clearance=BEND+6;
+  let upperCrossings=0;
+  for(const [i,f] of families.entries()){
+    if(f.sourceY!==prevY||f.mid!==f.trunk||f.splitParents)continue;
+    const others=families.filter(other=>other!==f);
+    const obstacles=others.flatMap(o=>[o.trunk,...o.targetXs]);
+    const candidates=obstacles.flatMap(x=>[x-clearance,x+clearance])
+      .filter(x=>x>=f.left&&x<=f.right&&Math.abs(x-f.mid)>=2*BEND+6)
+      .sort((a,b)=>Math.abs(a-f.mid)-Math.abs(b-f.mid));
+    let extra=0;
+    for(const x of candidates){
+      if(obstacles.some(t=>Math.abs(x-t)<clearance))continue;
+      if(f.targetXs.some(t=>x!==t&&Math.abs(x-t)<clearance))continue;
+      const lo=Math.min(f.mid,x),hi=Math.max(f.mid,x);
+      // Another bend or a connector between separate parents already
+      // occupies this height. Never share that segment with another line.
+      if(others.some(o=>{
+        const occupied=o.splitParents?o.sourceXs:[o.mid,o.trunk];
+        return (o.splitParents||o.mid!==o.trunk)&&
+          lo<Math.max(...occupied)+clearance&&hi>Math.min(...occupied)-clearance;
+      }))continue;
+      // Count crossings introduced above the rails, too.
+      const passed=others.filter(o=>o.trunk>lo&&o.trunk<hi).length;
+      if(passed+upperCrossings>=best.cost)continue;
+      const candidate={...f,trunk:x,left:Math.min(x,...f.targetXs),right:Math.max(x,...f.targetXs)};
+      const trial=orderRails(families.map(other=>other===f?candidate:other));
+      const cost=trial.cost+passed+upperCrossings;
+      if(cost<best.cost){
+        best={lanes:trial.lanes,cost};
+        families[i]=candidate;
+        extra=passed;
+      }
+    }
+    upperCrossings+=extra;
+  }
+  return best.lanes;
+}
+
+const pairKey=(a,b)=>JSON.stringify([a,b].sort());
+function familyLanes(parentsByChild,positions,spouses){
   const families=new Map();
   for (const [child,links] of parentsByChild) {
     const groups=new Map();
@@ -567,6 +689,8 @@ function familyLanes(parentsByChild,positions){
     }
   }
   const railsByRow=new Map();
+  const levels=[...new Set([...positions.values()].map(p=>p.y))].sort((a,b)=>a-b);
+  const previous=new Map(levels.map((y,i)=>[y,levels[i-1]]));
   for (const family of families.values()) {
     const sources=family.links.map(r=>positions.get(r.source_id));
     const targets=family.children.map(id=>positions.get(id));
@@ -575,7 +699,10 @@ function familyLanes(parentsByChild,positions){
     const mid=(Math.min(...sourceXs)+Math.max(...sourceXs))/2;
     const trunk=verticalChannel(mid,sourceY,targetY,positions);
     const left=Math.min(trunk,...targetXs),right=Math.max(trunk,...targetXs);
-    Object.assign(family,{sourceY,targetY,sourceXs,targetXs,mid,trunk,left,right});
+    const paired=sourceXs.length===2&&spouses.has(pairKey(...family.links.map(r=>r.source_id)))&&
+      Math.abs(Math.abs(sourceXs[0]-sourceXs[1])-CARD_W-X_GAP)<.01;
+    const splitParents=sourceXs.length>1&&!paired;
+    Object.assign(family,{sourceY,targetY,sourceXs,targetXs,mid,trunk,left,right,paired,splitParents});
     addTo(railsByRow,targetY,family);
   }
 
@@ -587,31 +714,18 @@ function familyLanes(parentsByChild,positions){
       family.branch=ends.indexOf(Math.min(...ends));
       ends[family.branch]=family.right;
     }
-    // Route overlapping families in the order that crosses the fewest stems.
-    // The first lane is closest to the children. Where two rails overlap,
-    // only the lower trunk and the upper children's drops can cross.
-    familiesInRow.sort((a,b)=>a.trunk-b.trunk);
+    const prevY=previous.get(targetY);
     const lanes=[];
-    function conflicts(lower,upper){
-      const inside=(x,f)=>x>f.left&&x<f.right;
-      return Number(inside(lower.trunk,upper))+upper.targetXs.filter(x=>inside(x,lower)).length;
-    }
-    for(const family of familiesInRow){
-      let best=Infinity,at=0,insert=false;
-      const overlap=other=>other.right+14>=family.left&&family.right+14>=other.left;
-      for(let i=0;i<=lanes.length;i++){
-        const extra=i===lanes.length||lanes[i].some(overlap);
-        let cost=extra?1:0;
-        for(let j=0;j<lanes.length;j++){
-          for(const other of lanes[j]){
-            if(!overlap(other))continue;
-            cost+=4*(j<i?conflicts(other,family):conflicts(family,other));
-          }
-        }
-        if(cost<best){best=cost;at=i;insert=extra;}
+    // Break the sorted row at clear horizontal gaps. Families on either
+    // side cannot intersect and can reuse the same vertical space.
+    for(let i=0;i<familiesInRow.length;){
+      let right=familiesInRow[i].right,j=i+1;
+      while(j<familiesInRow.length&&familiesInRow[j].left<=right+RAIL_GAP){
+        right=Math.max(right,familiesInRow[j++].right);
       }
-      if(insert)lanes.splice(at,0,[]);
-      lanes[at].push(family);
+      const cluster=familiesInRow.slice(i,j).sort((a,b)=>a.trunk-b.trunk);
+      routeRails(cluster,prevY).forEach((lane,k)=>(lanes[k]??=[]).push(...lane));
+      i=j;
     }
     railsByRow.set(targetY,lanes);
   }
@@ -624,7 +738,6 @@ export function connectionGeometry(edges,positions) {
   const childBranches=new Map(), parentPaths=new Map();
   const paths=[], rings=[], dots=[], parentsByChild=new Map(), siblingGroups=new Map();
   const spouses=new Set();
-  const pairKey=(a,b)=>JSON.stringify([a,b].sort());
   let branch;
   const addPath=(d,r,ids=[r.source_id,r.target_id])=>paths.push({d,relationship:r,ids,branch});
   const visible=edges.filter(r=>positions.has(r.source_id)&&positions.has(r.target_id));
@@ -669,20 +782,17 @@ export function connectionGeometry(edges,positions) {
     }
   }
 
-  for (const [targetY,lanes] of familyLanes(parentsByChild,positions)) {
+  for (const [targetY,lanes] of familyLanes(parentsByChild,positions,spouses)) {
     for (const [index,lane] of lanes.entries()) for (const family of lane) {
       branch=family.branch;
-      const {sourceY,sourceXs,targetXs,mid,trunk,left,right,links}=family;
+      const {sourceY,sourceXs,targetXs,mid,trunk,left,right,links,paired,splitParents}=family;
       const r=links[0], start=sourceY+CARD_H+16;
       const rail=targetY-25-index*LANE_STEP;
-      const paired=links.length===2 && spouses.has(pairKey(links[0].source_id,links[1].source_id)) &&
-        Math.abs(Math.abs(sourceXs[0]-sourceXs[1])-CARD_W-X_GAP)<.01;
       const parents=links.map(l=>l.source_id);
       const members=[...parents,...family.children];
       for(const child of family.children){
         if(!childBranches.has(child))childBranches.set(child,branch);
       }
-      const splitParents=sourceXs.length>1&&!paired;
       const arms=splitParents?sourceXs.map(x=>route([x,sourceY+2*PORTRAIT],[x,start],[mid,start])):[];
       arms.forEach((arm,i)=>addPath(arm,r,[parents[i],...family.children]));
 
